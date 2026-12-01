@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Search } from "lucide-react";
 import { Badge, PageHead } from "./Admin2Layout";
 import API from "../services/api";
+import "./Admin2.css";
+import { JaagoSkeleton } from "../student/MotionPrimitives";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -356,67 +358,87 @@ export default function Admin2Holidays() {
       </section>
 
       {/* Complete Holidays Table Panel */}
-      <section className="a2-panel" style={{ marginTop: 16 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
+      <section className="a2-panel" style={{ marginTop: 20 }}>
+        <div className="a2-table-header-row">
           <div>
-            <h3 style={{ margin: 0 }}>All Scheduled Holidays</h3>
-            <p style={{ margin: "4px 0 0", color: "var(--a2-muted)", fontSize: "13px" }}>
-              Total: {holidays.length} recorded ({holidays.filter((h) => h.is_active).length} active,{" "}
-              {holidays.filter((h) => !h.is_active).length} inactive)
-            </p>
+            <div className="a2-overview-card-kicker">INSTITUTIONAL CALENDAR RECORDS</div>
+            <h3 style={{ margin: 0, fontSize: "18px" }}>All Scheduled Holidays</h3>
+            <div className="a2-holidays-summary-chips">
+              <span className="a2-summary-chip">Total: {holidays.length}</span>
+              <span className="a2-summary-chip active">
+                Active (Closed): {holidays.filter((h) => h.is_active).length}
+              </span>
+              <span className="a2-summary-chip inactive">
+                Inactive: {holidays.filter((h) => !h.is_active).length}
+              </span>
+            </div>
           </div>
 
-          <div style={{ position: "relative", minWidth: 220 }}>
+          <div className="a2-search-input-wrap">
             <Search
               size={15}
-              style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--a2-muted)" }}
+              className="a2-search-icon"
             />
             <input
               type="text"
-              placeholder="Filter holidays…"
+              placeholder="Search by holiday name or date…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ paddingLeft: 32, width: "100%", fontSize: 13 }}
+              className="a2-search-input"
             />
           </div>
         </div>
 
-        {loading && <p>Loading holidays…</p>}
-        {error && <p className="a2-note">{error}</p>}
+        {loading && (
+          <JaagoSkeleton variant="table" message="Loading holiday calendar records…" />
+        )}
+
+        {error && <p className="a2-note jg-feedback-in" style={{ color: "var(--a2-red)" }}>{error}</p>}
 
         {!loading && !error && (
           <div className="a2-table-wrap">
             <table className="a2-table">
               <thead>
                 <tr>
-                  <th>Date</th>
+                  <th style={{ width: "160px" }}>Date</th>
                   <th>Holiday Name</th>
-                  <th>Operating Status</th>
-                  <th>Added by</th>
-                  <th>Actions</th>
+                  <th style={{ width: "160px" }}>Operating Status</th>
+                  <th style={{ width: "140px" }}>Recorded By</th>
+                  <th style={{ width: "130px", textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredHolidays.map((h) => (
-                  <tr key={h.id}>
+                {filteredHolidays.map((h, idx) => (
+                  <tr key={h.id} className="jg-row-enter" style={{ "--jg-stagger": Math.min(idx, 10) }}>
                     <td>
-                      <strong>{h.date}</strong>
+                      <div className="a2-table-date-cell">
+                        <CalendarIcon className="h-3.5 w-3.5 text-[#0f4d33]" />
+                        <strong>{h.date}</strong>
+                      </div>
                     </td>
-                    <td>{h.name}</td>
                     <td>
-                      <Badge tone={h.is_active ? "green" : "red"}>
-                        {h.is_active ? "Active Holiday" : "Inactive"}
+                      <span className="a2-holiday-name-text">{h.name}</span>
+                    </td>
+                    <td>
+                      <Badge tone={h.is_active ? "green" : ""}>
+                        {h.is_active ? "Active Holiday" : "Inactive Record"}
                       </Badge>
                     </td>
-                    <td>{h.created_by_username || "—"}</td>
                     <td>
+                      <span className="a2-created-by-text">{h.created_by_username || "Admin"}</span>
+                    </td>
+                    <td style={{ textAlign: "right" }}>
                       <button
-                        className="a2-button small secondary"
+                        className={`a2-button small ${h.is_active ? "secondary" : ""}`}
                         type="button"
                         disabled={savingId === h.id}
                         onClick={() => toggleActive(h)}
                       >
-                        {h.is_active ? "Deactivate" : "Activate"}
+                        {savingId === h.id
+                          ? "Updating…"
+                          : h.is_active
+                          ? "Deactivate"
+                          : "Activate"}
                       </button>
                     </td>
                   </tr>
@@ -424,9 +446,14 @@ export default function Admin2Holidays() {
               </tbody>
             </table>
             {filteredHolidays.length === 0 && (
-              <p className="a2-empty">
-                {searchTerm ? "No holidays match your filter." : "No holidays added yet."}
-              </p>
+              <div className="a2-empty-state-box">
+                <CalendarIcon className="h-8 w-8 text-[#596a60] opacity-40 mb-2" />
+                <p>
+                  {searchTerm
+                    ? "No scheduled holidays match your search criteria."
+                    : "No official school holidays recorded yet."}
+                </p>
+              </div>
             )}
           </div>
         )}

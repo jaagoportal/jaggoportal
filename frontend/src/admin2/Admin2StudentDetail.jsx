@@ -1,7 +1,11 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
-import { Badge, PageHead } from "./Admin2Layout";
+import { ArrowLeft, Award, BookOpen, Calendar, ShieldAlert } from "lucide-react";
+import { Badge } from "./Admin2Layout";
 import API from "../services/api";
+import "./Admin2.css";
+import "../styles/jaago-admin-motion.css";
+import { AnimatedNumber, JaagoSkeleton, RevealSection } from "../student/MotionPrimitives";
 
 const RAW_GROUP_TO_LABEL = {
   ClassA: "Group A",
@@ -203,16 +207,34 @@ export default function Admin2StudentDetail() {
       setRemoveReason("");
       fetchStudentHistory(id);
     } catch (err) {
-      setRemoveNotice(
-        err?.response?.data?.detail || "Unable to remove student."
-      );
+      setRemoveNotice(err?.response?.data?.detail || "Unable to remove student.");
     } finally {
       setRemoveLoading(false);
     }
   };
 
-  if (loading) return <p>Loading…</p>;
-  if (error || !data) return <p className="a2-note">{error || "Student not found."}</p>;
+  if (loading) {
+    return (
+      <div className="a2-students-stage jg-admin-page-enter">
+        <JaagoSkeleton
+          variant="detail"
+          message="Loading student profile and 14-day history…"
+        />
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="a2-students-stage jg-admin-page-enter">
+        <div className="a2-note jg-feedback-in">{error || "Student not found."}</div>
+        <Link className="jg-light-btn secondary" to="/admin2/students">
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Back to Students</span>
+        </Link>
+      </div>
+    );
+  }
 
   const { student, period, records } = data;
 
@@ -221,6 +243,7 @@ export default function Admin2StudentDetail() {
   const totalXp = records.reduce((sum, r) => sum + (r.total_xp_earned || 0), 0);
   const homeworkCompleted = records.reduce((sum, r) => sum + (r.homework_completed || 0), 0);
   const homeworkPending = records.reduce((sum, r) => sum + (r.homework_pending || 0), 0);
+  const homeworkTotal = homeworkCompleted + homeworkPending;
   const attendancePct =
     presentDays + absentDays > 0 ? Math.round((presentDays / (presentDays + absentDays)) * 100) : 0;
 
@@ -232,307 +255,430 @@ export default function Admin2StudentDetail() {
   };
 
   return (
-    <>
-      <PageHead title={student.name} subtitle={`Roll No ${student.roll_no}`}>
-        <Link className="a2-button secondary" to="/admin2/students">
-          Back to Students
-        </Link>
-      </PageHead>
+    <div className="a2-students-stage jg-admin-page-enter">
+      {/* Light-Theme Editorial Student Dossier Hero */}
+      <section className="jg-light-hero" aria-label="Student Dossier Profile">
+        <div className="jg-light-hero-grid">
+          <div>
+            <div className="jg-light-eyebrow">
+              <span className="jg-light-eyebrow-dot" aria-hidden="true" />
+              <span>Learner Record · Roll {student.roll_no}</span>
+            </div>
 
-      <section className="a2-panel a2-profile">
-        <div>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-            <h2>Student Profile</h2>
+            <h2 className="jg-light-title">
+              {String(student.name || "Student Profile")
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((word, idx) => (
+                  <span key={`${word}-${idx}`} className="jg-word-mask">
+                    <span className="jg-word-inner" style={{ "--word-idx": idx }}>
+                      {word}
+                    </span>
+                  </span>
+                ))}
+            </h2>
+
+            <div className="jg-gold-rule" aria-hidden="true" />
+
+            <div className="a2-meta" style={{ marginTop: 12 }}>
+              <span>
+                <strong>Roll No:</strong> {student.roll_no}
+              </span>
+              <span>
+                <strong>Class:</strong> {student.student_class}
+              </span>
+              <span>
+                <strong>Group:</strong> {formatStudentGroup(student.group, student.student_class)}
+              </span>
+              <span>
+                <strong>School:</strong> {student.school_name}
+              </span>
+            </div>
+          </div>
+
+          <div className="jg-light-hero-actions">
             <Badge tone={student.status === "REMOVED" ? "red" : "green"}>
               {student.status || "ACTIVE"}
             </Badge>
+            <Link className="jg-light-btn secondary" to="/admin2/students">
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to Students</span>
+            </Link>
           </div>
-          <div className="a2-meta">
-            <span>
-              <strong>Name:</strong> {student.name}
-            </span>
-            <span>
-              <strong>Roll No:</strong> {student.roll_no}
-            </span>
-            <span>
-              <strong>Class:</strong> {student.student_class}
-            </span>
-            <span>
-              <strong>Group:</strong> {formatStudentGroup(student.group, student.student_class)}
-            </span>
-            <span>
-              <strong>School:</strong> {student.school_name}
-            </span>
+        </div>
+
+        {student.status === "REMOVED" && (
+          <div
+            className="a2-note jg-feedback-in"
+            style={{ marginTop: 14, marginBottom: 0, borderLeft: "3px solid var(--a2-red, #dc2626)" }}
+          >
+            <strong>Removed Student Record:</strong> Removed on{" "}
+            {student.removed_at ? String(student.removed_at).slice(0, 10) : "—"}
+            {student.removal_reason ? ` — Reason: "${student.removal_reason}"` : ""}
+            {student.removed_by ? ` (by ${student.removed_by})` : ""}. All historical records,
+            attendance, and XP remain preserved.
           </div>
-          {student.status === "REMOVED" && (
-            <div className="a2-note" style={{ marginTop: 12, borderLeft: "3px solid var(--a2-red, #dc2626)" }}>
-              <strong>Removed Student Record:</strong> Removed on{" "}
-              {student.removed_at ? String(student.removed_at).slice(0, 10) : "—"}
-              {student.removal_reason ? ` — Reason: "${student.removal_reason}"` : ""}
-              {student.removed_by ? ` (by ${student.removed_by})` : ""}.
-              All historical records, attendance, and XP remain preserved.
+        )}
+      </section>
+
+      {/* 3 Staggered Metric Cards */}
+      <section className="a2-grid a2-detail-grid" aria-label="14-Day Student Performance Metrics">
+        <article className="jg-light-kpi-card" style={{ "--jg-stagger": 0 }}>
+          <div className="jg-light-kpi-header">
+            <span className="jg-light-kpi-title">14-Day Attendance Record</span>
+            <div className="jg-light-kpi-icon">
+              <Calendar className="h-4 w-4" aria-hidden="true" />
             </div>
-          )}
+          </div>
+          <div className="jg-light-kpi-value">
+            <AnimatedNumber value={attendancePct} suffix="%" duration={760} />
+          </div>
+          <div className="jg-light-kpi-desc">
+            {presentDays} present · {absentDays} absent ({period.days} calendar days)
+          </div>
+          <div className="jg-light-progress-track" aria-hidden="true">
+            <div
+              className="jg-light-progress-fill jg-bar-animate"
+              style={{ width: `${attendancePct}%` }}
+            />
+          </div>
+        </article>
+
+        <article className="jg-light-kpi-card tone-gold" style={{ "--jg-stagger": 1 }}>
+          <div className="jg-light-kpi-header">
+            <span className="jg-light-kpi-title">14-Day Academic XP Earned</span>
+            <div className="jg-light-kpi-icon">
+              <Award className="h-4 w-4" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="jg-light-kpi-value">
+            <AnimatedNumber value={totalXp} prefix="+" suffix=" XP" duration={760} />
+          </div>
+          <div className="jg-light-kpi-desc">From verified homework &amp; learning milestones</div>
+        </article>
+
+        <article className="jg-light-kpi-card tone-teal" style={{ "--jg-stagger": 2 }}>
+          <div className="jg-light-kpi-header">
+            <span className="jg-light-kpi-title">Homework &amp; Assignments</span>
+            <div className="jg-light-kpi-icon">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="jg-light-kpi-value">
+            <AnimatedNumber value={homeworkTotal} duration={720} />
+          </div>
+          <div className="jg-light-kpi-desc">
+            {homeworkCompleted} completed · {homeworkPending} pending evaluation
+          </div>
+        </article>
+      </section>
+
+      {/* 14-Day Attendance Timeline Visualization */}
+      <RevealSection className="jg-light-panel" style={{ marginTop: 22 }}>
+        <div className="jg-light-panel-header">
+          <div>
+            <h3 style={{ margin: 0, fontFamily: "Georgia, serif", fontSize: 18 }}>
+              Attendance Timeline &amp; Daily Sessions
+            </h3>
+            <p style={{ margin: "4px 0 0", color: "var(--a2-muted)", fontSize: "13px" }}>
+              Period: {period.start_date} to {period.end_date} · 14-day tracking window
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 12, fontSize: "12px", color: "var(--a2-muted)" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#166534" }} />{" "}
+              Present
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#dc2626" }} />{" "}
+              Absent
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#c89b3c" }} />{" "}
+              Holiday
+            </span>
+          </div>
         </div>
-      </section>
 
-      <section className="a2-grid a2-detail-grid">
-        <article className="a2-card">
-          <span className="a2-label">Attendance</span>
-          <strong className="a2-stat">{attendancePct}%</strong>
-          <small>
-            {presentDays} present · {absentDays} absent ({period.days} days)
-          </small>
-        </article>
-        <article className="a2-card violet">
-          <span className="a2-label">XP earned (14 days)</span>
-          <strong className="a2-stat">{totalXp} XP</strong>
-        </article>
-        <article className="a2-card gold">
-          <span className="a2-label">Homework</span>
-          <strong className="a2-stat">{homeworkCompleted + homeworkPending}</strong>
-          <small>
-            {homeworkCompleted} completed · {homeworkPending} pending
-          </small>
-        </article>
-      </section>
+        <div style={{ padding: "18px 20px" }}>
+          <div className="a2-timeline-day-strip">
+            {records.map((r, idx) => {
+              const isPres = r.attendance_status === "PRESENT";
+              const isAbs = r.attendance_status === "ABSENT";
+              const isHol = r.attendance_status === "HOLIDAY";
 
-      <section className="a2-panel">
-        <h3>
-          Daily Record — {period.start_date} to {period.end_date}
-        </h3>
-        <div className="a2-table-wrap">
-          <table className="a2-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Day</th>
-                <th>Attendance</th>
-                <th>Homework</th>
-                <th>XP</th>
-              </tr>
-            </thead>
-            <tbody>
-              {records.map((row) => (
-                <tr key={row.date}>
-                  <td>
-                    {row.date}
-                    {row.is_today ? " (today)" : ""}
-                  </td>
-                  <td>{row.day}</td>
-                  <td>
-                    <Badge tone={attendanceTone(row.attendance_status)}>
-                      {row.attendance_status}
-                    </Badge>
-                  </td>
-                  <td>
-                    {row.homework_total
-                      ? `${row.homework_completed}/${row.homework_total} done`
-                      : "—"}
-                  </td>
-                  <td>{row.total_xp_earned}</td>
+              return (
+                <div
+                  key={r.date}
+                  style={{ "--jg-stagger": Math.min(idx, 13) }}
+                  className={`a2-timeline-day-box jg-calendar-cell-enter ${
+                    isPres ? "present" : isAbs ? "absent" : isHol ? "holiday" : ""
+                  }`}
+                >
+                  <span className="a2-timeline-day-name">{r.day.slice(0, 3)}</span>
+                  <span className="a2-timeline-day-num">{r.date.slice(-2)}</span>
+                  <span className="a2-timeline-status-tag">
+                    {isPres ? "P" : isAbs ? "A" : isHol ? "H" : "—"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="a2-table-wrap" style={{ marginTop: 20 }}>
+            <table className="a2-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Day</th>
+                  <th>Attendance Status</th>
+                  <th>Homework Assessment</th>
+                  <th>Academic XP</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {records.map((row, idx) => (
+                  <tr
+                    key={row.date}
+                    className="jg-light-row-reveal jg-light-table-row"
+                    style={{ "--jg-stagger": Math.min(idx, 13) }}
+                  >
+                    <td>
+                      <strong>{row.date}</strong>
+                      {row.is_today ? " (today)" : ""}
+                    </td>
+                    <td>{row.day}</td>
+                    <td>
+                      <Badge tone={attendanceTone(row.attendance_status)}>
+                        {row.attendance_status}
+                      </Badge>
+                    </td>
+                    <td>
+                      {row.homework_total
+                        ? `${row.homework_completed}/${row.homework_total} completed`
+                        : "—"}
+                    </td>
+                    <td>
+                      {row.total_xp_earned > 0 ? (
+                        <strong style={{ color: "var(--a2-green)" }}>
+                          +{row.total_xp_earned} XP
+                        </strong>
+                      ) : (
+                        <span style={{ color: "var(--a2-muted)" }}>0 XP</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </section>
+      </RevealSection>
 
       {/* Complete Student XP History Section */}
-      <section className="a2-panel" style={{ marginTop: 24 }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 12,
-            marginBottom: 16,
-          }}
-        >
+      <RevealSection className="jg-light-panel" style={{ marginTop: 22 }}>
+        <div className="jg-light-panel-header">
           <div>
-            <h3 style={{ margin: 0 }}>Complete XP History</h3>
-            <p style={{ margin: "4px 0 0", color: "var(--a2-muted)", fontSize: "14px" }}>
+            <h3 style={{ margin: 0, fontFamily: "Georgia, serif", fontSize: 18 }}>
+              Complete XP History
+            </h3>
+            <p style={{ margin: "4px 0 0", color: "var(--a2-muted)", fontSize: "13px" }}>
               Lifetime XP ledger and transaction history
             </p>
           </div>
-
           {xpLoading && (
-            <span style={{ fontSize: "13px", color: "var(--a2-muted)" }}>
-              Loading XP history…
-            </span>
+            <span style={{ fontSize: "13px", color: "var(--a2-muted)" }}>Loading XP history…</span>
           )}
         </div>
 
-        {xpLoading && !xpData && !xpError && <p>Loading XP records…</p>}
+        <div style={{ padding: "18px 20px" }}>
+          {xpLoading && !xpData && !xpError && (
+            <JaagoSkeleton variant="table" message="Loading XP transactions…" />
+          )}
 
-        {xpError && (
-          <div
-            className="a2-note"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: 12,
-              marginBottom: 16,
-            }}
-          >
-            <span>{xpError}</span>
-            <button
-              type="button"
-              className="a2-button secondary"
-              onClick={handleRetryXp}
-              style={{ padding: "4px 12px", fontSize: "13px" }}
-              disabled={xpLoading}
-            >
-              {xpLoading ? "Retrying…" : "Retry"}
-            </button>
-          </div>
-        )}
-
-        {xpData && (
-          <>
+          {xpError && (
             <div
-              className="a2-grid"
+              className="a2-note jg-feedback-in"
               style={{
-                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                gap: 16,
-                marginBottom: 20,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 12,
+                marginBottom: 16,
               }}
             >
-              <article className="a2-card violet">
-                <span className="a2-label">Total Lifetime XP</span>
-                <strong
-                  className="a2-stat"
-                  style={{ display: "block", fontSize: "32px", margin: "7px 0 2px" }}
-                >
-                  {safeTotalXp(xpData.total_xp)} XP
-                </strong>
-                <small style={{ color: "var(--a2-muted)", fontSize: "12px", fontWeight: 600 }}>
-                  Cumulative all-time earned XP
-                </small>
-              </article>
-
-              <article className="a2-card">
-                <span className="a2-label">Total Transactions</span>
-                <strong
-                  className="a2-stat"
-                  style={{ display: "block", fontSize: "32px", margin: "7px 0 2px" }}
-                >
-                  {safeTransactionCount(xpData)}
-                </strong>
-                <small style={{ color: "var(--a2-muted)", fontSize: "12px", fontWeight: 600 }}>
-                  Recorded XP events
-                </small>
-              </article>
+              <span>{xpError}</span>
+              <button
+                type="button"
+                className="a2-button secondary jg-btn-interactive"
+                onClick={handleRetryXp}
+                style={{ padding: "4px 12px", fontSize: "13px" }}
+                disabled={xpLoading}
+              >
+                {xpLoading ? "Retrying…" : "Retry"}
+              </button>
             </div>
+          )}
 
-            {!xpData.transactions || xpData.transactions.length === 0 ? (
-              <p className="a2-empty">No XP transactions recorded for this student.</p>
-            ) : (
-              <div className="a2-table-wrap">
-                <table className="a2-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Source</th>
-                      <th>Reason</th>
-                      <th>Points</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {xpData.transactions.map((tx, idx) => {
-                      const hwId = getHomeworkId(tx.homework);
-                      return (
-                        <tr key={tx.id ?? `tx-${idx}`}>
-                          <td>{formatTransactionDate(tx.created_at)}</td>
-                          <td>
-                            <Badge tone="violet">{formatSource(tx.source)}</Badge>
-                          </td>
-                          <td>
-                            {tx.reason ? String(tx.reason) : "—"}
-                            {hwId ? (
-                              <span
-                                style={{
-                                  color: "var(--a2-muted)",
-                                  fontSize: "12px",
-                                  marginLeft: 6,
-                                }}
-                              >
-                                (Homework #{hwId})
-                              </span>
-                            ) : null}
-                          </td>
-                          <td>
-                            <strong style={{ color: getPointsColor(tx.points) }}>
-                              {formatPoints(tx.points)}
-                            </strong>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+          {xpData && (
+            <>
+              <div
+                className="a2-grid"
+                style={{
+                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                  gap: 16,
+                  marginBottom: 20,
+                }}
+              >
+                <article className="jg-light-kpi-card tone-gold" style={{ "--jg-stagger": 0 }}>
+                  <div className="jg-light-kpi-header">
+                    <span className="jg-light-kpi-title">Total Lifetime XP</span>
+                  </div>
+                  <div className="jg-light-kpi-value">
+                    <AnimatedNumber value={safeTotalXp(xpData.total_xp)} suffix=" XP" duration={720} />
+                  </div>
+                  <div className="jg-light-kpi-desc">Cumulative all-time earned XP</div>
+                </article>
+
+                <article className="jg-light-kpi-card" style={{ "--jg-stagger": 1 }}>
+                  <div className="jg-light-kpi-header">
+                    <span className="jg-light-kpi-title">Total Transactions</span>
+                  </div>
+                  <div className="jg-light-kpi-value">
+                    <AnimatedNumber value={safeTransactionCount(xpData)} duration={680} />
+                  </div>
+                  <div className="jg-light-kpi-desc">Recorded XP events</div>
+                </article>
               </div>
-            )}
-          </>
-        )}
-      </section>
 
-      {/* Student Removal / Management Section */}
-      <section className="a2-panel" style={{ marginTop: 24 }}>
-        <div style={{ marginBottom: 16 }}>
-          <h3 style={{ margin: 0 }}>Student Removal & Status</h3>
-          <p style={{ margin: "4px 0 0", color: "var(--a2-muted)", fontSize: "14px" }}>
-            Remove this student from active attendance and operations. All historical data, homework, and XP are permanently preserved.
-          </p>
+              {!xpData.transactions || xpData.transactions.length === 0 ? (
+                <p className="a2-empty">No XP transactions recorded for this student.</p>
+              ) : (
+                <div className="a2-table-wrap">
+                  <table className="a2-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Source</th>
+                        <th>Reason</th>
+                        <th>Points</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {xpData.transactions.map((tx, idx) => {
+                        const hwId = getHomeworkId(tx.homework);
+                        return (
+                          <tr
+                            key={tx.id ?? `tx-${idx}`}
+                            className="jg-light-row-reveal jg-light-table-row"
+                            style={{ "--jg-stagger": Math.min(idx, 10) }}
+                          >
+                            <td>{formatTransactionDate(tx.created_at)}</td>
+                            <td>
+                              <Badge tone="gold">{formatSource(tx.source)}</Badge>
+                            </td>
+                            <td>
+                              {tx.reason ? String(tx.reason) : "—"}
+                              {hwId ? (
+                                <span
+                                  style={{
+                                    color: "var(--a2-muted)",
+                                    fontSize: "12px",
+                                    marginLeft: 6,
+                                  }}
+                                >
+                                  (Homework #{hwId})
+                                </span>
+                              ) : null}
+                            </td>
+                            <td>
+                              <strong style={{ color: getPointsColor(tx.points) }}>
+                                {formatPoints(tx.points)}
+                              </strong>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          )}
         </div>
+      </RevealSection>
 
-        {student.status === "REMOVED" ? (
-          <div className="a2-note" style={{ borderLeft: "3px solid var(--a2-red, #dc2626)" }}>
-            <p style={{ margin: 0 }}>
-              <strong>Status: REMOVED</strong> — This student was removed from active roster on{" "}
-              {student.removed_at ? String(student.removed_at).slice(0, 10) : "—"}.
-            </p>
-            {student.removal_reason && (
-              <p style={{ margin: "6px 0 0" }}>
-                <strong>Reason:</strong> {student.removal_reason}
-              </p>
-            )}
-            <p style={{ margin: "6px 0 0", color: "var(--a2-muted)", fontSize: "13px" }}>
-              The student's attendance records, XP history, and roll number remain fully intact and cannot be re-registered without Admin 2 approval.
+      {/* Student Removal / Status Management Section */}
+      <RevealSection className="jg-light-panel" style={{ marginTop: 22 }}>
+        <div className="jg-light-panel-header">
+          <div>
+            <h3 style={{ margin: 0, fontFamily: "Georgia, serif", fontSize: 18 }}>
+              Student Removal &amp; Status
+            </h3>
+            <p style={{ margin: "4px 0 0", color: "var(--a2-muted)", fontSize: "13px" }}>
+              Remove this student from active attendance and operations. All historical data,
+              homework, and XP are permanently preserved.
             </p>
           </div>
-        ) : (
-          <form className="a2-form-grid" onSubmit={handleRemoveStudent}>
-            <div className="a2-field full">
-              <label htmlFor="remove-student-reason">Removal reason (required)</label>
-              <input
-                id="remove-student-reason"
-                value={removeReason}
-                onChange={(e) => setRemoveReason(e.target.value)}
-                placeholder="Reason for removing this student"
-                required
-              />
-            </div>
-            <div>
-              <button
-                className="a2-button danger"
-                type="submit"
-                disabled={removeLoading || !removeReason.trim()}
-              >
-                {removeLoading ? "Removing…" : "Remove Student"}
-              </button>
-              {removeNotice && (
-                <span className="a2-success" role="status" style={{ marginLeft: 12 }}>
-                  {removeNotice}
-                </span>
+          <ShieldAlert className="h-5 w-5 text-[#991b1b] opacity-75" aria-hidden="true" />
+        </div>
+
+        <div style={{ padding: "18px 20px" }}>
+          {student.status === "REMOVED" ? (
+            <div
+              className="a2-note jg-feedback-in"
+              style={{ margin: 0, borderLeft: "3px solid var(--a2-red, #dc2626)" }}
+            >
+              <p style={{ margin: 0 }}>
+                <strong>Status: REMOVED</strong> — This student was removed from active roster on{" "}
+                {student.removed_at ? String(student.removed_at).slice(0, 10) : "—"}.
+              </p>
+              {student.removal_reason && (
+                <p style={{ margin: "6px 0 0" }}>
+                  <strong>Reason:</strong> {student.removal_reason}
+                </p>
               )}
+              <p style={{ margin: "6px 0 0", color: "var(--a2-muted)", fontSize: "13px" }}>
+                The student&apos;s attendance records, XP history, and roll number remain fully
+                intact and cannot be re-registered without Admin 2 approval.
+              </p>
             </div>
-          </form>
-        )}
-      </section>
-    </>
+          ) : (
+            <form className="a2-form-grid" onSubmit={handleRemoveStudent}>
+              <div className="a2-field full">
+                <label htmlFor="remove-student-reason">Removal reason (required)</label>
+                <input
+                  id="remove-student-reason"
+                  className="jg-input-animated"
+                  value={removeReason}
+                  onChange={(e) => setRemoveReason(e.target.value)}
+                  placeholder="Reason for removing this student"
+                  required
+                />
+              </div>
+              <div>
+                <button
+                  className="a2-button danger jg-btn-interactive"
+                  type="submit"
+                  disabled={removeLoading || !removeReason.trim()}
+                >
+                  {removeLoading ? "Removing…" : "Remove Student"}
+                </button>
+                {removeNotice && (
+                  <span
+                    className="a2-success jg-feedback-in"
+                    role="status"
+                    style={{ marginLeft: 12 }}
+                  >
+                    {removeNotice}
+                  </span>
+                )}
+              </div>
+            </form>
+          )}
+        </div>
+      </RevealSection>
+    </div>
   );
 }

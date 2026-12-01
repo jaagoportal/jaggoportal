@@ -40,7 +40,6 @@ function Flower({ color, petals, ring, size, className }) {
 export default function JaagoBg() {
   return (
     <>
-      <img className="jb-watermark" src="/jaago-bg-watermark.png" alt="" aria-hidden="true" />
       <Flower
         className="jb-corner-tr"
         color="#c59935"

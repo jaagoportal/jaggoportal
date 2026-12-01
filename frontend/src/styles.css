@@ -1,6 +1,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./student/animations.css";
+@import "./admin2/Admin2.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -183,7 +185,6 @@
      AMBIENT CANVAS BACKGROUND
      ═══════════════════════════════════════════════════════════ */
   .jaago-page {
-    position: relative;
     min-height: 100vh;
     overflow-x: hidden;
     background:
@@ -516,8 +517,8 @@
      MODERN JAAGO SURFACES & CARDS
      ═══════════════════════════════════════════════════════════ */
   .jaago-card {
-    background: oklch(1 0 0 / 0.95);
-    backdrop-filter: blur(8px);
+    background: oklch(1 0 0 / 0.82);
+    backdrop-filter: blur(4px);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
     box-shadow:

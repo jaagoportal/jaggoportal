@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import API from "../services/api";
 import JaagoBg from "../admin2/JaagoBg";
+import { AnimatedCharacterSequence } from "../student/MotionPrimitives";
 import "./signup.css";
 
 function TeacherSignup() {
@@ -175,11 +176,31 @@ function TeacherSignup() {
     }
   };
 
-  const copyUserId = () => {
-    if (success?.user_id) {
-      navigator.clipboard.writeText(success.user_id);
+  const copyUserId = async () => {
+    if (!success?.user_id || typeof window === "undefined") return;
+    let copiedOk = false;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(success.user_id);
+        copiedOk = true;
+      }
+    } catch {}
+    if (!copiedOk && typeof document !== "undefined") {
+      try {
+        const el = document.createElement("textarea");
+        el.value = success.user_id;
+        el.setAttribute("readonly", "");
+        el.style.position = "fixed";
+        el.style.opacity = "0";
+        document.body.appendChild(el);
+        el.select();
+        copiedOk = document.execCommand("copy");
+        document.body.removeChild(el);
+      } catch {}
+    }
+    if (copiedOk) {
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      window.setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -187,7 +208,7 @@ function TeacherSignup() {
     <div className="signup-page jaago-page">
       <JaagoBg />
 
-      <div className="signup-card" style={{ maxWidth: 760 }}>
+      <div className="signup-card jg-page-enter" style={{ maxWidth: 760 }}>
         {/* Top Header Bar */}
         <div className="mb-6 flex items-center justify-between border-b border-[#e3d9c7] pb-4">
           <Link
@@ -220,21 +241,26 @@ function TeacherSignup() {
               <strong className="text-[#1b2d24]">{success.name}</strong>.
             </p>
 
-            <div className="roll-number-box my-6">
-              <span>Your Official Volunteer User ID</span>
-              <div className="flex items-center justify-center gap-3">
-                <strong className="font-mono text-3xl text-[#0f4d33]">{success.user_id}</strong>
-                <button
-                  type="button"
-                  onClick={copyUserId}
-                  className="rounded-lg border border-[#bcf0da] bg-white p-2 text-[#0f4d33] transition-colors hover:bg-[#edfbf3]"
-                  title="Copy User ID"
-                >
-                  <Copy className="h-4 w-4" />
-                </button>
-              </div>
+            <div className="my-6">
+              <AnimatedCharacterSequence
+                value={success.user_id}
+                label="Your Official Volunteer User ID"
+                durationMs={6400}
+                variant="forest"
+                actions={
+                  <button
+                    type="button"
+                    onClick={copyUserId}
+                    className="rounded-lg border border-[#bcf0da] bg-white p-2 text-[#0f4d33] shadow-2xs transition-all duration-200 hover:bg-[#edfbf3] active:scale-95"
+                    title="Copy User ID"
+                    aria-label="Copy User ID"
+                  >
+                    <Copy className="h-4 w-4" />
+                  </button>
+                }
+              />
               {copied && (
-                <span className="mt-2 block text-xs font-bold text-[#0f4d33]">
+                <span className="mt-2 block text-center text-xs font-bold text-[#0f4d33]">
                   Copied to clipboard!
                 </span>
               )}

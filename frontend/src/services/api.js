@@ -32,31 +32,65 @@ const ROLE_KEY = "jaago_role";
 const USER_KEY = "jaago_user";
 
 export const tokenStorage = {
-    getAccess: () => localStorage.getItem(ACCESS_TOKEN_KEY),
-    getRefresh: () => localStorage.getItem(REFRESH_TOKEN_KEY),
-    getRole: () => localStorage.getItem(ROLE_KEY),
-    getUser: () => {
-        const raw = localStorage.getItem(USER_KEY);
+    getAccess: () => {
         try {
+            return typeof window !== "undefined" && window.localStorage
+                ? localStorage.getItem(ACCESS_TOKEN_KEY)
+                : null;
+        } catch {
+            return null;
+        }
+    },
+    getRefresh: () => {
+        try {
+            return typeof window !== "undefined" && window.localStorage
+                ? localStorage.getItem(REFRESH_TOKEN_KEY)
+                : null;
+        } catch {
+            return null;
+        }
+    },
+    getRole: () => {
+        try {
+            return typeof window !== "undefined" && window.localStorage
+                ? localStorage.getItem(ROLE_KEY)
+                : null;
+        } catch {
+            return null;
+        }
+    },
+    getUser: () => {
+        try {
+            if (typeof window === "undefined" || !window.localStorage) return null;
+            const raw = localStorage.getItem(USER_KEY);
             return raw ? JSON.parse(raw) : null;
         } catch {
             return null;
         }
     },
     setSession: ({ access, refresh, role, user }) => {
-        if (access) localStorage.setItem(ACCESS_TOKEN_KEY, access);
-        if (refresh) localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
-        if (role) localStorage.setItem(ROLE_KEY, role);
-        if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+        try {
+            if (typeof window === "undefined" || !window.localStorage) return;
+            if (access) localStorage.setItem(ACCESS_TOKEN_KEY, access);
+            if (refresh) localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
+            if (role) localStorage.setItem(ROLE_KEY, role);
+            if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+        } catch {}
     },
     setAccess: (access) => {
-        if (access) localStorage.setItem(ACCESS_TOKEN_KEY, access);
+        try {
+            if (typeof window === "undefined" || !window.localStorage) return;
+            if (access) localStorage.setItem(ACCESS_TOKEN_KEY, access);
+        } catch {}
     },
     clear: () => {
-        localStorage.removeItem(ACCESS_TOKEN_KEY);
-        localStorage.removeItem(REFRESH_TOKEN_KEY);
-        localStorage.removeItem(ROLE_KEY);
-        localStorage.removeItem(USER_KEY);
+        try {
+            if (typeof window === "undefined" || !window.localStorage) return;
+            localStorage.removeItem(ACCESS_TOKEN_KEY);
+            localStorage.removeItem(REFRESH_TOKEN_KEY);
+            localStorage.removeItem(ROLE_KEY);
+            localStorage.removeItem(USER_KEY);
+        } catch {}
     },
 };
 
@@ -87,7 +121,12 @@ const isLoginEndpoint = (url) =>
 API.interceptors.request.use((config) => {
     const token = tokenStorage.getAccess();
 
-    if (token && !isLoginEndpoint(config.url)) {
+    if (
+        token &&
+        token !== "undefined" &&
+        token !== "null" &&
+        !isLoginEndpoint(config.url)
+    ) {
         config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${token}`;
     }
@@ -123,6 +162,17 @@ API.interceptors.response.use(
             !isLoginEndpoint(originalRequest?.url)
         ) {
             tokenStorage.clear();
+            if (typeof window !== "undefined") {
+                const path = window.location.pathname;
+                if (
+                    path.startsWith("/admin2") &&
+                    path !== "/admin2/signin" &&
+                    path !== "/admin2/forgot-password" &&
+                    path !== "/admin2/reset-password"
+                ) {
+                    window.location.href = "/admin2/signin";
+                }
+            }
         }
 
         return Promise.reject(error);

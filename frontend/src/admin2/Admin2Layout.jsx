@@ -1,4 +1,4 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -13,6 +13,7 @@ import {
   GraduationCap,
   Home,
   LayoutDashboard,
+  LogOut,
   Menu,
   Shield,
   UserCheck,
@@ -21,6 +22,8 @@ import {
 } from "lucide-react";
 import "./Admin2.css";
 import JaagoBg from "./JaagoBg";
+import { JaagoSkeleton } from "../student/MotionPrimitives";
+import { logout, tokenStorage } from "../services/api";
 
 const navGroups = [
   {
@@ -58,11 +61,18 @@ const navGroups = [
 ];
 
 export default function Admin2Layout() {
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isAccountPage =
     pathname === "/admin2/signin" ||
     pathname === "/admin2/forgot-password" ||
     pathname === "/admin2/reset-password";
+
+  const [isAuthed, setIsAuthed] = useState(() => {
+    if (isAccountPage) return true;
+    const token = tokenStorage.getAccess();
+    return Boolean(token);
+  });
 
   const [isCollapsed, setIsCollapsed] = useState(() => {
     try {
@@ -78,6 +88,18 @@ export default function Admin2Layout() {
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  // Enforce authentication on all protected Admin 2 routes
+  useEffect(() => {
+    if (isAccountPage) return;
+    const token = tokenStorage.getAccess();
+    if (!token) {
+      setIsAuthed(false);
+      navigate({ to: "/admin2/signin" });
+    } else {
+      setIsAuthed(true);
+    }
+  }, [pathname, isAccountPage, navigate]);
 
   // Support closing mobile drawer via Escape key
   useEffect(() => {
@@ -100,7 +122,23 @@ export default function Admin2Layout() {
     });
   };
 
+  const handleSignOut = () => {
+    logout();
+    setIsAuthed(false);
+    navigate({ to: "/admin2/signin" });
+  };
+
   if (isAccountPage) return <Outlet />;
+
+  if (!isAuthed) {
+    return (
+      <div className="admin2-page jaago-page flex items-center justify-center min-h-screen px-4">
+        <div className="w-full max-w-4xl">
+          <JaagoSkeleton variant="dashboard" message="Verifying Admin 2 credentials…" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="admin2-page jaago-page">
@@ -212,6 +250,16 @@ export default function Admin2Layout() {
               <Home className="h-4 w-4 shrink-0" />
               {!isCollapsed && <span>Portal Home</span>}
             </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="admin2-sidebar-home-link"
+              style={{ marginTop: "6px", width: "100%", justifyContent: isCollapsed ? "center" : "flex-start", color: "#991b1b" }}
+              title="Sign Out of Admin 2"
+            >
+              <LogOut className="h-4 w-4 shrink-0" />
+              {!isCollapsed && <span>Sign Out</span>}
+            </button>
           </div>
         </aside>
 
@@ -255,11 +303,20 @@ export default function Admin2Layout() {
                 <Home className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Portal Home</span>
               </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="admin2-topbar-home-btn inline-flex items-center gap-1.5 rounded-xl border border-[rgba(153,27,27,0.2)] bg-white px-3 py-1.5 text-xs font-bold text-[#991b1b] shadow-2xs transition-all hover:bg-[#fdf2f2] hover:shadow-xs active:scale-95"
+                title="Sign out of Admin 2"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
             </div>
           </header>
 
           {/* Page Content */}
-          <main className="admin2-content">
+          <main key={pathname} className="admin2-content jg-page-enter">
             <Outlet />
           </main>
         </div>
@@ -270,7 +327,7 @@ export default function Admin2Layout() {
 
 export function PageHead({ title, subtitle, children }) {
   return (
-    <div className="a2-page-head">
+    <div className="a2-page-head jg-fade-up">
       <div>
         <h2>{title}</h2>
         {subtitle && <p>{subtitle}</p>}

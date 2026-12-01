@@ -1,0 +1,597 @@
+/* ==========================================================================
+   JAAGO TEACHING PORTAL — STUDENT PORTAL DESIGN SYSTEM
+   Visual Identity: Forest Green (#0F4D33), Warm Ivory (#FAF7F2),
+   Muted Gold (#C89B3C), Academic Charcoal (#1B2D24), Pure White (#FFFFFF)
+   Welcoming, student-friendly, educational, mobile-first design.
+   ========================================================================== */
+
+:root {
+  --sp-green: #0f4d33;
+  --sp-green-dark: #0a3523;
+  --sp-green-light: #edfbf3;
+  --sp-green-border: #bcf0da;
+  --sp-gold: #c89b3c;
+  --sp-gold-dark: #996d1b;
+  --sp-gold-light: #fef9ed;
+  --sp-gold-border: #fde68a;
+  --sp-cream: #faf7f2;
+  --sp-cream-alt: #f6f2e9;
+  --sp-ink: #1b2d24;
+  --sp-muted: #596a60;
+  --sp-border: #e3d9c7;
+  --sp-surface: #ffffff;
+  --sp-danger: #9b1c1c;
+  --sp-danger-light: #fdf2f2;
+  --sp-danger-border: #f8b4b4;
+}
+
+/* Base Student Page Container */
+.sp-page {
+  min-height: 100vh;
+  background-color: var(--sp-cream);
+  color: var(--sp-ink);
+  font-family: inherit;
+  overflow-x: hidden;
+  padding-bottom: 4rem;
+}
+
+.sp-container {
+  width: 100%;
+  max-width: 1060px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  position: relative;
+  z-index: 10;
+}
+
+/* Institutional Student Navigation Bar */
+.sp-navbar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--sp-border);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 1px 4px rgba(15, 77, 51, 0.04);
+}
+
+.sp-nav-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sp-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--sp-ink);
+}
+
+.sp-brand-emblem {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.7rem;
+  background: linear-gradient(135deg, var(--sp-green) 0%, #15573a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 77, 51, 0.2);
+}
+
+.sp-brand-title {
+  font-family: "Cinzel", "Playfair Display", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--sp-ink);
+  line-height: 1.2;
+}
+
+.sp-brand-subtitle {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sp-gold);
+}
+
+/* Student Hero Greeting Card */
+.sp-hero {
+  margin-top: 1.25rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(251, 249, 244, 0.80) 100%);
+  backdrop-filter: blur(3px);
+  border: 1px solid var(--sp-border);
+  border-radius: 1.35rem;
+  padding: 1.5rem 1.6rem;
+  box-shadow:
+    0 12px 32px -12px rgba(15, 77, 51, 0.08),
+    0 2px 8px rgba(200, 155, 60, 0.05);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.sp-hero:hover {
+  border-color: rgba(15, 77, 51, 0.22);
+  box-shadow:
+    0 18px 40px -14px rgba(15, 77, 51, 0.11),
+    0 4px 12px rgba(200, 155, 60, 0.08);
+}
+
+.sp-hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--sp-green) 0%, var(--sp-gold) 50%, var(--sp-green) 100%);
+}
+
+.sp-hero-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.sp-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sp-avatar-lg {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1.15rem;
+  background: linear-gradient(135deg, var(--sp-green) 0%, #1b6848 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-family: "Cinzel", "Playfair Display", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(15, 77, 51, 0.22);
+  flex-shrink: 0;
+}
+
+.sp-hero-text h1 {
+  font-family: "Cinzel", "Playfair Display", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--sp-ink);
+  line-height: 1.25;
+  margin: 0;
+}
+
+.sp-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--sp-muted);
+}
+
+/* Card Primitives */
+.sp-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(3px);
+  border: 1px solid var(--sp-border);
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  box-shadow: 0 2px 10px rgba(15, 77, 51, 0.03);
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.sp-card:hover {
+  border-color: rgba(15, 77, 51, 0.25);
+  box-shadow: 0 6px 20px rgba(15, 77, 51, 0.06);
+}
+
+.sp-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--sp-border);
+  margin-bottom: 1.25rem;
+}
+
+.sp-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: "Cinzel", "Playfair Display", Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--sp-ink);
+  margin: 0;
+}
+
+.sp-card-subtitle {
+  font-size: 0.78rem;
+  color: var(--sp-muted);
+  margin-top: 0.2rem;
+}
+
+/* Stats / KPI Cards Strip */
+.sp-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.sp-stat-card {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--sp-border);
+  border-radius: 1.05rem;
+  padding: 1.15rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.7rem;
+  box-shadow: 0 2px 8px rgba(15, 77, 51, 0.03);
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease;
+}
+
+.sp-stat-card:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: rgba(15, 77, 51, 0.3);
+  box-shadow: 0 12px 24px -8px rgba(15, 77, 51, 0.1);
+}
+
+.sp-stat-icon {
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sp-stat-val {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--sp-ink);
+  line-height: 1.2;
+}
+
+.sp-stat-lbl {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sp-muted);
+  margin-top: 0.15rem;
+}
+
+/* Tabs Bar */
+.sp-tabs-nav {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0.35rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--sp-border);
+  margin-bottom: 1.35rem;
+  box-shadow: 0 2px 10px rgba(15, 77, 51, 0.03);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.sp-tabs-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.58rem 0.98rem;
+  border-radius: 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sp-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.sp-tab-btn svg {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sp-tab-btn:hover {
+  background: var(--sp-cream);
+  color: var(--sp-green);
+  border-color: rgba(227, 217, 199, 0.8);
+}
+
+.sp-tab-btn:hover svg {
+  transform: scale(1.1);
+}
+
+.sp-tab-btn:active {
+  transform: scale(0.97);
+}
+
+.sp-tab-btn.active {
+  background: linear-gradient(135deg, var(--sp-green) 0%, #156241 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 77, 51, 0.22);
+}
+
+/* 14-Day Calendar Grid */
+.sp-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.sp-calendar-day {
+  background: var(--sp-cream);
+  border: 1px solid var(--sp-border);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.4rem;
+  text-align: center;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.sp-calendar-day.today {
+  border-color: var(--sp-green);
+  box-shadow: 0 0 0 1.5px var(--sp-green);
+}
+
+.sp-calendar-day.present {
+  background: var(--sp-green-light);
+  border-color: var(--sp-green-border);
+}
+
+.sp-calendar-day.absent {
+  background: var(--sp-danger-light);
+  border-color: var(--sp-danger-border);
+}
+
+.sp-calendar-day.holiday {
+  background: var(--sp-gold-light);
+  border-color: var(--sp-gold-border);
+}
+
+.sp-cal-dow {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--sp-muted);
+}
+
+.sp-cal-num {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sp-ink);
+  margin-top: 0.2rem;
+}
+
+.sp-cal-status {
+  font-size: 0.6rem;
+  font-weight: 700;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+/* Assignment / Homework Card */
+.sp-homework-card {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--sp-border);
+  border-radius: 1rem;
+  padding: 1.15rem;
+  margin-bottom: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.sp-homework-card:hover {
+  border-color: rgba(15, 77, 51, 0.3);
+  box-shadow: 0 4px 14px rgba(15, 77, 51, 0.05);
+}
+
+/* Learning Resource Card */
+.sp-resource-card {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--sp-border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.2s ease;
+}
+
+.sp-resource-card:hover {
+  border-color: var(--sp-green);
+  box-shadow: 0 6px 18px rgba(15, 77, 51, 0.06);
+  transform: translateY(-1px);
+}
+
+/* Semantic Badges */
+.sp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sp-badge-present {
+  background: var(--sp-green-light);
+  color: var(--sp-green);
+  border: 1px solid var(--sp-green-border);
+}
+
+.sp-badge-absent {
+  background: var(--sp-danger-light);
+  color: var(--sp-danger);
+  border: 1px solid var(--sp-danger-border);
+}
+
+.sp-badge-holiday {
+  background: var(--sp-gold-light);
+  color: #8f6515;
+  border: 1px solid var(--sp-gold-border);
+}
+
+.sp-badge-completed {
+  background: var(--sp-green-light);
+  color: var(--sp-green);
+  border: 1px solid var(--sp-green-border);
+}
+
+.sp-badge-pending {
+  background: var(--sp-gold-light);
+  color: #8f6515;
+  border: 1px solid var(--sp-gold-border);
+}
+
+/* Buttons */
+.sp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.85rem;
+  background: var(--sp-green);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 77, 51, 0.2);
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+
+.sp-btn-primary:hover:not(:disabled) {
+  background: var(--sp-green-dark);
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 18px rgba(15, 77, 51, 0.28);
+}
+
+.sp-btn-primary:active:not(:disabled),
+.sp-btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sp-calendar-day:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(15, 77, 51, 0.08);
+}
+
+@media (hover: none) {
+  .sp-stat-card:hover,
+  .sp-calendar-day:hover,
+  .sp-resource-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.sp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.85rem;
+  background: #ffffff;
+  color: var(--sp-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid var(--sp-border);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+
+.sp-btn-secondary:hover:not(:disabled) {
+  background: var(--sp-cream);
+  border-color: var(--sp-green);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .sp-calendar-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .sp-hero-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sp-stats-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .sp-calendar-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-hero,
+  .sp-card,
+  .sp-stat-card,
+  .sp-tab-btn,
+  .sp-tab-btn svg,
+  .sp-calendar-day,
+  .sp-homework-card,
+  .sp-resource-card,
+  .sp-btn-primary,
+  .sp-btn-secondary {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sp-stat-card:hover,
+  .sp-calendar-day:hover,
+  .sp-resource-card:hover,
+  .sp-btn-primary:hover:not(:disabled) {
+    transform: none !important;
+  }
+}

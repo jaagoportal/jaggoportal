@@ -1,7 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Calendar, CheckCircle2, Clock, Info, Mail, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  Calendar,
+  CalendarOff,
+  Check,
+  CheckCircle2,
+  Clock,
+  Info,
+  Mail,
+  ShieldAlert,
+  Trophy,
+  X,
+} from "lucide-react";
 import { Badge, PageHead } from "./Admin2Layout";
 import API from "../services/api";
+import "./Admin2.css";
 
 export default function Admin2SchoolDayStatus() {
   const [activeScope, setActiveScope] = useState("tomorrow");
@@ -272,143 +285,200 @@ export default function Admin2SchoolDayStatus() {
               </div>
             )}
 
-            {/* Status Radio Selection */}
+            {/* Status Card Selection */}
             <div className="a2-field full" style={{ marginTop: 20 }}>
-              <span className="a2-label">Select Operating Mode for {activeScope}</span>
-              <div className="a2-radio-row">
-                {[
-                  ["REGULAR_CLASS", "Regular Class", "Standard teaching and homework checking"],
-                  ["PLAYING_DAY", "Playing Day", "Sports, activities and volunteer notifications"],
-                  ["HOLIDAY", "School Holiday", "School closed and operations paused"],
-                ].map(([value, label, desc]) => (
-                  <label
-                    className={`a2-radio ${mode === value ? "active" : ""}`}
-                    key={value}
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "flex-start",
-                      padding: "14px 18px",
-                      flex: "1 1 200px",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
-                      <input
-                        type="radio"
-                        name="mode"
-                        value={value}
-                        checked={mode === value}
-                        disabled={showConfirmModal || saving}
-                        onChange={() => {
-                          setMode(value);
-                          setSaved(false);
-                          setUnchangedMessage("");
-                        }}
-                      />
-                      <span style={{ fontWeight: 800 }}>{label}</span>
+              <span className="a2-label" style={{ fontSize: "13px", fontWeight: 700 }}>
+                Select Operating Mode for {activeScope === "today" ? "Today" : "Tomorrow"}
+              </span>
+              <div className="a2-mode-cards-grid">
+                {/* 1. Regular Class */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className={`a2-mode-card regular ${mode === "REGULAR_CLASS" ? "selected" : ""}`}
+                  onClick={() => {
+                    if (!showConfirmModal && !saving) {
+                      setMode("REGULAR_CLASS");
+                      setSaved(false);
+                      setUnchangedMessage("");
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      setMode("REGULAR_CLASS");
+                    }
+                  }}
+                >
+                  <div className="a2-mode-card-top">
+                    <div className="a2-mode-icon-box regular">
+                      <CheckCircle2 className="h-5 w-5" />
                     </div>
-                    <span style={{ fontSize: "12px", color: "var(--a2-muted)", marginTop: 6, marginLeft: 24 }}>
-                      {desc}
-                    </span>
-                  </label>
-                ))}
+                    {mode === "REGULAR_CLASS" && (
+                      <span className="a2-mode-selected-badge">Selected</span>
+                    )}
+                  </div>
+                  <h4 className="a2-mode-card-title">Regular Class</h4>
+                  <p className="a2-mode-card-desc">
+                    Standard classroom teaching, homework checking, and scheduled duty allocations.
+                  </p>
+                </div>
+
+                {/* 2. Playing Day */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className={`a2-mode-card playing ${mode === "PLAYING_DAY" ? "selected" : ""}`}
+                  onClick={() => {
+                    if (!showConfirmModal && !saving) {
+                      setMode("PLAYING_DAY");
+                      setSaved(false);
+                      setUnchangedMessage("");
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      setMode("PLAYING_DAY");
+                    }
+                  }}
+                >
+                  <div className="a2-mode-card-top">
+                    <div className="a2-mode-icon-box playing">
+                      <Trophy className="h-5 w-5" />
+                    </div>
+                    {mode === "PLAYING_DAY" && (
+                      <span className="a2-mode-selected-badge gold">Selected</span>
+                    )}
+                  </div>
+                  <h4 className="a2-mode-card-title">Playing Day</h4>
+                  <p className="a2-mode-card-desc">
+                    Sports &amp; recreational games. Dispatches volunteer attendance emails (+10 XP).
+                  </p>
+                </div>
+
+                {/* 3. School Holiday */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className={`a2-mode-card holiday ${mode === "HOLIDAY" ? "selected" : ""}`}
+                  onClick={() => {
+                    if (!showConfirmModal && !saving) {
+                      setMode("HOLIDAY");
+                      setSaved(false);
+                      setUnchangedMessage("");
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      setMode("HOLIDAY");
+                    }
+                  }}
+                >
+                  <div className="a2-mode-card-top">
+                    <div className="a2-mode-icon-box holiday">
+                      <CalendarOff className="h-5 w-5" />
+                    </div>
+                    {mode === "HOLIDAY" && (
+                      <span className="a2-mode-selected-badge red">Selected</span>
+                    )}
+                  </div>
+                  <h4 className="a2-mode-card-title">School Holiday</h4>
+                  <p className="a2-mode-card-desc">
+                    Campus closed. Regular teaching &amp; duty allocations paused. Admin 2 remains open.
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Precise Operational Rules for Today vs Tomorrow */}
-            <div className="a2-status-explainer">
-              {mode === "REGULAR_CLASS" && (
-                <>
-                  <h4>
-                    <CheckCircle2 size={16} className="text-[#0f4d33]" /> Regular Class Operational Rules ({activeScope === "today" ? "Today" : "Tomorrow"})
-                  </h4>
-                  <ul>
-                    <li>
-                      <strong>Classroom Sessions:</strong> Standard volunteer teaching and homework checking workflows are active.
-                    </li>
-                    <li>
-                      <strong>{activeScope === "tomorrow" ? "Tomorrow's Duty Allocations:" : "Today's Work Sessions:"}</strong>{" "}
-                      {activeScope === "tomorrow"
-                        ? "Admin 2 is permitted to allocate volunteer duty assignments for tomorrow (backend requires tomorrow's DailySchoolStatus to be Regular Class)."
-                        : "Assigned volunteers can launch classroom work sessions and record student progress."}
-                    </li>
-                    <li>
-                      <strong>Attendance Sessions:</strong>{" "}
-                      {isHolidayPending
-                        ? "Holiday Calendar verification is currently pending. If an active holiday record exists for this date, it will block Admin 1 attendance sessions regardless of the Regular Class selection."
-                        : holidayError
-                        ? "Holiday Calendar cross-reference data could not be verified. Note that if an active record exists in attendance.Holiday, it will block Admin 1 attendance sessions regardless of the DailySchoolStatus selection."
-                        : isHolidayActiveInCalendar
-                        ? "Although Regular Class is selected in DailySchoolStatus, an active record exists for this date in the Holiday Calendar. That active attendance.Holiday record blocks Admin 1 attendance sessions regardless of the DailySchoolStatus selection."
-                        : "Admin 1 can conduct the timed 10-minute student and volunteer attendance session."}
-                    </li>
-                  </ul>
-                </>
-              )}
+            {/* Compact Operational Effects Checklist */}
+            <div className="a2-checklist-panel">
+              <div className="a2-checklist-head">
+                <h4 className="a2-checklist-title">
+                  Operational Effects Matrix ({getStatusLabel(mode)} · {activeScope === "today" ? "Today" : "Tomorrow"})
+                </h4>
+                <span className="a2-checklist-scope-tag">
+                  Target: {targetDateStr || activeScope}
+                </span>
+              </div>
 
-              {mode === "PLAYING_DAY" && (
-                <>
-                  <h4>
-                    <Info size={16} className="text-[#8f6515]" /> Playing Day Operational Rules ({activeScope === "today" ? "Today" : "Tomorrow"})
-                  </h4>
-                  <ul>
-                    <li>
-                      <strong>Sports & Activities:</strong> Designated for physical education, student games, and recreational activities.
-                    </li>
-                    <li>
-                      <strong>Volunteer Notification Emails:</strong> When saving Playing Day, the backend automatically dispatches notification emails to all active registered volunteers.
-                    </li>
-                    <li>
-                      <strong>{activeScope === "tomorrow" ? "Tomorrow's Duty Allocations:" : "Today's Work Sessions:"}</strong>{" "}
-                      {activeScope === "tomorrow"
-                        ? "Volunteer duty allocations for tomorrow cannot be created (backend blocks assignment creation when tomorrow's status is not Regular Class)."
-                        : "Regular classroom teaching and homework checking work sessions are paused."}
-                    </li>
-                    <li>
-                      <strong>Attendance Policy:</strong>{" "}
-                      {isHolidayPending
-                        ? "Holiday Calendar verification is currently pending. Student and volunteer attendance is permitted on Playing Day unless an active Holiday Calendar record exists for this date, which would block Admin 1 attendance sessions."
-                        : holidayError
-                        ? "Holiday Calendar cross-reference data could not be verified. Note that if an active record exists in attendance.Holiday, it will block Admin 1 attendance sessions regardless of the DailySchoolStatus selection."
-                        : isHolidayActiveInCalendar
-                        ? "While Playing Day normally permits student and volunteer attendance, an active record exists for this date in the Holiday Calendar. That active attendance.Holiday record blocks Admin 1 attendance sessions regardless of the Playing Day selection."
-                        : "Student attendance is permitted. Active registered volunteers are automatically placed into the attendance list and are eligible for attendance (+10 XP)."}
-                    </li>
-                  </ul>
-                </>
-              )}
+              <div className="a2-checklist-grid">
+                {/* Effect 1: Classroom Teaching */}
+                <div className="a2-checklist-item">
+                  <div className={`a2-check-icon ${mode === "REGULAR_CLASS" ? "allowed" : "blocked"}`}>
+                    {mode === "REGULAR_CLASS" ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+                  </div>
+                  <div className="a2-check-text">
+                    <strong>Classroom Teaching &amp; Homework Checking</strong>
+                    <p>
+                      {mode === "REGULAR_CLASS"
+                        ? "Active across all student cohorts and assigned faculty."
+                        : "Paused for the day. No regular curriculum teaching sessions conducted."}
+                    </p>
+                  </div>
+                </div>
 
-              {mode === "HOLIDAY" && (
-                <>
-                  <h4>
-                    <AlertTriangle size={16} className="text-[#991b1b]" /> School Holiday Operational Rules ({activeScope === "today" ? "Today" : "Tomorrow"})
-                  </h4>
-                  <ul>
-                    <li>
-                      <strong>Operational Status:</strong> School is designated as closed for {activeScope}.
-                    </li>
-                    <li>
-                      <strong>{activeScope === "tomorrow" ? "Tomorrow's Duty Allocations:" : "Today's Work Sessions:"}</strong>{" "}
-                      {activeScope === "tomorrow"
-                        ? "Volunteer duty allocations for tomorrow cannot be created (backend requires tomorrow's DailySchoolStatus to be Regular Class to assign volunteers)."
-                        : "Regular classroom teaching and homework checking work sessions are paused."}
-                    </li>
-                    <li>
-                      <strong>Attendance Guard Notice:</strong>{" "}
-                      {isHolidayPending
-                        ? "Holiday Calendar verification is currently pending. Setting DailySchoolStatus to Holiday establishes the operational status in DailySchoolStatus. Admin 1 attendance lockout is governed separately by active records in attendance.Holiday."
-                        : holidayError
-                        ? "Setting DailySchoolStatus to Holiday establishes the operational status in DailySchoolStatus. Attendance session lockout is enforced separately by active records in attendance.Holiday."
-                        : isHolidayActiveInCalendar
-                        ? "Attendance sessions are blocked by the active Holiday Calendar record (attendance.Holiday)."
-                        : "Setting DailySchoolStatus to Holiday establishes the operational status in DailySchoolStatus, but Admin 1 attendance lockout is governed separately by active records in the School Holiday Calendar (attendance.Holiday). To ensure Admin 1 attendance is locked out, also add or activate an entry in the Holiday Calendar."}
-                    </li>
-                    <li>
-                      <strong>Management Access:</strong> Admin 2 management suite (students, volunteers, cautions, reports) remains fully accessible.
-                    </li>
-                  </ul>
-                </>
-              )}
+                {/* Effect 2: Volunteer Duty Allocation */}
+                <div className="a2-checklist-item">
+                  <div className={`a2-check-icon ${mode === "REGULAR_CLASS" ? "allowed" : "blocked"}`}>
+                    {mode === "REGULAR_CLASS" ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+                  </div>
+                  <div className="a2-check-text">
+                    <strong>
+                      {activeScope === "tomorrow" ? "Tomorrow's Duty Allocation" : "Daily Session Dispatches"}
+                    </strong>
+                    <p>
+                      {mode === "REGULAR_CLASS"
+                        ? activeScope === "tomorrow"
+                          ? "Permitted. Admin 2 can assign volunteers and modules for tomorrow."
+                          : "Volunteers can launch classroom work sessions."
+                        : "Blocked. Backend requires Regular Class to create roster assignments."}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Effect 3: Timed Attendance Sessions */}
+                <div className="a2-checklist-item">
+                  <div
+                    className={`a2-check-icon ${
+                      isHolidayActiveInCalendar
+                        ? "blocked"
+                        : mode !== "HOLIDAY"
+                        ? "allowed"
+                        : "caution"
+                    }`}
+                  >
+                    {isHolidayActiveInCalendar || mode === "HOLIDAY" ? (
+                      <X className="h-3.5 w-3.5" />
+                    ) : (
+                      <Check className="h-3.5 w-3.5" />
+                    )}
+                  </div>
+                  <div className="a2-check-text">
+                    <strong>10-Minute Timed Attendance Session</strong>
+                    <p>
+                      {isHolidayActiveInCalendar
+                        ? "Locked out by active record in School Holiday Calendar (attendance.Holiday)."
+                        : mode === "REGULAR_CLASS"
+                        ? "Admin 1 conducts standard 10-minute student and volunteer presence session."
+                        : mode === "PLAYING_DAY"
+                        ? "Permitted. Active registered volunteers are eligible for attendance (+10 XP)."
+                        : "Campus closed. Ensure Holiday Calendar record is also scheduled to lock out Admin 1."}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Effect 4: Management Continuity */}
+                <div className="a2-checklist-item">
+                  <div className="a2-check-icon allowed">
+                    <Check className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="a2-check-text">
+                    <strong>Admin 2 Management Continuity</strong>
+                    <p>
+                      Always active. Students, volunteers, cautions, access requests, and reports remain fully accessible.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Save Action & Feedback */}

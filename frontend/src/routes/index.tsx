@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import "../student/animations.css";
 import {
   ArrowRight,
   Award,
@@ -225,6 +226,8 @@ export const Route = createFileRoute("/")(  {
 
 function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeDev, setActiveDev] = useState<number | null>(null);
+  const [hoveredDev, setHoveredDev] = useState<number | null>(null);
 
   return (
     <div className="portal-home jaago-page flex min-h-screen flex-col">
@@ -358,27 +361,67 @@ function HomePage() {
       </header>
 
       {/* Main Content Area */}
-      <main id="top" className="relative z-10 flex-1">
+      <main id="top" className="relative z-10 flex-1 jg-page-enter">
         {/* ═══════════════════════════════════════════════════
             PHASE 1: DIRECT ROLE ACCESS PORTALS (NO HERO SECTION)
             Immediately presents the 4 user access cards on 1st screen
             ═══════════════════════════════════════════════════ */}
         <section
           id="roles"
-          className="scroll-mt-20 px-4 pt-4 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:px-8 lg:pt-6 lg:pb-12"
+          className="relative scroll-mt-20 overflow-hidden px-4 pt-5 pb-10 sm:px-6 sm:pt-7 sm:pb-12 lg:px-8 lg:pt-8 lg:pb-14"
           aria-label="Jaago Role Access Portals"
         >
-          <div className="mx-auto max-w-7xl">
-            {/* Direct, clean title header — no oversized hero or banner */}
-            <div className="mb-5 text-center sm:mb-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[oklch(0.74_0.14_78_/_0.3)] bg-[oklch(0.96_0.03_85_/_0.8)] px-3.5 py-1 text-xs font-semibold text-[oklch(0.32_0.08_75)] shadow-2xs backdrop-blur-md">
-                <Sparkles className="h-3.5 w-3.5 text-[#C89B3C]" />
-                <span>Jaago Teaching Portal • Grassroots Education</span>
+          {/* Subtle Ambient Forest-Green & Gold Background Lighting */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+            <div
+              className="jg-orb -top-24 left-1/4 h-72 w-72 sm:h-96 sm:w-96"
+              style={{
+                background: "radial-gradient(circle, rgba(15, 77, 51, 0.09) 0%, transparent 70%)",
+                animation: "jgFloatOrbSlow 18s ease-in-out infinite",
+              }}
+            />
+            <div
+              className="jg-orb -top-16 right-1/5 h-64 w-64 sm:h-80 sm:w-80"
+              style={{
+                background: "radial-gradient(circle, rgba(200, 155, 60, 0.11) 0%, transparent 72%)",
+                animation: "jgFloatOrbReverse 21s ease-in-out infinite",
+              }}
+            />
+            <span
+              className="jg-particle hidden sm:block h-2 w-2"
+              style={{ top: "14%", left: "16%", "--jg-dur": "7s", "--jg-delay": "0.2s" } as CSSProperties}
+            />
+            <span
+              className="jg-particle hidden sm:block h-2.5 w-2.5"
+              style={{ top: "22%", right: "18%", "--jg-dur": "8.5s", "--jg-delay": "1s" } as CSSProperties}
+            />
+            <BookOpen
+              className="jg-edu-symbol hidden lg:block h-12 w-12"
+              style={{ top: "10%", left: "7%", "--jg-dur": "16s", "--jg-delay": "0s" } as CSSProperties}
+            />
+            <GraduationCap
+              className="jg-edu-symbol hidden lg:block h-14 w-14"
+              style={{ top: "12%", right: "7%", "--jg-dur": "19s", "--jg-delay": "1.2s" } as CSSProperties}
+            />
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-7xl">
+            {/* Polished Jaago Portal Introduction Header */}
+            <div className="jg-fade-up mb-6 text-center sm:mb-8">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#C89B3C]/40 bg-gradient-to-r from-[#FAF7F2] via-white to-[#FEF9ED] px-4 py-1.5 text-xs font-bold tracking-wide text-[#0F4D33] shadow-xs backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-[#C89B3C]" aria-hidden="true" />
+                <span>JAAGO TEACHING PORTAL</span>
+                <span className="h-1 w-1 rounded-full bg-[#C89B3C]" aria-hidden="true" />
+                <span className="font-semibold text-[#8F6515]">Grassroots Education</span>
               </div>
-              <h1 className="mt-2.5 font-serif text-2xl font-bold tracking-tight text-[#0F4D33] sm:text-3xl lg:text-4xl">
+              <h1 className="jg-heading-gradient mt-3 font-serif text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]">
                 Choose Your Workspace
               </h1>
-              <p className="mx-auto mt-1 max-w-xl text-xs sm:text-sm text-[oklch(0.48_0.03_130)]">
+              <div
+                className="mx-auto mt-2.5 h-1 w-20 rounded-full bg-gradient-to-r from-[#0F4D33] via-[#C89B3C] to-[#0F4D33] opacity-85"
+                aria-hidden="true"
+              />
+              <p className="mx-auto mt-2.5 max-w-xl text-xs sm:text-sm text-[oklch(0.45_0.03_130)]">
                 Direct role access for administrators, volunteer educators, and grassroots learners.
               </p>
             </div>
@@ -388,18 +431,19 @@ function HomePage() {
               className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4 xl:gap-5 items-stretch"
               aria-label="Portal access choices"
             >
-              {portalChoices.map((choice) => {
+              {portalChoices.map((choice, idx) => {
                 const Icon = choice.icon;
                 const style = themeStyles[choice.theme];
 
                 return (
                   <article
                     key={choice.id}
-                    className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border ${style.border} ${style.borderHover} bg-white p-5 sm:p-5.5 lg:p-5 xl:p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md`}
+                    style={{ "--jg-stagger": idx + 1 } as CSSProperties}
+                    className={`jg-card-enter group relative flex flex-col justify-between overflow-hidden rounded-2xl border ${style.border} ${style.borderHover} bg-white/80 p-5 sm:p-5.5 lg:p-5 xl:p-6 shadow-xs backdrop-blur-[3px] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl active:scale-[0.99]`}
                   >
                     {/* Top Accent Strip */}
                     <div
-                      className={`absolute top-0 right-0 left-0 h-[3px] transition-colors ${style.topBar}`}
+                      className={`absolute top-0 right-0 left-0 h-[3px] transition-all duration-300 group-hover:h-1 ${style.topBar}`}
                     />
 
                     {/* Top Content Block */}
@@ -407,7 +451,7 @@ function HomePage() {
                       {/* Icon */}
                       <div className="flex items-center justify-between">
                         <div
-                          className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${style.iconWrap}`}
+                          className={`flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:shadow-xs ${style.iconWrap}`}
                         >
                           <Icon className="h-5 w-5" strokeWidth={2} />
                         </div>
@@ -415,7 +459,7 @@ function HomePage() {
 
                       {/* Title — Dark Black */}
                       <div className="mt-4">
-                        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-950 font-sans">
+                        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-950 font-sans transition-colors duration-200 group-hover:text-[#0F4D33]">
                           {choice.title}
                         </h2>
                       </div>
@@ -428,7 +472,7 @@ function HomePage() {
                       {/* Highlights List with Uniform Minimum Height */}
                       <ul className="mt-3.5 space-y-2 border-t border-slate-100 pt-3 text-xs sm:text-sm min-h-[56px]">
                         {choice.highlights.map((item) => (
-                          <li key={item} className="flex items-center gap-2">
+                          <li key={item} className="flex items-center gap-2 transition-transform duration-200 group-hover:translate-x-0.5">
                             <CheckCircle2
                               className={`h-4 w-4 shrink-0 ${style.checkColor}`}
                               strokeWidth={2.2}
@@ -446,18 +490,18 @@ function HomePage() {
                         <div className="grid grid-cols-2 gap-2 h-10">
                           <Link
                             to={choice.to}
-                            className={`flex w-full items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${style.primaryBtn}`}
+                            className={`flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition-all duration-200 active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${style.primaryBtn}`}
                           >
-                            <span className="hidden xl:inline">{choice.action}</span>
-                            <span className="xl:hidden">{choice.shortAction || choice.action}</span>
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                            <span className="hidden 2xl:inline">{choice.action}</span>
+                            <span className="2xl:hidden">{choice.shortAction || choice.action}</span>
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
                           </Link>
                           <Link
                             to={choice.secondaryAction.to}
-                            className={`flex w-full items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${style.secondaryBtn}`}
+                            className={`flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition-all duration-200 active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${style.secondaryBtn}`}
                           >
-                            <span className="hidden xl:inline">{choice.secondaryAction.label}</span>
-                            <span className="xl:hidden">
+                            <span className="hidden 2xl:inline">{choice.secondaryAction.label}</span>
+                            <span className="2xl:hidden">
                               {choice.secondaryAction.shortLabel || choice.secondaryAction.label}
                             </span>
                           </Link>
@@ -466,10 +510,10 @@ function HomePage() {
                         <div className="h-10 flex">
                           <Link
                             to={choice.to}
-                            className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${style.primaryBtn}`}
+                            className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${style.primaryBtn}`}
                           >
                             <span>{choice.action}</span>
-                            <ArrowRight className="h-4 w-4 shrink-0" />
+                            <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
                           </Link>
                         </div>
                       )}
@@ -499,7 +543,7 @@ function HomePage() {
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[oklch(0.48_0.03_130)] transition-colors hover:text-[#0F4D33]"
               >
                 <span>Learn more about Jaago mission & developers</span>
-                <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+                <ChevronDown className="h-3.5 w-3.5 transition-transform duration-300" />
               </a>
             </div>
           </div>
@@ -517,7 +561,7 @@ function HomePage() {
           aria-labelledby="about-heading"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="jaago-section-animate jaago-about-card relative overflow-hidden rounded-3xl border border-[oklch(0.89_0.022_85)] bg-white/95 p-6 shadow-md backdrop-blur-md sm:p-10 lg:p-12">
+            <div className="jaago-section-animate jaago-about-card relative overflow-hidden rounded-3xl border border-[oklch(0.89_0.022_85)] bg-white/82 p-6 shadow-md backdrop-blur-[4px] sm:p-10 lg:p-12">
               {/* Top Accent Gradient Bar */}
               <div className="absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r from-[#0F4D33] via-[#C89B3C] to-[#0F4D33]" />
 
@@ -563,7 +607,7 @@ function HomePage() {
 
                   {/* 3 Strategic Operational Pillars */}
                   <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div className="group rounded-2xl border border-[oklch(0.89_0.022_85)] bg-[#fdfbf7] p-4.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F4D33]/40 hover:bg-white hover:shadow-md">
+                    <div className="group rounded-2xl border border-[oklch(0.89_0.022_85)] bg-[#fdfbf7]/84 p-4.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F4D33]/40 hover:bg-white/92 hover:shadow-md">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edfbf3] text-[#0F4D33] transition-colors group-hover:bg-[#0F4D33] group-hover:text-white">
                         <BookOpen className="h-5 w-5" />
                       </div>
@@ -575,7 +619,7 @@ function HomePage() {
                       </p>
                     </div>
 
-                    <div className="group rounded-2xl border border-[oklch(0.89_0.022_85)] bg-[#fdfbf7] p-4.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#C89B3C]/50 hover:bg-white hover:shadow-md">
+                    <div className="group rounded-2xl border border-[oklch(0.89_0.022_85)] bg-[#fdfbf7]/84 p-4.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#C89B3C]/50 hover:bg-white/92 hover:shadow-md">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fef9ed] text-[#8F6515] transition-colors group-hover:bg-[#C89B3C] group-hover:text-white">
                         <Award className="h-5 w-5" />
                       </div>
@@ -587,7 +631,7 @@ function HomePage() {
                       </p>
                     </div>
 
-                    <div className="group rounded-2xl border border-[oklch(0.89_0.022_85)] bg-[#fdfbf7] p-4.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F4D33]/40 hover:bg-white hover:shadow-md">
+                    <div className="group rounded-2xl border border-[oklch(0.89_0.022_85)] bg-[#fdfbf7]/84 p-4.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F4D33]/40 hover:bg-white/92 hover:shadow-md">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edfbf3] text-[#0F4D33] transition-colors group-hover:bg-[#0F4D33] group-hover:text-white">
                         <ShieldCheck className="h-5 w-5" />
                       </div>
@@ -613,76 +657,140 @@ function HomePage() {
             ═══════════════════════════════════════════════════ */}
         <section
           id="developers"
-          className="portal-developers scroll-mt-24 py-14 sm:py-20 lg:py-24"
+          className="portal-developers relative scroll-mt-24 border-y border-[#E2D8C6] bg-[#FAF7F2]/45 py-16 sm:py-20 lg:py-28 overflow-hidden"
           aria-labelledby="developers-heading"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="jaago-section-animate text-center">
-              <span className="text-xs font-bold tracking-widest text-[#0F4D33] uppercase">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0F4D33]/20 bg-[#0F4D33]/8 px-3 py-1 text-xs font-bold tracking-widest text-[#0F4D33] uppercase">
+                <Sparkles className="h-3.5 w-3.5 text-[#C89B3C]" aria-hidden="true" />
                 The Engineering Team
               </span>
               <h2
                 id="developers-heading"
-                className="mt-2 font-serif text-2xl font-bold tracking-tight text-[#0F4D33] sm:text-3xl lg:text-4xl"
+                className="mt-3 font-serif text-3xl font-bold tracking-tight text-[#0F4D33] sm:text-4xl lg:text-5xl"
               >
                 Meet Our Developers
               </h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[oklch(0.48_0.03_130)]">
+              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#4A5D52] sm:text-base">
                 The core developers dedicated to building, refining, and maintaining the Jaago Teaching Portal.
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:gap-8 md:grid-cols-3">
-              {developers.map((dev) => (
-                <article
-                  key={dev.name}
-                  className="jaago-dev-card jaago-dev-animate group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[oklch(0.89_0.022_85)] bg-white p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:border-[#0F4D33]/40 hover:shadow-xl sm:p-7"
-                >
-                  {/* Top Gradient Highlight */}
-                  <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-[#0F4D33] via-[#C89B3C] to-[#0F4D33] transition-all duration-300 group-hover:h-1.5" />
+            {/* Profile Cards Grid with clearance for top-right overlapping avatars */}
+            <div className="mt-12 sm:mt-16 pt-6 grid grid-cols-1 gap-8 md:grid-cols-3 items-start">
+              {developers.map((dev, index) => {
+                const isExpanded = activeDev === index || hoveredDev === index;
 
-                  <div>
-                    {/* Initials Avatar */}
+                return (
+                  <article
+                    key={dev.name}
+                    tabIndex={0}
+                    role="button"
+                    aria-expanded={isExpanded}
+                    onMouseEnter={() => setHoveredDev(index)}
+                    onMouseLeave={() => setHoveredDev(null)}
+                    onClick={() => setActiveDev(activeDev === index ? null : index)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setActiveDev(activeDev === index ? null : index);
+                      }
+                    }}
+                    className={`group relative flex flex-col justify-between rounded-2xl border bg-[#FDFBF7]/84 p-6 sm:p-7 shadow-xs backdrop-blur-[3px] cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#0F4D33]/40 ${
+                      isExpanded
+                        ? "border-[#0F4D33]/50 shadow-lg ring-1 ring-[#0F4D33]/20 bg-white/90"
+                        : "border-[#E2D8C6] hover:border-[#0F4D33]/30"
+                    }`}
+                  >
+                    {/* Circular developer profile photo/avatar overlapping top-right corner */}
                     <div
-                      className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[oklch(0.74_0.14_78_/_0.4)] bg-gradient-to-br from-[#edfbf3] via-white to-[#fef9ed] font-serif text-xl font-bold text-[#0F4D33] shadow-inner transition-transform duration-300 group-hover:scale-105 sm:h-20 sm:w-20 sm:text-2xl"
-                      aria-label={`${dev.name} profile`}
+                      className="absolute -top-5 -right-3 sm:-top-6 sm:-right-4 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-[#0F4D33] via-[#145A38] to-[#0A331E] shadow-md ring-1 ring-[#0F4D33]/20 transition-transform duration-300 group-hover:scale-105 group-hover:shadow-lg z-20"
+                      aria-hidden="true"
                     >
-                      {dev.initials}
-                    </div>
-
-                    {/* Developer Name & Role */}
-                    <div className="mt-5 text-center sm:mt-6">
-                      <h3 className="font-serif text-lg font-bold text-[#0F4D33] sm:text-xl">
-                        {dev.name}
-                      </h3>
-                      <p className="mt-1 text-xs font-semibold text-[#0F4D33]">
-                        {dev.role}
-                      </p>
-                      <span className="mt-2 inline-block rounded-md border border-[#e3d9c7] bg-[#fbf9f4] px-2.5 py-0.5 text-[0.68rem] font-semibold text-[#596a60]">
-                        {dev.badge}
+                      {/* Inner gold accent ring */}
+                      <div className="absolute inset-1 rounded-full border border-[#C89B3C]/40 pointer-events-none" />
+                      <span className="relative font-serif text-lg sm:text-2xl font-black tracking-wider text-[#F8EED9] drop-shadow-xs">
+                        {dev.initials}
                       </span>
                     </div>
 
-                    {/* Bio */}
-                    <p className="mt-4 text-center text-xs leading-relaxed text-[oklch(0.48_0.03_130)]">
-                      {dev.bio}
-                    </p>
-                  </div>
+                    <div>
+                      {/* Left: Prominent Developer Initials */}
+                      <div className="font-serif text-4xl sm:text-5xl font-black tracking-tight text-[#0F4D33]/20 transition-colors duration-300 group-hover:text-[#0F4D33]/35 select-none pr-14 sm:pr-16">
+                        {dev.initials}
+                      </div>
 
-                  {/* LinkedIn Action */}
-                  <div className="mt-6 border-t border-[oklch(0.92_0.015_88)] pt-4 text-center sm:mt-8">
-                    <a
-                      href={dev.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Connect with ${dev.name} on LinkedIn`}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[oklch(0.89_0.022_85)] bg-[oklch(0.985_0.015_88)] px-4 py-2.5 text-xs font-semibold text-[oklch(0.28_0.04_150)] transition-all duration-200 hover:border-[#0F4D33] hover:bg-[#0F4D33] hover:text-white active:scale-95"
-                    >
-                      <Linkedin className="h-3.5 w-3.5" aria-hidden="true" /> Connect on LinkedIn
-                    </a>
-                  </div>
-                </article>
-              ))}
+                      {/* Developer Name below Initials */}
+                      <div className="mt-2 pr-12">
+                        <h3
+                          className={`font-serif text-xl sm:text-2xl font-bold tracking-tight transition-colors duration-300 ${
+                            isExpanded ? "text-[#0F4D33]" : "text-[#1C2C22] group-hover:text-[#0F4D33]"
+                          }`}
+                        >
+                          {dev.name}
+                        </h3>
+                        <p className="mt-1 text-xs sm:text-sm font-semibold tracking-wide text-[#0F4D33]/90">
+                          {dev.role}
+                        </p>
+                      </div>
+
+                      {/* Interaction Indicator Bar */}
+                      <div className="mt-5 flex items-center justify-between border-t border-[#E8DEC9]/80 pt-3">
+                        <span className="text-[0.72rem] font-semibold tracking-wider text-[#6A7D72] uppercase transition-colors duration-300 group-hover:text-[#0F4D33]">
+                          {isExpanded ? "Hide Details" : "View Profile"}
+                        </span>
+                        <div
+                          className={`flex h-7 w-7 items-center justify-center rounded-full border border-[#D8CEBA] bg-white text-[#0F4D33] shadow-2xs transition-all duration-300 group-hover:border-[#0F4D33] group-hover:bg-[#0F4D33] group-hover:text-white ${
+                            isExpanded ? "rotate-90 bg-[#0F4D33] text-white border-[#0F4D33]" : "group-hover:translate-x-0.5"
+                          }`}
+                        >
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </div>
+                      </div>
+
+                      {/* Expandable Details Container */}
+                      <div
+                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                          isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="pt-3 border-t border-[#E8DEC9]/60">
+                            {/* Tech Badge */}
+                            <div className="mb-2.5">
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5CABB] bg-[#F7F4EC] px-3 py-1 text-xs font-semibold text-[#3D5245] shadow-2xs">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />
+                                {dev.badge}
+                              </span>
+                            </div>
+
+                            {/* Bio */}
+                            <p className="text-xs sm:text-[0.82rem] leading-relaxed text-[#4A5D52]">
+                              {dev.bio}
+                            </p>
+
+                            {/* LinkedIn Action */}
+                            <div className="mt-4">
+                              <a
+                                href={dev.linkedin}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                aria-label={`Connect with ${dev.name} on LinkedIn`}
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#0F4D33]/25 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F4D33] shadow-xs transition-all duration-200 hover:border-[#0F4D33] hover:bg-[#0F4D33] hover:text-white active:scale-98"
+                              >
+                                <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Connect on LinkedIn</span>
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -691,7 +799,7 @@ function HomePage() {
       {/* ═══════════════════════════════════════════════════
           INSTITUTIONAL FOOTER
           ═══════════════════════════════════════════════════ */}
-      <footer className="border-t border-[oklch(0.89_0.022_85)] bg-white py-10 text-[oklch(0.48_0.03_130)] sm:py-12">
+      <footer className="relative z-10 border-t border-[oklch(0.89_0.022_85)] bg-white/88 py-10 text-[oklch(0.48_0.03_130)] sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-4">
             {/* Col 1: Brand Info */}

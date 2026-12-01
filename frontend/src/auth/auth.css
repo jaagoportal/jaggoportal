@@ -6,7 +6,6 @@
   align-items: center;
   min-height: 100vh;
   padding: 40px 16px;
-  position: relative;
   overflow-x: hidden;
   background:
     radial-gradient(circle at 12% 18%, rgba(200, 155, 60, 0.07), transparent 45%),
@@ -19,7 +18,7 @@
   z-index: 2;
   width: 100%;
   max-width: 480px;
-  background: rgba(255, 255, 255, 0.98);
+  background: rgba(255, 255, 255, 0.84);
   border: 1px solid rgba(15, 77, 51, 0.12);
   border-radius: 24px;
   padding: 36px 32px;
@@ -27,7 +26,7 @@
     0 24px 60px -12px rgba(15, 62, 40, 0.12),
     0 8px 24px -4px rgba(15, 62, 40, 0.06),
     0 0 0 1px rgba(255, 255, 255, 0.8) inset;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(4px);
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
   animation: auth-card-appear 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -244,5 +243,23 @@
   .auth-card {
     padding: 28px 20px;
     border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card,
+  .auth-field input,
+  .auth-field select,
+  .auth-field textarea,
+  .auth-card .signup-button,
+  .auth-test-button,
+  .auth-links a,
+  .auth-links a::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .auth-card .signup-button:hover:not(:disabled),
+  .auth-test-button:hover:not(:disabled) {
+    transform: none !important;
   }
 }

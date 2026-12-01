@@ -1,0 +1,658 @@
+/* ==========================================================================
+   JAAGO TEACHING PORTAL — ORIGINAL ANIMATION & MOTION SYSTEM
+   Colors: Forest Green (#0F4D33), Warm Ivory (#FAF7F2), Muted Gold (#C89B3C),
+           Academic Charcoal (#1B2D24), Pure White (#FFFFFF)
+   Performance: GPU-composited transform & opacity only; SSR-safe;
+                strict prefers-reduced-motion compliance.
+   ========================================================================== */
+
+/* ── Keyframes ─────────────────────────────────────────────────────────── */
+
+@keyframes jgFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jgScaleReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jgPageSwap {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jgFloatOrbSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -18px, 0) scale(1.04);
+  }
+}
+
+@keyframes jgFloatOrbReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 14px, 0) scale(0.97);
+  }
+}
+
+@keyframes jgParticleDrift {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes jgGradientShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes jgShimmerSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes jgCharLockIn {
+  0% {
+    transform: scale(1.18) translateY(-2px);
+    box-shadow: 0 0 0 0 rgba(200, 155, 60, 0.55);
+  }
+  55% {
+    transform: scale(0.96);
+    box-shadow: 0 0 18px 2px rgba(200, 155, 60, 0.32);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(15, 77, 51, 0.12);
+  }
+}
+
+@keyframes jgCharConfirmPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(15, 77, 51, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(200, 155, 60, 0.18), 0 10px 28px -6px rgba(15, 77, 51, 0.18);
+  }
+  100% {
+    box-shadow: 0 4px 18px -4px rgba(15, 77, 51, 0.1);
+  }
+}
+
+@keyframes jgTodayPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1.5px rgba(15, 77, 51, 0.85), 0 0 0 0 rgba(15, 77, 51, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 1.5px rgba(15, 77, 51, 1), 0 0 0 5px rgba(15, 77, 51, 0.08);
+  }
+}
+
+/* ── Ambient Floating Background Layer ─────────────────────────────────── */
+
+.jg-ambient-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
+}
+
+.jg-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(56px);
+  will-change: transform;
+}
+
+.jg-orb-green {
+  width: min(44vw, 480px);
+  height: min(44vw, 480px);
+  top: -8%;
+  right: -6%;
+  background: radial-gradient(circle, rgba(15, 77, 51, 0.11) 0%, rgba(15, 77, 51, 0) 70%);
+  animation: jgFloatOrbSlow 18s ease-in-out infinite;
+}
+
+.jg-orb-gold {
+  width: min(40vw, 420px);
+  height: min(40vw, 420px);
+  bottom: 4%;
+  left: -8%;
+  background: radial-gradient(circle, rgba(200, 155, 60, 0.13) 0%, rgba(200, 155, 60, 0) 72%);
+  animation: jgFloatOrbReverse 21s ease-in-out infinite;
+}
+
+.jg-orb-ivory {
+  width: min(32vw, 340px);
+  height: min(32vw, 340px);
+  top: 42%;
+  left: 48%;
+  background: radial-gradient(circle, rgba(200, 155, 60, 0.07) 0%, rgba(15, 77, 51, 0.04) 55%, transparent 75%);
+  animation: jgFloatOrbSlow 24s ease-in-out infinite;
+}
+
+.jg-particle {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(200, 155, 60, 0.7), rgba(200, 155, 60, 0));
+  will-change: transform, opacity;
+  animation: jgParticleDrift var(--jg-dur, 7s) ease-in-out infinite;
+  animation-delay: var(--jg-delay, 0s);
+}
+
+.jg-edu-symbol {
+  position: absolute;
+  color: rgba(15, 77, 51, 0.075);
+  will-change: transform;
+  animation: jgFloatOrbSlow var(--jg-dur, 16s) ease-in-out infinite;
+  animation-delay: var(--jg-delay, 0s);
+}
+
+/* ── Heading & Gradient Typography ─────────────────────────────────────── */
+
+.jg-heading-gradient {
+  background: linear-gradient(120deg, #0a3523 0%, #0f4d33 42%, #b58424 62%, #0f4d33 85%, #0a3523 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: jgGradientShift 10s ease-in-out infinite;
+}
+
+/* ── Card, Page & Cell Entrances ───────────────────────────────────────── */
+
+.jg-page-enter {
+  animation: jgPageSwap 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.jg-card-enter {
+  animation: jgScaleReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--jg-stagger, 0), 10) * 48ms);
+}
+
+.jg-fade-up {
+  animation: jgFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--jg-stagger, 0), 10) * 52ms);
+}
+
+.jg-interactive-card {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease;
+}
+
+.jg-interactive-card:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: rgba(15, 77, 51, 0.34);
+  box-shadow:
+    0 14px 30px -10px rgba(15, 77, 51, 0.12),
+    0 4px 12px -4px rgba(200, 155, 60, 0.12);
+}
+
+.jg-interactive-card:active {
+  transform: translate3d(0, -1px, 0) scale(0.992);
+}
+
+.jg-calendar-cell-enter {
+  animation: jgScaleReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--jg-stagger, 0) * 32ms);
+}
+
+/* ── Animated Character ID Generator ───────────────────────────────────── */
+
+.jg-id-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  border: 1.5px solid #d9cfb8;
+  background: linear-gradient(155deg, #ffffff 0%, #fcfaf4 65%, #f5efe1 100%);
+  padding: 1.35rem 1.25rem;
+  box-shadow: 0 6px 20px -6px rgba(15, 77, 51, 0.09);
+  transition:
+    border-color 0.45s ease,
+    box-shadow 0.45s ease,
+    background 0.45s ease;
+}
+
+.jg-id-stage.is-complete {
+  border-color: rgba(15, 77, 51, 0.45);
+  background: linear-gradient(155deg, #ffffff 0%, #f3fbf7 58%, #fef9ec 100%);
+  animation: jgCharConfirmPulse 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.jg-id-stage.is-complete-gold {
+  border-color: rgba(200, 155, 60, 0.65);
+  background: linear-gradient(155deg, #ffffff 0%, #fefaf0 60%, #edfbf3 100%);
+  animation: jgCharConfirmPulse 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.jg-id-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    108deg,
+    transparent 32%,
+    rgba(200, 155, 60, 0.16) 49%,
+    rgba(255, 255, 255, 0.45) 52%,
+    transparent 68%
+  );
+  pointer-events: none;
+  animation: jgShimmerSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.jg-char-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.35rem;
+  height: 3.1rem;
+  padding: 0 0.35rem;
+  border-radius: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 1.5px solid #e3d9c7;
+  background: #faf7f2;
+  color: #8a9890;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+
+.jg-char-slot.is-waiting {
+  opacity: 0.45;
+  transform: scale(0.95);
+}
+
+.jg-char-slot.is-cycling {
+  opacity: 1;
+  color: #8f6515;
+  background: linear-gradient(180deg, #fffdf7 0%, #fef3d6 100%);
+  border-color: rgba(200, 155, 60, 0.7);
+  box-shadow: 0 0 16px -2px rgba(200, 155, 60, 0.38);
+  transform: translateY(-2px) scale(1.06);
+}
+
+.jg-char-slot.is-settled {
+  opacity: 1;
+  color: #0f4d33;
+  background: linear-gradient(180deg, #ffffff 0%, #edfbf3 100%);
+  border-color: rgba(15, 77, 51, 0.45);
+  animation: jgCharLockIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.jg-char-slot.is-settled-gold {
+  opacity: 1;
+  color: #0f4d33;
+  background: linear-gradient(180deg, #ffffff 0%, #fef9ed 100%);
+  border-color: rgba(200, 155, 60, 0.7);
+  animation: jgCharLockIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (max-width: 520px) {
+  .jg-char-slot {
+    min-width: 1.85rem;
+    height: 2.55rem;
+    font-size: 1.25rem;
+    border-radius: 0.6rem;
+  }
+}
+
+/* ── Progress Track Shimmer ────────────────────────────────────────────── */
+
+.jg-progress-track {
+  position: relative;
+  height: 0.5rem;
+  width: 100%;
+  border-radius: 9999px;
+  background: #f1ebe0;
+  overflow: hidden;
+}
+
+.jg-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Calendar Today Highlight ──────────────────────────────────────────── */
+
+.sp-calendar-day.today {
+  animation: jgTodayPulse 3.2s ease-in-out infinite;
+}
+
+/* ── Form Input Focus Glow & Validation Transitions ────────────────────── */
+
+.jg-input-animated {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease;
+}
+
+.jg-input-animated:focus {
+  border-color: #0f4d33;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(15, 77, 51, 0.14);
+}
+
+/* ── Attendance Session Rows & Ring Visualization ──────────────────────── */
+
+.jg-row-enter {
+  animation: jgFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--jg-stagger, 0), 10) * 28ms);
+}
+
+.jg-ring-progress {
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Global Progress Bar Fill ──────────────────────────────────────────── */
+
+@keyframes jgProgressFill {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.jg-bar-animate {
+  transform-origin: left center;
+  animation: jgProgressFill 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes jgBarGrowY {
+  0% {
+    transform: scaleY(0);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.jg-bar-animate-y {
+  transform-origin: center bottom;
+  animation: jgBarGrowY 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Interactive Buttons, Navigation & Tab Indicators ──────────────────── */
+
+.jg-btn-interactive {
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.jg-btn-interactive:hover:not(:disabled) {
+  transform: translate3d(0, -1.5px, 0);
+}
+
+.jg-btn-interactive:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.jg-tab-indicator {
+  position: relative;
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.jg-tab-indicator::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #c89b3c 0%, #0f4d33 100%);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.jg-tab-indicator.active::after,
+.jg-tab-indicator[aria-selected="true"]::after {
+  transform: scaleX(1);
+  opacity: 0.9;
+}
+
+/* ── Modals, Dropdowns, Validation & Feedback ──────────────────────────── */
+
+@keyframes jgModalEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.965);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jgBackdropFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes jgFeedbackIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.jg-modal-backdrop {
+  animation: jgBackdropFade 0.22s ease-out both;
+}
+
+.jg-modal-card {
+  animation: jgModalEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.jg-feedback-in {
+  animation: jgFeedbackIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Smooth Expand / Collapse ──────────────────────────────────────────── */
+
+.jg-collapse-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+
+.jg-collapse-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.jg-collapse-inner {
+  overflow: hidden;
+}
+
+/* ── Scroll Reveal Utility ─────────────────────────────────────────────── */
+
+.jg-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.jg-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ── Calm Empty-State Icon Motion ──────────────────────────────────────── */
+
+@keyframes jgEmptyIconFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+.jg-empty-icon {
+  animation: jgEmptyIconFloat 3.8s ease-in-out infinite;
+}
+
+/* ── Loading Skeleton Shimmer ──────────────────────────────────────────── */
+
+@keyframes jgSkeletonWave {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.jg-skeleton-shimmer {
+  background: linear-gradient(90deg, #f3ede2 25%, #fbf8f1 50%, #f3ede2 75%);
+  background-size: 200% 100%;
+  animation: jgSkeletonWave 1.6s ease-in-out infinite;
+}
+
+/* ── Touch & Reduced Motion Guarantees ─────────────────────────────────── */
+
+@media (hover: none) {
+  .jg-interactive-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .jg-btn-interactive:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jg-orb,
+  .jg-particle,
+  .jg-edu-symbol,
+  .jg-heading-gradient,
+  .jg-page-enter,
+  .jg-card-enter,
+  .jg-fade-up,
+  .jg-calendar-cell-enter,
+  .jg-row-enter,
+  .jg-ring-progress,
+  .jg-bar-animate,
+  .jg-bar-animate-y,
+  .jg-btn-interactive,
+  .jg-tab-indicator,
+  .jg-tab-indicator::after,
+  .jg-modal-backdrop,
+  .jg-modal-card,
+  .jg-feedback-in,
+  .jg-collapse-panel,
+  .jg-reveal,
+  .jg-empty-icon,
+  .jg-skeleton-shimmer,
+  .jg-id-stage.is-complete,
+  .jg-id-stage.is-complete-gold,
+  .jg-id-shimmer,
+  .jg-char-slot.is-settled,
+  .jg-char-slot.is-settled-gold,
+  .sp-calendar-day.today {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .jg-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .jg-heading-gradient {
+    color: #0f4d33;
+    background: none;
+  }
+
+  .jg-interactive-card:hover,
+  .jg-btn-interactive:hover:not(:disabled) {
+    transform: none !important;
+  }
+}

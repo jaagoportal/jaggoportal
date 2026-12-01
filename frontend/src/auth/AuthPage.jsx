@@ -100,7 +100,7 @@ export default function AuthPage({
     <div className="signup-page jaago-page auth-page">
       <JaagoBg />
 
-      <div className="signup-card auth-card" style={{ maxWidth: 480 }}>
+      <div className="signup-card auth-card jg-page-enter" style={{ maxWidth: 480 }}>
         {/* Back to Home Header */}
         <div className="mb-5 flex items-center justify-between border-b border-[#e3d9c7] pb-3">
           <Link
@@ -141,15 +141,15 @@ export default function AuthPage({
             </div>
           ))}
 
-          {error && <p className="auth-message auth-error">{error}</p>}
+          {error && <p className="auth-message auth-error jg-feedback-in">{error}</p>}
           {showRequestAccess && (
-            <p className="auth-message text-center">
+            <p className="auth-message jg-feedback-in text-center">
               <Link to="/volunteer/request-access" className="font-bold text-[#0f4d33] underline">
                 Request access from Admin 2 →
               </Link>
             </p>
           )}
-          {status && <p className="auth-message auth-success">{status}</p>}
+          {status && <p className="auth-message auth-success jg-feedback-in">{status}</p>}
 
           <button
             className="signup-button text-sm font-bold shadow-xs"

@@ -1,0 +1,256 @@
+/* ==========================================================================
+   JAAGO SIGNATURE FIRST-LOAD INTRO OVERLAY
+   Scene 1: Warm Ivory (#FAF7F2) entrance
+   Scene 2: Circular SVG letter O stroke reveal (Forest Green + Muted Gold)
+   Scene 3: Reverse-order JAAGO wordmark assembly (O -> G -> A -> A -> J)
+   Scene 4: Muted Gold underline expanding center-outward
+   Scene 5: Academic Charcoal tagline ("LEARN. GROW. SHINE.")
+   Scene 6: Smooth fade-out reveal of underlying website
+   ========================================================================== */
+
+.jaago-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background-color: #faf7f2;
+  background-image:
+    radial-gradient(circle at 50% 44%, #ffffff 0%, #faf7f2 62%, #f4eee1 100%);
+  color: #0f4d33;
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+}
+
+.jaago-intro-overlay.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes jgIntroBgFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.jaago-intro-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 92vw;
+}
+
+/* Wordmark row: reads left-to-right J - A - A - G - [O] */
+.jaago-intro-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(0.18rem, 0.8vw, 0.45rem);
+  font-family: "Cinzel", "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: clamp(2.75rem, 8.5vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: #0f4d33;
+  user-select: none;
+}
+
+.jaago-intro-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  will-change: transform, opacity;
+  animation: jgIntroLetterUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Exact reverse assembly order: O -> G -> A -> A -> J */
+.jaago-intro-letter--g {
+  animation-delay: 0.96s;
+}
+.jaago-intro-letter--a2 {
+  animation-delay: 1.13s;
+}
+.jaago-intro-letter--a1 {
+  animation-delay: 1.3s;
+}
+.jaago-intro-letter--j {
+  animation-delay: 1.47s;
+}
+
+@keyframes jgIntroLetterUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Hero SVG circular O matching serif cap height */
+.jaago-intro-o-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.86em;
+  height: 0.86em;
+  transform: translateY(0.055em);
+  margin-left: 0.02em;
+}
+
+.jaago-intro-o-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Primary Forest Green O stroke (radius=40, C=251.33) */
+.jaago-intro-o-primary {
+  fill: none;
+  stroke: #0f4d33;
+  stroke-width: 10.5;
+  stroke-linecap: round;
+  stroke-dasharray: 252;
+  stroke-dashoffset: 252;
+  transform: rotate(-90deg);
+  transform-origin: 50px 50px;
+  animation: jgIntroCircleDraw 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+
+/* Subtle Muted Gold companion inner accent (radius=31, C=194.78) */
+.jaago-intro-o-gold {
+  fill: none;
+  stroke: #c89b3c;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.88;
+  stroke-dasharray: 195;
+  stroke-dashoffset: 195;
+  transform: rotate(-90deg);
+  transform-origin: 50px 50px;
+  animation: jgIntroGoldDraw 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+
+@keyframes jgIntroCircleDraw {
+  0% {
+    stroke-dashoffset: 252;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes jgIntroGoldDraw {
+  0% {
+    stroke-dashoffset: 195;
+    opacity: 0.3;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+}
+
+/* Scene 4: Golden Underline expanding outward from center */
+.jaago-intro-underline {
+  width: clamp(11rem, 34vw, 22rem);
+  height: 2.5px;
+  margin-top: clamp(0.85rem, 2vw, 1.15rem);
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(200, 155, 60, 0.25) 0%, #c89b3c 50%, rgba(200, 155, 60, 0.25) 100%);
+  transform-origin: center center;
+  transform: scaleX(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: jgIntroUnderlineExpand 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.78s forwards;
+}
+
+@keyframes jgIntroUnderlineExpand {
+  0% {
+    opacity: 0.2;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* Scene 5: Tagline reveal */
+.jaago-intro-tagline {
+  margin-top: clamp(0.75rem, 1.8vw, 1rem);
+  font-size: clamp(0.72rem, 1.8vw, 0.92rem);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: #1b2d24;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  will-change: transform, opacity;
+  animation: jgIntroTaglineIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) 2.1s forwards;
+}
+
+@keyframes jgIntroTaglineIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Unobtrusive accessibility skip control */
+.jaago-intro-skip {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(15, 77, 51, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  color: #596a60;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0;
+  animation: jgIntroTaglineIn 0.35s ease 0.6s forwards;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.jaago-intro-skip:hover {
+  color: #0f4d33;
+  border-color: rgba(15, 77, 51, 0.4);
+  background: #ffffff;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .jaago-intro-overlay {
+    animation: none !important;
+  }
+  .jaago-intro-letter,
+  .jaago-intro-underline,
+  .jaago-intro-tagline,
+  .jaago-intro-skip {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .jaago-intro-o-primary,
+  .jaago-intro-o-gold {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
