@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Badge, PageHead } from "./Admin2Layout";
 import API, { getMediaUrl } from "../services/api";
+import { ClipboardList, FileSpreadsheet, ImageDown, KeyRound, Printer, ShieldCheck, TriangleAlert } from "lucide-react";
+import { CLASS_GROUPS } from "../lib/classes";
+import { EmptyState, PersonCell } from "./ui";
 
 export function Admin2Caution() {
   const [cautions, setCautions] = useState([]);
@@ -24,29 +27,39 @@ export function Admin2Caution() {
 
   return (
     <>
-      <PageHead title="Caution" subtitle="Consecutive assigned absences only" />
-      <div className="a2-note"><strong>Caution rule:</strong> Only assigned volunteer absences contribute to the 3-consecutive-absence caution. Special Added and Playing Day absences are excluded.</div>
+      <PageHead title="Cautions" subtitle="Volunteers who missed assigned classes in a row">
+        <span className="ppl-stat"><strong>{cautions.length}</strong> active</span>
+      </PageHead>
+      <p className="al-rule">
+        <TriangleAlert size={16} aria-hidden="true" />
+        Only <b>assigned</b> absences count. Three in a row raises a caution; special-added and playing-day absences are ignored.
+      </p>
       <section className="a2-panel">
         {loading && <p>Loading…</p>}
         {error && <p className="a2-note">{error}</p>}
-        {!loading && !error && (
-          <div className="a2-table-wrap">
-            <table className="a2-table">
-              <thead><tr><th>Volunteer</th><th>Consecutive Assigned Absences</th><th>Status</th><th>Caution Date</th><th>Note</th></tr></thead>
-              <tbody>
-                {cautions.map((c) => (
-                  <tr key={c.id}>
-                    <td><strong>{c.volunteer_name}</strong><br /><small>{c.volunteer_user_id}</small></td>
-                    <td>{c.absence_streak}</td>
-                    <td><Badge tone={c.absence_streak >= 3 ? "red" : "gold"}>{c.status}</Badge></td>
-                    <td>{c.caution_date}</td>
-                    <td>{c.note || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {cautions.length === 0 && <p className="a2-empty">No active cautions.</p>}
-          </div>
+        {!loading && !error && cautions.length === 0 && (
+          <EmptyState icon={ShieldCheck} title="No active cautions" text="Every assigned volunteer has been turning up." />
+        )}
+        {!loading && !error && cautions.length > 0 && (
+          <ul className="al-list">
+            {cautions.map((c) => (
+              <li key={c.id} className={c.absence_streak >= 3 ? "is-high" : ""}>
+                <PersonCell name={c.volunteer_name} sub={`${c.volunteer_user_id}${c.volunteer_subject ? ` · ${c.volunteer_subject}` : ""}`} />
+                <span className="al-streak" aria-label={`${c.absence_streak} absences in a row`}>
+                  {[1, 2, 3].map((n) => (
+                    <i key={n} className={n <= c.absence_streak ? "on" : ""} />
+                  ))}
+                  <b>{c.absence_streak} in a row</b>
+                </span>
+                <span className="al-meta">
+                  <small>Since</small>
+                  {c.caution_date || "—"}
+                </span>
+                <span className="al-note">{c.note || "No note"}</span>
+                <Badge tone={c.absence_streak >= 3 ? "red" : "gold"}>{c.status}</Badge>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </>
@@ -88,32 +101,31 @@ export function Admin2AccessRequests() {
 
   return (
     <>
-      <PageHead title="Access Requests" subtitle="Review pending volunteer access" />
+      <PageHead title="Access requests" subtitle="Removed volunteers asking to come back">
+        <span className="ppl-stat"><strong>{requests.length}</strong> waiting</span>
+      </PageHead>
       <section className="a2-panel">
         {loading && <p>Loading…</p>}
         {error && <p className="a2-note">{error}</p>}
-        {!loading && !error && (
-          <div className="a2-table-wrap">
-            <table className="a2-table">
-              <thead><tr><th>Volunteer</th><th>Requested</th><th>Message</th><th>Action</th></tr></thead>
-              <tbody>
-                {requests.map((r) => (
-                  <tr key={r.id}>
-                    <td>{r.volunteer_name} ({r.volunteer_user_id})</td>
-                    <td>{r.requested_at ? String(r.requested_at).slice(0, 10) : "—"}</td>
-                    <td>{r.message || "—"}</td>
-                    <td>
-                      <div className="a2-actions">
-                        <button className="a2-button small" disabled={busyId === r.id} onClick={() => decide(r.id, "APPROVED")}>Approve</button>
-                        <button className="a2-button small danger" disabled={busyId === r.id} onClick={() => decide(r.id, "DENIED")}>Deny</button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {requests.length === 0 && <p className="a2-empty">No pending access requests.</p>}
-          </div>
+        {!loading && !error && requests.length === 0 && (
+          <EmptyState icon={KeyRound} title="No requests waiting" text="When a removed volunteer asks for access, it appears here." tone="violet" />
+        )}
+        {!loading && !error && requests.length > 0 && (
+          <ul className="al-cards">
+            {requests.map((r) => (
+              <li key={r.id}>
+                <div className="al-card-top">
+                  <PersonCell name={r.volunteer_name} sub={`${r.volunteer_user_id}${r.volunteer_subject ? ` · ${r.volunteer_subject}` : ""}`} />
+                  <small>{r.requested_at ? `Asked on ${String(r.requested_at).slice(0, 10)}` : ""}</small>
+                </div>
+                <blockquote>{r.message || "No message was added."}</blockquote>
+                <div className="al-card-actions">
+                  <button className="a2-button small danger" disabled={busyId === r.id} onClick={() => decide(r.id, "DENIED")}>Deny</button>
+                  <button className="a2-button small" disabled={busyId === r.id} onClick={() => decide(r.id, "APPROVED")}>Approve access</button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </>
@@ -245,7 +257,7 @@ export function Admin2DailyPNG() {
   const [todayInfo, setTodayInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [downloading, setDownloading] = useState(false);
+  const [downloading, setDownloading] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -265,8 +277,8 @@ export function Admin2DailyPNG() {
     return () => { cancelled = true; };
   }, []);
 
-  const downloadBlob = async (path, filename) => {
-    setDownloading(true);
+  const downloadBlob = async (kind, path, filename) => {
+    setDownloading(kind);
     try {
       const response = await API.get(path, { responseType: "blob" });
       const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -275,44 +287,130 @@ export function Admin2DailyPNG() {
       link.download = filename;
       link.click();
       window.URL.revokeObjectURL(url);
-    } catch (err) {
+    } catch {
       setError("Unable to generate the download.");
     } finally {
-      setDownloading(false);
+      setDownloading("");
     }
   };
 
-  const dateLabel = todayInfo ? String(todayInfo.date) : "";
+  const dateValue = todayInfo?.date ? String(todayInfo.date) : "";
+  const dateObj = dateValue ? new Date(`${dateValue}T00:00:00`) : new Date();
+  const longDate = dateObj.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+  // Group today's duty by class (Class A, 1-10); anything else goes under "Other".
+  const byClass = Object.fromEntries(CLASS_GROUPS.map((g) => [g.value, []]));
+  const other = [];
+  for (const row of todayRows) {
+    if (byClass[row.assigned_class]) byClass[row.assigned_class].push(row);
+    else other.push(row);
+  }
+  const covered = CLASS_GROUPS.filter((g) => byClass[g.value].length > 0).length;
+  const taskCount = (task) => todayRows.filter((r) => r.task === task).length;
 
   return (
     <>
-      <PageHead title="Daily PNG" subtitle="All volunteers assigned for today — class, name, subject, role" />
-      <div className="a2-png-controls">
-        <button className="a2-button secondary" disabled={downloading} onClick={() => downloadBlob("/admin2/assignments/export-excel/?all=true", "jaago-assignments-all.xlsx")}>
-          Export to Excel
+      <PageHead title="Daily duty sheet" subtitle="Who is on duty in each class today. Print it, share it as an image, or export it.">
+        <button className="a2-button secondary" type="button" onClick={() => window.print()}>
+          <Printer size={16} aria-hidden="true" /> Print
         </button>
-        <button className="a2-button" disabled={downloading} onClick={() => downloadBlob("/admin2/assignments/export-png/", `jaago-daily-${dateLabel}.png`)}>
-          Download PNG
+        <button
+          className="a2-button secondary"
+          type="button"
+          disabled={Boolean(downloading)}
+          onClick={() => downloadBlob("excel", "/admin2/assignments/export-excel/?all=true", "jaago-assignments-all.xlsx")}
+        >
+          <FileSpreadsheet size={16} aria-hidden="true" /> {downloading === "excel" ? "Preparing…" : "Export to Excel"}
         </button>
-      </div>
+        <button
+          className="a2-button"
+          type="button"
+          disabled={Boolean(downloading)}
+          onClick={() => downloadBlob("png", "/admin2/assignments/export-png/", `jaago-daily-${dateValue}.png`)}
+        >
+          <ImageDown size={16} aria-hidden="true" /> {downloading === "png" ? "Preparing…" : "Download PNG"}
+        </button>
+      </PageHead>
+
       {error && <p className="a2-note">{error}</p>}
       {loading && <p>Loading…</p>}
+
       {!loading && (
-        <section className="a2-png-card">
-          <h2>JAAGO — DAILY SCHOOL RECORD</h2>
-          <p style={{ marginTop: 0, color: "var(--a2-muted)" }}>{dateLabel} · {todayRows.length} volunteer(s) assigned</p>
-          <div className="a2-table-wrap">
-            <table className="a2-table">
-              <thead><tr><th>Class</th><th>Volunteer</th><th>Subject</th><th>Task</th></tr></thead>
-              <tbody>
-                {todayRows.map((r) => (
-                  <tr key={r.id}><td>{r.assigned_class_display}</td><td>{r.volunteer_name}</td><td>{r.volunteer_subject}</td><td>{r.task_display}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {todayRows.length === 0 && <p className="a2-empty">No volunteers assigned for today.</p>}
-        </section>
+        <>
+          <section className="dd-summary" aria-label="Today's duty at a glance">
+            <div><strong>{todayRows.length}</strong><span>Volunteers on duty</span></div>
+            <div><strong>{covered}<small> / {CLASS_GROUPS.length}</small></strong><span>Classes covered</span></div>
+            <div><strong>{taskCount("TEACHING")}</strong><span>Teaching</span></div>
+            <div><strong>{taskCount("CHECKING")}</strong><span>Checking</span></div>
+            <div><strong>{taskCount("INVIGILATOR")}</strong><span>Invigilating</span></div>
+          </section>
+
+          <article className="dd-sheet">
+            <header className="dd-sheet-head">
+              <img src="/brand/jaago-mark.png" alt="" width={48} height={40} />
+              <div>
+                <p>Jaago Teaching Portal</p>
+                <h3>Daily duty sheet</h3>
+              </div>
+              <time dateTime={dateValue}>{longDate}</time>
+            </header>
+
+            {todayRows.length === 0 ? (
+              <EmptyState
+                icon={ClipboardList}
+                title="No one is on duty today"
+                text="Assignments are made a day ahead from Duty → Roster and assign."
+                tone="gold"
+              />
+            ) : (
+              <div className="dd-grid">
+                {CLASS_GROUPS.map((group) => {
+                  const rows = byClass[group.value];
+                  return (
+                    <section key={group.value} className={`dd-class ${rows.length ? "" : "is-empty"}`}>
+                      <h4>
+                        <span>{group.value}</span>
+                        {group.label}
+                      </h4>
+                      {rows.length === 0 ? (
+                        <p className="dd-none">No volunteer assigned</p>
+                      ) : (
+                        <ul>
+                          {rows.map((r) => (
+                            <li key={r.id}>
+                              <strong>{r.volunteer_name}</strong>
+                              <small>{r.volunteer_subject || "—"}</small>
+                              <em className={`dd-task dd-${String(r.task || "").toLowerCase()}`}>{r.task_display}</em>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  );
+                })}
+                {other.length > 0 && (
+                  <section className="dd-class">
+                    <h4><span>?</span>Other</h4>
+                    <ul>
+                      {other.map((r) => (
+                        <li key={r.id}>
+                          <strong>{r.volunteer_name}</strong>
+                          <small>{r.assigned_class_display}</small>
+                          <em className="dd-task">{r.task_display}</em>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
+            )}
+
+            <footer className="dd-sheet-foot">
+              <span>{todayRows.length} volunteers · {covered} of {CLASS_GROUPS.length} classes covered</span>
+              <span>Uddhare Daatmanatmanam</span>
+            </footer>
+          </article>
+        </>
       )}
     </>
   );

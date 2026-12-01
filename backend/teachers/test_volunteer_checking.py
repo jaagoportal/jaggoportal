@@ -129,7 +129,7 @@ class VolunteerCheckingTests(TestCase):
         self.assignment = VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=self.today,
-            assigned_class="ClassA",
+            assigned_class="1",
             task="CHECKING",
             instruction="Check today's student homework.",
             email_status="SENT",
@@ -163,14 +163,14 @@ class VolunteerCheckingTests(TestCase):
         self.student = Student.objects.create(
             roll_no="JAA1001",
             name="Checking Student",
-            student_class="2",
+            student_class="1",
             school_name="Jaago School",
         )
 
         self.second_student = Student.objects.create(
             roll_no="JAA1002",
             name="Second Checking Student",
-            student_class="3",
+            student_class="1",
             school_name="Jaago School",
         )
 
@@ -275,7 +275,7 @@ class VolunteerCheckingTests(TestCase):
 
         self.assertEqual(
             data["assignment"]["assigned_class"],
-            "ClassA",
+            "1",
         )
 
         self.assertEqual(

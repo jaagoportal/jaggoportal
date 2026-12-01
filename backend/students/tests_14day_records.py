@@ -28,7 +28,7 @@ class Student14DayHistoryTests(APITestCase):
             roll_no="JAA0914",
             name="History Student",
             student_class="9",
-            group="ClassD",
+            group="9",
             school_name="Jaago School",
         )
 
@@ -79,7 +79,7 @@ class Student14DayHistoryTests(APITestCase):
         assignment = VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=date_value,
-            assigned_class="ClassD",
+            assigned_class="9",
             task="TEACHING",
             instruction="History homework",
             email_status="SENT",

@@ -23,7 +23,7 @@ function TeacherResetPassword() {
   const { uid, token } = Route.useSearch();
   return (
     <ResetPasswordPage
-      title="Reset Volunteer Password"
+      title="Reset volunteer password"
       uid={uid}
       token={token}
       signinTo="/teacher/signin"

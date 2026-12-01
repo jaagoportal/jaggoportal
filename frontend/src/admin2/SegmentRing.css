@@ -1,0 +1,29 @@
+.sr {
+  --sr-on: #f6a23b;
+  --sr-off: #efedf1;
+  --sr-text: #5a6796;
+  display: block;
+}
+
+.sr-green { --sr-on: #3f9142; }
+.sr-violet { --sr-on: #7c3aed; }
+
+.sr path {
+  transition: fill 0.35s ease;
+}
+
+.sr-on { fill: var(--sr-on); }
+.sr-off { fill: var(--sr-off); }
+
+.sr-pct {
+  fill: var(--sr-text);
+  font-size: 26px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-label {
+  fill: #8b8fa3;
+  font-size: 11px;
+  font-weight: 600;
+}

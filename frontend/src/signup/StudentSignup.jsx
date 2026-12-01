@@ -1,7 +1,9 @@
 import { useState } from "react";
 import API from "../services/api";
-import JaagoBg from "../admin2/JaagoBg";
 import "./signup.css";
+import { ArrowRight, BookOpen, Hash, School, User } from "lucide-react";
+import AuthShell from "../auth/AuthShell";
+import { REGISTRATION_CLASSES, classLabel } from "../lib/classes";
 
 
 function StudentSignup() {
@@ -17,56 +19,7 @@ function StudentSignup() {
     const [success, setSuccess] = useState(null);
 
 
-    const classes = [
-        {
-            value: "LKG",
-            label: "LKG",
-        },
-        {
-            value: "UKG",
-            label: "UKG",
-        },
-        {
-            value: "1",
-            label: "Class 1",
-        },
-        {
-            value: "2",
-            label: "Class 2",
-        },
-        {
-            value: "3",
-            label: "Class 3",
-        },
-        {
-            value: "4",
-            label: "Class 4",
-        },
-        {
-            value: "5",
-            label: "Class 5",
-        },
-        {
-            value: "6",
-            label: "Class 6",
-        },
-        {
-            value: "7",
-            label: "Class 7",
-        },
-        {
-            value: "8",
-            label: "Class 8",
-        },
-        {
-            value: "9",
-            label: "Class 9",
-        },
-        {
-            value: "10",
-            label: "Class 10",
-        },
-    ];
+    const classes = REGISTRATION_CLASSES;
 
 
     const handleChange = (event) => {
@@ -205,228 +158,114 @@ function StudentSignup() {
 
 
     return (
-
-        <div className="student-signup-page">
-            <JaagoBg />
-
-            <div className="student-signup-card">
-
+        <AuthShell>
+            <div className="student-signup-card ab-single">
+                <div className="ab-form-side">
                 <div className="student-signup-header">
-
-                    <h1>
-                        Student Registration
-                    </h1>
-
-                    <p>
-                        Register a new student
-                    </p>
-
+                    <p className="ab-form-kicker">Student registration</p>
+                    <h1>Register a student</h1>
+                    <p>Fill in three details and the roll number is issued straight away.</p>
                 </div>
 
-
-                {error && (
-
-                    <div className="error-message">
-                        {error}
-                    </div>
-
-                )}
-
+                {error && <div className="error-message">{error}</div>}
 
                 {success ? (
-
                     <div className="student-success">
-
-                        <h2>
-                            Registration Successful!
-                        </h2>
-
+                        <h2>Registration complete</h2>
                         <p>
-                            Student:
-                            {" "}
-                            <strong>
-                                {success.name}
-                            </strong>
+                            Student: <strong>{success.name}</strong>
                         </p>
-
                         <p>
-                            School:
-                            {" "}
-                            <strong>
-                                {success.school_name}
-                            </strong>
+                            School: <strong>{success.school_name}</strong>
                         </p>
-
                         <p>
-                            Class:
-                            {" "}
-                            <strong>
-                                {success.student_class}
-                            </strong>
+                            Class: <strong>{classLabel(success.student_class)}</strong>
                         </p>
-
 
                         <div className="roll-number-box">
-
-                            <span>
-                                Student Roll Number
-                            </span>
-
-                            <strong>
-                                {success.roll_no}
-                            </strong>
-
+                            <span>Student roll number</span>
+                            <strong>{success.roll_no}</strong>
                         </div>
 
+                        <p className="roll-info">This roll number was generated automatically. Keep it safe.</p>
 
-                        <p className="roll-info">
-
-                            This Roll Number has been
-                            automatically generated.
-
-                        </p>
-
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setSuccess(null)
-                            }
-                        >
-                            Register Another Student
+                        <button type="button" onClick={() => setSuccess(null)}>
+                            Register another student
                         </button>
-
                     </div>
-
                 ) : (
-
-                    <form
-                        onSubmit={handleSubmit}
-                        className="student-signup-form"
-                    >
-
-                        {/* Student Name */}
-
+                    <form onSubmit={handleSubmit} className="student-signup-form">
                         <div className="form-group">
-
-                            <label>
-                                Student Name
+                            <label htmlFor="student-name">
+                                <User size={16} aria-hidden="true" /> Student full name
                             </label>
-
                             <input
+                                id="student-name"
                                 type="text"
                                 name="name"
                                 value={formData.name}
                                 onChange={handleChange}
-                                placeholder="Enter student name"
+                                placeholder="e.g. Aarav Sharma"
+                                autoComplete="off"
                                 required
                             />
-
                         </div>
 
-
-                        {/* School Name */}
-
                         <div className="form-group">
-
-                            <label>
-                                School Name
+                            <label htmlFor="student-school">
+                                <School size={16} aria-hidden="true" /> School name
                             </label>
-
                             <input
+                                id="student-school"
                                 type="text"
                                 name="school_name"
-                                value={
-                                    formData.school_name
-                                }
+                                value={formData.school_name}
                                 onChange={handleChange}
-                                placeholder="Enter school name"
+                                placeholder="e.g. Govt High School, Sector 4"
+                                autoComplete="off"
                                 required
                             />
-
                         </div>
 
-
-                        {/* Class */}
-
                         <div className="form-group">
-
-                            <label>
-                                Class
+                            <label htmlFor="student-class">
+                                <BookOpen size={16} aria-hidden="true" /> Class
                             </label>
-
                             <select
+                                id="student-class"
                                 name="student_class"
-                                value={
-                                    formData.student_class
-                                }
+                                value={formData.student_class}
                                 onChange={handleChange}
                                 required
                             >
-
-                                <option value="">
-                                    Select Class
-                                </option>
-
+                                <option value="">Select the student's class</option>
                                 {classes.map((item) => (
-
-                                    <option
-                                        key={item.value}
-                                        value={item.value}
-                                    >
+                                    <option key={item.value} value={item.value}>
                                         {item.label}
                                     </option>
-
                                 ))}
-
                             </select>
-
                         </div>
-
-
-                        {/* Roll Number Information */}
 
                         <div className="auto-roll-info">
-
-                            <span>
-                                Roll Number
+                            <span className="ab-roll-icon" aria-hidden="true">
+                                <Hash size={18} />
                             </span>
-
-                            <strong>
-                                Automatically generated
-                            </strong>
-
-                            <small>
-                                Example: JAA0935
-                            </small>
-
+                            <span>Roll number</span>
+                            <strong>Created automatically when you register</strong>
+                            <small>It looks like JAA0935. Share it with the student's volunteer.</small>
                         </div>
 
-
-                        {/* Submit */}
-
-                        <button
-                            type="submit"
-                            className="student-register-button"
-                            disabled={loading}
-                        >
-
-                            {loading
-                                ? "Registering..."
-                                : "Register Student"}
-
+                        <button type="submit" className="student-register-button" disabled={loading}>
+                            {loading ? "Registering…" : "Register student"}
+                            <ArrowRight size={18} aria-hidden="true" />
                         </button>
-
                     </form>
-
                 )}
-
+                </div>
             </div>
-
-        </div>
-
+        </AuthShell>
     );
-
 }
 
 

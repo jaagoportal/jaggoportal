@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import "../signup/signup.css";
 import "../auth/auth.css";
 import API from "../services/api";
+import { classLabel } from "../lib/classes";
 
 export default function VolunteerSpecialAdded() {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ export default function VolunteerSpecialAdded() {
 
         {!loading && data?.selected ? (
           <div style={{ width: "100%", textAlign: "left" }}>
-            <p><strong>Class:</strong> {data.work.class}</p>
+            <p><strong>Class:</strong> {classLabel(data.work.class)}</p>
             <p><strong>Task:</strong> {data.work.task}</p>
             <p><strong>Covering for:</strong> {data.work.original_volunteer?.name} ({data.work.original_volunteer?.user_id})</p>
             <p><strong>Instruction:</strong> {data.work.instruction || "—"}</p>
@@ -75,7 +76,7 @@ export default function VolunteerSpecialAdded() {
                 style={{ border: "1px solid var(--a2-border, #e3d8c5)", borderRadius: 12, padding: 14, marginBottom: 14 }}
               >
                 <p style={{ margin: "0 0 6px" }}>
-                  <strong>{item.class}</strong> — {item.task}
+                  <strong>{classLabel(item.class)}</strong> — {item.task}
                 </p>
                 <p style={{ margin: "0 0 6px", color: "#6b6357" }}>
                   Originally assigned to {item.original_volunteer?.name} ({item.original_volunteer?.user_id})

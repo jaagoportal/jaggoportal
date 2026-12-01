@@ -647,7 +647,7 @@ class AttendanceBackendTests(TestCase):
         VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=assignment_date,
-            assigned_class="ClassA",
+            assigned_class="1",
             task="TEACHING",
             instruction="Teach mathematics.",
             email_status="SENT",
@@ -703,7 +703,7 @@ class AttendanceBackendTests(TestCase):
         VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=assignment_date,
-            assigned_class="ClassB",
+            assigned_class="4",
             task="CHECKING",
             instruction="Check answer sheets.",
             email_status="SENT",
@@ -754,7 +754,7 @@ class AttendanceBackendTests(TestCase):
         VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=assignment_date,
-            assigned_class="ClassA",
+            assigned_class="1",
             task="TEACHING",
             instruction="Test assignment.",
             email_status="NOT_SENT",

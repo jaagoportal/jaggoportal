@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import API from "../services/api";
 import "./Admin1Attendance.css";
-import JaagoBg from "../admin2/JaagoBg";
+import AdminBackdrop from "../admin2/AdminBackdrop";
+import AdminHero from "../admin2/AdminHero";
+import MonthCalendar from "../admin2/MonthCalendar";
 
 /**
  * Admin 1's own attendance record: today's summary
@@ -39,20 +41,25 @@ export default function Admin1History() {
   const presentStudents = summary?.students?.filter((s) => s.status === "PRESENT").length ?? 0;
   const presentVolunteers = summary?.volunteers?.filter((v) => v.status === "PRESENT").length ?? 0;
 
+  // Days with a session: green when closed, violet while still active.
+  const marks = useMemo(() => {
+    const result = {};
+    for (const session of history) {
+      result[String(session.session_date)] = session.is_active
+        ? { tone: "violet", label: "Session active" }
+        : { tone: "green", label: "Session held" };
+    }
+    if (summary?.holiday) result[String(summary.holiday.date)] = { tone: "red", label: `Holiday: ${summary.holiday.name}` };
+    return result;
+  }, [history, summary]);
+
   return (
     <div className="admin-attendance-page">
-      <JaagoBg />
+      <AdminBackdrop />
 
-      <div className="toolkit-header">
-        <img className="toolkit-logo" src="/jaago-attendance-logo.jpeg" alt="Jaago" />
-        <div className="toolkit-brand">
-          <p className="toolkit-eyebrow">Admin 1</p>
-          <h1 className="toolkit-title">Attendance History</h1>
-        </div>
-        <div className="toolkit-session">
-          <Link to="/admin1/attendance-dashboard" className="end-session-btn">Back to today</Link>
-        </div>
-      </div>
+      <AdminHero role="Admin 1" title="Attendance history" subtitle="Every session you have run, on the calendar and as a list.">
+        <Link to="/admin1/attendance-dashboard" className="a2-header-btn">Back to today</Link>
+      </AdminHero>
 
       {loading ? <p className="toolkit-loading">Loading…</p> : null}
       {error ? <p className="toolkit-message">{error}</p> : null}
@@ -79,7 +86,22 @@ export default function Admin1History() {
         </section>
       ) : null}
 
-      <section className="toolkit-panel" style={{ marginTop: 16 }}>
+      <div className="a1-history-grid">
+      <section className="toolkit-panel">
+        <div className="panel-header">
+          <span className="panel-kicker">Session calendar</span>
+        </div>
+        <MonthCalendar
+          marks={marks}
+          legend={[
+            { tone: "green", label: "Session held" },
+            { tone: "violet", label: "Session active" },
+            { tone: "red", label: "Holiday" },
+          ]}
+        />
+      </section>
+
+      <section className="toolkit-panel">
         <div className="panel-header">
           <span className="panel-kicker">Past Sessions</span>
           <span className="panel-count">{history.length}</span>
@@ -105,6 +127,7 @@ export default function Admin1History() {
           )}
         </div>
       </section>
+      </div>
     </div>
   );
 }

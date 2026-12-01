@@ -1,0 +1,218 @@
+.ds-days {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.ds-arrow {
+  color: var(--a2-muted);
+  font-size: 1.4rem;
+}
+
+.ds-day {
+  --tone: #8a7d66;
+  --tone-soft: #f7f3ea;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--a2-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 26px -18px rgba(80, 60, 20, 0.35);
+}
+
+.ds-green { --tone: #2e7d32; --tone-soft: #e7f5e9; }
+.ds-gold { --tone: #9a6a06; --tone-soft: #fdf3d6; }
+.ds-red { --tone: #b3452f; --tone-soft: #fbe9e4; }
+
+.ds-date {
+  display: grid;
+  width: 62px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--a2-line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.ds-date span {
+  padding: 3px 0;
+  background: var(--tone);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.ds-date strong {
+  padding: 6px 0 8px;
+  color: var(--a2-ink-strong);
+  font-size: 1.5rem;
+}
+
+.ds-day-heading {
+  margin: 0;
+  color: var(--a2-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ds-day-name {
+  display: block;
+  margin: 2px 0 6px;
+  color: var(--a2-ink-strong);
+  font-size: 1rem;
+}
+
+.ds-day-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.ds-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.ds-panel-head h3 { margin: 0 !important; }
+.ds-muted { color: var(--a2-muted); font-size: 0.85rem; }
+
+.ds-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ds-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  border: 1.5px solid var(--a2-line);
+  border-radius: 18px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.ds-option:hover { transform: translateY(-2px); }
+
+.ds-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ds-option.is-selected {
+  border-color: var(--tone);
+  box-shadow: 0 0 0 4px var(--tone-soft);
+}
+
+.ds-option:has(input:focus-visible) { outline: 3px solid var(--tone-soft); outline-offset: 2px; }
+
+.ds-option-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.ds-option-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--tone-soft);
+  color: var(--tone);
+}
+
+.ds-radio {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #d8cfbd;
+  border-radius: 50%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ds-option.is-selected .ds-radio {
+  border-color: var(--tone);
+  box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 10px var(--tone);
+}
+
+.ds-option strong {
+  color: var(--a2-ink-strong);
+  font-size: 1.05rem;
+}
+
+.ds-summary {
+  color: var(--a2-muted);
+  font-size: 0.85rem;
+}
+
+.ds-option ul {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px dashed var(--a2-line);
+  list-style: none;
+}
+
+.ds-option li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.ds-option li svg { flex: none; margin-top: 2px; }
+.ds-option li.on { color: var(--a2-ink); }
+.ds-option li.on svg { color: #2e7d32; }
+.ds-option li.off { color: var(--a2-muted); }
+
+.ds-save {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--a2-line);
+}
+
+.ds-save p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--a2-muted);
+  font-size: 0.86rem;
+}
+
+.ds-save-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .ds-options { grid-template-columns: 1fr; }
+  .ds-days { grid-template-columns: 1fr; }
+  .ds-arrow { display: none; }
+  .ds-save { flex-direction: column; align-items: stretch; }
+}

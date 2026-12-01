@@ -147,7 +147,7 @@ class SpecialAddedWorkFlowTests(TestCase):
         self.assignment = VolunteerAssignment.objects.create(
             volunteer=self.original,
             assignment_date=self.today,
-            assigned_class="ClassA",
+            assigned_class="1",
             task="TEACHING",
             instruction="Teach mathematics.",
             email_status="SENT",
@@ -378,7 +378,7 @@ class SpecialAddedWorkFlowTests(TestCase):
 
         self.assertEqual(
             data["assignment"]["class"],
-            "ClassA",
+            "1",
         )
 
         self.assertEqual(

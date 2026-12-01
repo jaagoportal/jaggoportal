@@ -89,7 +89,7 @@ class Admin2ExcelExportTests(TestCase):
     def create_assignment(
         self,
         assignment_date=None,
-        assigned_class="ClassA",
+        assigned_class="1",
         task="TEACHING",
         instruction="Teach mathematics.",
         email_status="SENT",
@@ -272,7 +272,7 @@ class Admin2ExcelExportTests(TestCase):
 
     def test_excel_contains_assignment_data(self):
         assignment = self.create_assignment(
-            assigned_class="ClassB",
+            assigned_class="4",
             task="CHECKING",
             instruction="Check completed homework.",
         )
@@ -318,7 +318,7 @@ class Admin2ExcelExportTests(TestCase):
 
         self.assertEqual(
             data_row[class_index],
-            "Class B",
+            "Class 4",
         )
 
         self.assertEqual(
@@ -369,13 +369,13 @@ class Admin2ExcelExportTests(TestCase):
 
         self.create_assignment(
             assignment_date=today,
-            assigned_class="ClassA",
+            assigned_class="1",
             task="TEACHING",
         )
 
         self.create_assignment(
             assignment_date=previous_date,
-            assigned_class="ClassC",
+            assigned_class="7",
             task="INVIGILATOR",
         )
 
@@ -418,7 +418,7 @@ class Admin2ExcelExportTests(TestCase):
 
         self.assertEqual(
             data_row[class_index],
-            "Class C",
+            "Class 7",
         )
 
         self.assertEqual(
@@ -558,14 +558,14 @@ class Admin2ExcelExportTests(TestCase):
 
         self.create_assignment(
             assignment_date=today,
-            assigned_class="ClassA",
+            assigned_class="1",
             task="TEACHING",
         )
 
         VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=another_date,
-            assigned_class="ClassD",
+            assigned_class="9",
             task="CHECKING",
             instruction="Old assignment.",
             email_status="SENT",
@@ -609,7 +609,7 @@ class Admin2ExcelExportTests(TestCase):
 
         self.assertEqual(
             data_row[class_index],
-            "Class A",
+            "Class 1",
         )
 
     # =========================================================

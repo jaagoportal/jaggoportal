@@ -15,9 +15,9 @@ export const Route = createFileRoute("/admin1/signin")({
   }),
   component: () => (
     <AuthPage
-      title="Admin 1 Sign In"
+      title="Admin 1 sign in"
       subtitle="Sign in to run today's student and volunteer attendance session."
-      submitLabel="SIGN IN"
+      submitLabel="Sign in"
       successMessage="Signed in successfully."
       redirectTo="/admin1/attendance-dashboard"
       demoRole="ADMIN1"

@@ -86,7 +86,44 @@ class StudentRegistrationTests(APITestCase):
             student.roll_no.startswith("JAAK1"),
         )
 
-    def test_ukg_roll_number(self):
+    def test_lkg_student_is_in_class_a(self):
+        response = self.client.post(
+            "/api/students/register/",
+            {
+                "name": "LKG Student",
+                "student_class": "LKG",
+                "school_name": "Jaago School",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["group"], "A")
+        self.assertEqual(Student.objects.get().get_group_display(), "Class A (LKG)")
+
+    def test_each_numbered_class_is_its_own_group(self):
+        for number in range(1, 11):
+            student = Student.objects.create(
+                roll_no=f"JAAG{number:02d}",
+                name=f"Class {number} Student",
+                student_class=str(number),
+                school_name="Jaago School",
+            )
+
+            self.assertEqual(student.group, str(number))
+            self.assertEqual(student.get_group_display(), f"Class {number}")
+
+    def test_legacy_ukg_student_is_grouped_with_class_a(self):
+        student = Student.objects.create(
+            roll_no="JAAK201",
+            name="Legacy UKG Student",
+            student_class="UKG",
+            school_name="Jaago School",
+        )
+
+        self.assertEqual(student.group, "A")
+
+    def test_ukg_registration_is_rejected(self):
         response = self.client.post(
             "/api/students/register/",
             {
@@ -99,14 +136,10 @@ class StudentRegistrationTests(APITestCase):
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_201_CREATED,
+            status.HTTP_400_BAD_REQUEST,
         )
-
-        student = Student.objects.first()
-
-        self.assertTrue(
-            student.roll_no.startswith("JAAK2"),
-        )
+        self.assertIn("student_class", response.data)
+        self.assertFalse(Student.objects.exists())
 
     def test_class_10_roll_number(self):
         response = self.client.post(
@@ -294,7 +327,7 @@ class StudentXPServiceTests(APITestCase):
             roll_no="JAATEST01",
             name="XP Test Student",
             student_class="9",
-            group="ClassD",
+            group="9",
             school_name="Jaago School",
         )
 
@@ -347,7 +380,7 @@ class StudentXPServiceTests(APITestCase):
         self.assignment = VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=timezone.localdate(),
-            assigned_class="ClassD",
+            assigned_class="9",
             task="TEACHING",
             instruction="Complete mathematics homework.",
             email_status="SENT",

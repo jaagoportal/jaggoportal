@@ -63,12 +63,12 @@ class VolunteerProgressHomeworkFlowTests(APITestCase):
 
         self.student = Student.objects.create(
             roll_no="JAA0235",
-            name="Class Two Student",
-            student_class="2",
+            name="Class One Student",
+            student_class="1",
             school_name="Jaago School",
         )
 
-        # Class 4 belongs to ClassB and must not appear in a ClassA assignment.
+        # Class 4 is its own group and must not appear in a Class 1 assignment.
         self.other_group_student = Student.objects.create(
             roll_no="JAA0436",
             name="Class Four Student",
@@ -79,7 +79,7 @@ class VolunteerProgressHomeworkFlowTests(APITestCase):
         self.assignment = VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=timezone.localdate(),
-            assigned_class="ClassA",
+            assigned_class="1",
             task="TEACHING",
             instruction="Teach mathematics and give homework.",
             email_status="SENT",
@@ -149,17 +149,17 @@ class VolunteerProgressHomeworkFlowTests(APITestCase):
 
         self.assertEqual(
             data["students"][0]["class"],
-            "2",
+            "1",
         )
 
         self.assertEqual(
             self.student.group,
-            "ClassA",
+            "1",
         )
 
         self.assertEqual(
             self.other_group_student.group,
-            "ClassB",
+            "4",
         )
 
     def test_progress_save_with_homework_given_creates_pending_homework(self):

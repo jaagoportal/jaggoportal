@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import "../signup/signup.css";
 import "../auth/auth.css";
 import API, { getCurrentUser, logout } from "../services/api";
+import { classLabel } from "@/lib/classes";
 
 export const Route = createFileRoute("/volunteer/dashboard")({
   head: () => ({
@@ -122,7 +123,7 @@ function VolunteerDashboard() {
               </>
             ) : (
               <>
-                <p><strong>Class:</strong> {assignment.assigned_class_display || assignment.assigned_class}</p>
+                <p><strong>Class:</strong> {assignment.assigned_class_display || classLabel(assignment.assigned_class)}</p>
                 <p><strong>Task:</strong> {assignment.task_display || assignment.task}</p>
                 {assignment.instruction ? <p><strong>Instruction:</strong> {assignment.instruction}</p> : null}
 

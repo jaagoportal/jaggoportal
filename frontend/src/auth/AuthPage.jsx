@@ -3,10 +3,11 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import API, { loginDemo } from "../services/api";
 import "../signup/signup.css";
 import "./auth.css";
+import AuthShell, { AuthBadge } from "./AuthShell";
 
 /**
  * Shared sign-in / forgot-password / reset-password screen.
- * Styled to match the Jaago signup pages (cream background, spinning motifs, watermark).
+ * Wrapped in AuthShell, which themes the page by portal (see AuthShell.jsx).
  *
  * `onSubmit(values)` performs the real API call for this specific screen — kept
  * generic here because the backend does not use one shared login/reset contract
@@ -113,13 +114,10 @@ export default function AuthPage({
   };
 
   return (
-    <div className="signup-page jaago-page auth-page">
-      <img className="jaago-ornament jaago-ornament-gold" src="/jaago-bg-gold-motif.png" alt="" />
-      <img className="jaago-ornament jaago-ornament-violet" src="/jaago-bg-violet-motif.png" alt="" />
-      <img className="jaago-watermark" src="/jaago-bg-watermark.png" alt="" />
-
-      <div className="signup-card auth-card">
+    <AuthShell>
+      <div className="signup-card auth-card ab-single">
         <div className="signup-header">
+          <AuthBadge />
           <h1>{title}</h1>
           <p>{subtitle}</p>
         </div>
@@ -156,13 +154,12 @@ export default function AuthPage({
 
           {demoRole && redirectTo ? (
             <button
-              className="signup-button"
+              className="signup-button ab-secondary-button"
               type="button"
               onClick={handleDemo}
               disabled={submitting}
-              style={{ background: "transparent", color: "inherit", border: "2px dashed currentColor" }}
             >
-              TRY DEMO MODE
+              Try demo mode
             </button>
           ) : null}
         </form>
@@ -176,6 +173,6 @@ export default function AuthPage({
           <Link to="/">Back to home</Link>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }

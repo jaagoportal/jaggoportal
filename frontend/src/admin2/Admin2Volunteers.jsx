@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { CalendarCheck2, UsersRound } from "lucide-react";
 import { Badge, PageHead } from "./Admin2Layout";
+import { DayChips, EmptyState, PersonCell } from "./ui";
 import API from "../services/api";
 
 export default function Admin2Volunteers() {
@@ -47,37 +49,59 @@ export default function Admin2Volunteers() {
 
   const shown = volunteers.filter((v) => !presentOnly || (presentIds && presentIds.has(v.id)));
 
+  const maxXp = Math.max(1, ...volunteers.map((v) => Number(v.xp) || 0));
+
   return (
     <>
-      <PageHead title="Volunteer Management" subtitle="Profiles, availability, XP and status" />
-      <section className="a2-panel">
-        <div className="a2-filters">
+      <PageHead title="Volunteers" subtitle="Profiles, free days, XP and account status">
+        <span className="ppl-stat">
+          <strong>{volunteers.length}</strong> registered
+        </span>
+      </PageHead>
+      <section className="a2-panel ppl-panel">
+        <div className="ppl-toolbar">
+          <span className="ppl-legend">
+            <DayChips days={["Monday"]} /> highlighted letters are free days
+          </span>
           <button
             type="button"
-            className={`a2-button small ${presentOnly ? "" : "secondary"}`}
+            className={`ppl-toggle ${presentOnly ? "is-on" : ""}`}
             onClick={togglePresentOnly}
             disabled={presentLoading}
+            aria-pressed={presentOnly}
           >
-            {presentLoading ? "Loading…" : presentOnly ? "Present Today ✓" : "Present Today"}
+            <CalendarCheck2 size={16} aria-hidden="true" />
+            {presentLoading ? "Loading…" : "Present today"}
           </button>
         </div>
         {presentOnly && presentDate ? (
-          <p className="a2-note" style={{ marginTop: 0 }}>Showing volunteers marked present on {String(presentDate)}.</p>
+          <p className="ppl-hint">Showing volunteers marked present on {String(presentDate)}.</p>
         ) : null}
         {loading && <p>Loading…</p>}
         {error && <p className="a2-note">{error}</p>}
-        {!loading && !error && (
+        {!loading && !error && shown.length === 0 && (
+          <EmptyState icon={UsersRound} title="No volunteers match" text="Turn off the present-today filter to see everyone." />
+        )}
+        {!loading && !error && shown.length > 0 && (
           <div className="a2-table-wrap">
             <table className="a2-table">
-              <thead><tr><th>Volunteer ID</th><th>Name</th><th>Subject</th><th>Free Days</th><th>XP</th><th>Status</th></tr></thead>
+              <thead><tr><th>Volunteer</th><th>Subject</th><th>Free days</th><th>XP</th><th>Status</th></tr></thead>
               <tbody>
                 {shown.map((v) => (
                   <tr className="clickable" key={v.id}>
-                    <td><Link className="a2-link" to={`/admin2/volunteers/${v.id}`}>{v.user_id}</Link></td>
-                    <td><Link className="a2-link" to={`/admin2/volunteers/${v.id}`}>{v.name}</Link></td>
+                    <td>
+                      <Link className="ppl-person-link" to={`/admin2/volunteers/${v.id}`}>
+                        <PersonCell name={v.name} sub={v.user_id} />
+                      </Link>
+                    </td>
                     <td>{v.subject_name}</td>
-                    <td>{(v.free_days || []).join(", ")}</td>
-                    <td>{v.xp}</td>
+                    <td><DayChips days={v.free_days || []} /></td>
+                    <td>
+                      <span className="ppl-xp">
+                        <strong>{v.xp}</strong>
+                        <i><b style={{ width: `${Math.max(0, (Number(v.xp) || 0) / maxXp) * 100}%` }} /></i>
+                      </span>
+                    </td>
                     <td><Badge tone={v.status === "CAUTION" ? "gold" : v.status === "REMOVED" ? "red" : ""}>{v.status}</Badge></td>
                   </tr>
                 ))}
@@ -85,7 +109,6 @@ export default function Admin2Volunteers() {
             </table>
           </div>
         )}
-        {!loading && !error && !shown.length && <div className="a2-empty">No volunteers match these filters.</div>}
       </section>
     </>
   );

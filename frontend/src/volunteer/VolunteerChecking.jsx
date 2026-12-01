@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import "../signup/signup.css";
 import "../auth/auth.css";
 import API from "../services/api";
+import { classLabel } from "../lib/classes";
 
 export default function VolunteerChecking() {
   const [data, setData] = useState(null);
@@ -105,7 +106,7 @@ export default function VolunteerChecking() {
                   }}
                 >
                   <p style={{ margin: "0 0 8px" }}>
-                    <strong>{row.name}</strong> — {row.roll_no} ({row.student_class})
+                    <strong>{row.name}</strong> — {row.roll_no} ({classLabel(row.student_class)})
                     {row.checked ? <span className="auth-message auth-success" style={{ marginLeft: 8 }}>Checked</span> : null}
                   </p>
 

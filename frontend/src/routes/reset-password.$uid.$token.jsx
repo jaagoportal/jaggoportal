@@ -19,7 +19,7 @@ function EmailResetPassword() {
   const { uid, token } = useParams({ strict: false });
   return (
     <ResetPasswordPage
-      title="Reset Password"
+      title="Reset password"
       uid={uid}
       token={token}
     />

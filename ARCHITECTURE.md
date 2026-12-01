@@ -117,12 +117,14 @@ new_jaggoportal/
 │   ├── src/admin1/                # Admin 1 components
 │   ├── src/admin2/                # Admin 2 layout and operations components
 │   ├── src/auth/                  # Auth and volunteer access components
+│   ├── src/landing/               # Landing page scene, doodles and landing.css
 │   ├── src/signup/                # Registration components
 │   ├── src/volunteer/             # Volunteer page components
 │   ├── src/components/            # Shared UI components
 │   ├── src/services/api.js        # Axios, JWT storage, login/demo helpers
 │   ├── src/hooks/                 # Shared React hooks
-│   ├── src/lib/                   # Shared utilities
+│   ├── src/lib/                   # Shared utilities (classes.js = class labels)
+│   ├── public/brand/              # Jaago logo mark used by the landing page
 │   ├── src/styles.css             # Tailwind and Jaago design tokens
 │   ├── package.json               # Frontend dependencies and scripts
 │   └── vite.config.ts             # TanStack/Vite/Nitro configuration
@@ -133,7 +135,7 @@ new_jaggoportal/
     ├── accounts/                  # User profile and authentication
     ├── teachers/                  # Volunteer registration and work workflows
     ├── courses/                   # Course and subject catalog
-    ├── students/                  # Student registration, XP and homework
+    ├── students/                  # Student registration, XP and homework (classes.py = class rules)
     ├── attendance/                # Admin 1 attendance sessions and records
     ├── admin2/                    # Status, assignments, XP, cautions and access
     └── timetable/                 # Installed placeholder app with no models/routes
@@ -184,9 +186,9 @@ new_jaggoportal/
 
 ### Page-by-page breakdown
 
-- `/` provides role selection/navigation to Admin 1, Admin 2, volunteer, and signup flows.
+- `/` is the landing page. A sticky header carries the Jaago mark, the "Jaago / Teaching Portal" lockup and Home / About us links. The first screen shows the title and tagline over an illustrated scene (students climbing books from Class A to Class 10). The first scroll, tap, key press or focus reveals the four portal cards (student registration, volunteer, Admin 1, Admin 2). About us and Meet the developers follow. Fonts: Fraunces (headings) and Plus Jakarta Sans (body), loaded from Google Fonts by this route only.
 - Admin 1 pages cover sign-in, forgot/reset, attendance-session operations, and attendance history.
-- Admin 2 shell/layout wraps dashboard, overview, day status, holidays, students, volunteers, cautions, requests, assignments, and daily reports.
+- Admin 2 shell/layout wraps dashboard, overview, day status, holidays, students, volunteers, cautions, requests, assignments, and daily reports. Its sticky navigation has five groups (Home, Calendar, People, Duty, Alerts); the active group's pages appear as sub-tabs, and Alerts shows the active caution and pending access-request counts. Home and Sign out live in the header.
 - Student signup delegates to the student registration component and renders backend-generated roll number results.
 - Teacher/volunteer signup and sign-in use course/subject and user-ID/password flows.
 - Volunteer dashboard shows today's assignment/work status; teaching and checking pages record progress/homework; special-added work selects one authorized absent-assignment replacement.
@@ -270,7 +272,7 @@ Django's built-in `auth.User` is the identity object. `accounts.UserProfile` add
 | `teachers.SpecialAddedWorkAccess` | `access_date`, `status`, `selected_at`, `completed_at` | One-to-one assignment and volunteer attendance; one special volunteer |
 | `teachers.StudentChecking` | `homework_status`, `feedback`, `checked_at`, `created_at` | Assignment, work session, volunteer and student |
 | `students.StudentRegistrationSequence` | `value` | Global student roll sequence counter |
-| `students.Student` | `roll_no`, `name`, `student_class`, `group`, `school_name`, `created_at` | Attendance/homework/progress/checking/XP relations |
+| `students.Student` | `roll_no`, `name`, `student_class` (`LKG`, `1`–`10`; legacy `UKG`), `group` (`A` = Class A/LKG, `1`–`10`), `school_name`, `created_at` | Attendance/homework/progress/checking/XP relations |
 | `students.StudentHomework` | `status`, `completed_at`, timestamps | Student, assignment and work session; optional XP one-to-one |
 | `students.StudentXPTransaction` | `points`, `source`, `reason`, `created_at` | Student, optional homework, optional creator |
 | `attendance.Holiday` | `date`, `name`, `is_active`, timestamps | Creator Django `User` |
@@ -278,7 +280,7 @@ Django's built-in `auth.User` is the identity object. `accounts.UserProfile` add
 | `attendance.StudentAttendance` | `status`, `marked_at` | Attendance session and student |
 | `attendance.VolunteerAttendance` | `task`, `attendance_source`, `status`, `marked_at` | Attendance session and volunteer; optional XP/special-access relations |
 | `admin2.DailySchoolStatus` | `date`, `status`, playing-day email status/error/timestamps | Creator Django `User` |
-| `admin2.VolunteerAssignment` | `assignment_date`, `assigned_class`, `task`, `instruction`, attachment fields, email status/error/timestamps | Volunteer and creator Django `User`; work/homework/checking/progress children |
+| `admin2.VolunteerAssignment` | `assignment_date`, `assigned_class` (same codes as `Student.group`), `task`, `instruction`, attachment fields, email status/error/timestamps | Volunteer and creator Django `User`; work/homework/checking/progress children |
 | `admin2.VolunteerXPTransaction` | `points`, `source`, `reason`, `created_at` | Volunteer, optional attendance, optional creator |
 | `admin2.VolunteerCaution` | `status`, `absence_streak`, caution date, email fields, note, resolved fields/timestamps | Volunteer and resolver Django `User` |
 | `admin2.VolunteerAccountStatus` | `status`, removal timestamp/reason, `updated_at` | One-to-one volunteer; remover Django `User` |
@@ -698,7 +700,7 @@ flowchart TD
 - Many frontend role pages have no TanStack route-level guard; protection depends on JWT API calls.
 - Demo login is implemented in the backend, but normal demo/admin seeding credentials and demo-mode credentials differ: seed accounts use `admin1/admin123` and `admin2/admin123`, while demo mode creates unusable-password users named `demo_admin1` and `demo_admin2`.
 - Course/subject API URLs are `/api/courses/courses/` and `/api/courses/subjects/` because `config.urls` mounts `courses.urls` at `/api/`.
-- Student group mapping in code maps LKG/UKG to E, 1-3 to A, 4-6 to B, 7-8 to C, 9-10 to D. The initial requirements PDF lists a different A-E ordering. The code and PDF should be reconciled.
+- Classes were simplified on `new_main`: LKG is Class A and Classes 1–10 are each their own group (`backend/students/classes.py`, mirrored in `frontend/src/lib/classes.js`). This replaces both the old code mapping (LKG/UKG→E, 1–3→A …) and the A–E ordering in the initial requirements PDF. Assignments created before migration `admin2/0006` keep legacy `ClassA`–`ClassE` values.
 - The generated `.output/` directory is present and should normally be treated as build output rather than source.
 - `test_real_email.py` contains hard-coded sender/receiver values and is not a configurable test.
 - The seed command catches demo-volunteer errors and only emits a warning rather than failing.
@@ -712,7 +714,7 @@ flowchart TD
 1. Add route-level role guards and a centralized unauthorized redirect component.
 2. Add a `/api/auth/token/refresh/` endpoint or remove refresh-token handling from the frontend.
 3. Add and document `.env.example` with all variables listed above.
-4. Unify student class/group mapping with the product requirements and add tests for every class.
+4. Done on `new_main`: class mapping unified (Class A = LKG, 1–10) with tests for every class.
 5. Replace hard-coded real-email test values with environment/configurable test addresses.
 6. Move `.output/`, `dist`, and build caches out of source/change workflows or confirm ignore policy.
 7. Consolidate generated/backup files and remove dead timetable or backup artifacts.

@@ -15,9 +15,9 @@ export const Route = createFileRoute("/admin1/forgot-password")({
   }),
   component: () => (
     <AuthPage
-      title="Forgot Password"
+      title="Forgot your password?"
       subtitle="Enter the Admin 1 email to receive a password reset link."
-      submitLabel="SEND RESET LINK"
+      submitLabel="Send reset link"
       onSubmit={(values) => API.post("/auth/forgot-password/", { email: values.email })}
       successMessage="If that email is registered, a reset link is on its way."
       fields={[

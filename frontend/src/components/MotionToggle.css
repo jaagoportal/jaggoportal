@@ -1,0 +1,42 @@
+.motion-toggle {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.88);
+  box-shadow: 0 8px 20px -12px rgb(40 30 20 / 0.45);
+  color: #5c4c3a;
+  font: 600 12px/1 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+
+.motion-toggle:hover,
+.motion-toggle:focus-visible {
+  opacity: 1;
+}
+
+.motion-toggle span {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.25s ease;
+}
+
+.motion-toggle:hover span,
+.motion-toggle:focus-visible span {
+  max-width: 120px;
+}
+
+@media print {
+  .motion-toggle { display: none; }
+}

@@ -1,0 +1,103 @@
+/* Idle motions for the illustrated figures (landing scene and admin banners).
+   Each arm group contains an invisible circle centred on the shoulder, so a
+   fill-box origin of 50% 50% rotates the arm around the shoulder. Transform
+   only, so the browser can animate on the compositor. */
+
+.fg-arm-tap,
+.fg-arm-wave,
+.fg-arm-cheer {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* teacher taps the board with the stick */
+.fg-arm-tap {
+  animation: fg-tap 2.2s ease-in-out infinite;
+}
+
+/* student waves */
+.fg-arm-wave {
+  animation: fg-wave 1.9s ease-in-out infinite alternate;
+}
+
+/* volunteer cheers the student at the top */
+.fg-arm-cheer {
+  animation: fg-cheer 2.6s ease-in-out infinite alternate;
+}
+
+/* student lifting the lamp */
+.fg-lift {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fg-lift 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes fg-tap {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-10deg); }
+  42% { transform: rotate(-6deg); }
+  54% { transform: rotate(-10deg); }
+}
+
+@keyframes fg-wave {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(12deg); }
+}
+
+@keyframes fg-cheer {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(10deg); }
+}
+
+@keyframes fg-lift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+
+
+/* birds: glide across the sky and flap */
+.lp-bird {
+  animation: lp-bird-glide 24s ease-in-out infinite alternate;
+}
+
+.lp-bird-2 { animation-duration: 28s; animation-delay: -7s; }
+.lp-bird-3 { animation-duration: 32s; animation-delay: -15s; }
+
+.lp-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lp-flap 0.45s ease-in-out infinite alternate;
+}
+
+.lp-bird-2 .lp-wing { animation-duration: 0.52s; }
+.lp-bird-3 .lp-wing { animation-duration: 0.4s; }
+
+@keyframes lp-bird-glide {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(60px, -10px); }
+  50% { transform: translate(130px, 4px); }
+  75% { transform: translate(190px, -14px); }
+  100% { transform: translate(250px, -4px); }
+}
+
+@keyframes lp-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.3); }
+}
+
+/* walking: legs and arms swing in opposite pairs from the hip / shoulder */
+.fg-leg-a,
+.fg-leg-b {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: fg-stride 0.76s ease-in-out infinite;
+}
+
+.fg-leg-b {
+  animation-delay: -0.38s;
+}
+
+@keyframes fg-stride {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-16deg); }
+}

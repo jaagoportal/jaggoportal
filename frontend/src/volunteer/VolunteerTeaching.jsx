@@ -4,6 +4,7 @@ import JaagoBg from "../admin2/JaagoBg";
 import "../signup/signup.css";
 import "../auth/auth.css";
 import API from "../services/api";
+import { classLabel } from "../lib/classes";
 
 const PERFORMANCE_OPTIONS = [
   { value: "GOOD", label: "Good" },
@@ -105,7 +106,7 @@ export default function VolunteerTeaching() {
                   }}
                 >
                   <p style={{ margin: "0 0 8px" }}>
-                    <strong>{row.name}</strong> — {row.roll_no} ({row.class})
+                    <strong>{row.name}</strong> — {row.roll_no} ({classLabel(row.class)})
                     {saved ? <span className="auth-message auth-success" style={{ marginLeft: 8 }}>Saved</span> : null}
                   </p>
 

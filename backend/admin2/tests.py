@@ -376,7 +376,7 @@ class Admin2BackendTests(TestCase):
         VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=assignment_date,
-            assigned_class="ClassA",
+            assigned_class="1",
             task=task,
             instruction="Test assignment",
             email_status="SENT",
@@ -514,7 +514,7 @@ class Admin2BackendTests(TestCase):
             "/api/admin2/assignments/send/",
             {
                 "volunteer": self.volunteer.id,
-                "assigned_class": "ClassA",
+                "assigned_class": "1",
                 "task": "TEACHING",
                 "instruction": "Teach mathematics.",
             },
@@ -530,7 +530,7 @@ class Admin2BackendTests(TestCase):
             "/api/admin2/assignments/send/",
             {
                 "volunteer": self.volunteer.id,
-                "assigned_class": "ClassB",
+                "assigned_class": "4",
                 "task": "CHECKING",
                 "instruction": "Check answer sheets.",
             },
@@ -791,7 +791,7 @@ class Admin2BackendTests(TestCase):
             "/api/admin2/assignments/send/",
             {
                 "volunteer": self.volunteer.id,
-                "assigned_class": "ClassA",
+                "assigned_class": "1",
                 "task": "TEACHING",
             },
             format="json",
@@ -813,7 +813,7 @@ class Admin2BackendTests(TestCase):
             "/api/admin2/assignments/send/",
             {
                 "volunteer": self.volunteer.id,
-                "assigned_class": "ClassA",
+                "assigned_class": "1",
                 "task": "INVIGILATOR",
                 "instruction": "Take the test.",
             },

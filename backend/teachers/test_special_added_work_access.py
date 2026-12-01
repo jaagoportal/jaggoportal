@@ -163,7 +163,7 @@ class SpecialAddedWorkAccessTests(TestCase):
         self.assignment = VolunteerAssignment.objects.create(
             volunteer=self.original,
             assignment_date=self.today,
-            assigned_class="ClassA",
+            assigned_class="1",
             task="TEACHING",
             instruction="Teach mathematics.",
             email_status="SENT",
@@ -177,7 +177,7 @@ class SpecialAddedWorkAccessTests(TestCase):
         self.second_assignment = VolunteerAssignment.objects.create(
             volunteer=self.other,
             assignment_date=self.today,
-            assigned_class="ClassB",
+            assigned_class="4",
             task="CHECKING",
             instruction="Check homework.",
             email_status="SENT",
@@ -523,7 +523,7 @@ class SpecialAddedWorkAccessTests(TestCase):
         own_assignment = VolunteerAssignment.objects.create(
             volunteer=self.special,
             assignment_date=self.today,
-            assigned_class="ClassC",
+            assigned_class="7",
             task="TEACHING",
             instruction="Own work.",
             email_status="SENT",

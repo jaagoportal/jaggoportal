@@ -1,6 +1,6 @@
 # Jaago Portal Change Plan
 
-This file records the planned Jaago Portal changes, their verified current implementation, affected files, dependencies, and verification/rollback approach. It is a plan only; none of the code changes described below have been applied.
+This file records the planned Jaago Portal changes, their verified current implementation, affected files, dependencies, and verification/rollback approach. CHG-001, CHG-002, CHG-003 and CHG-009 have been applied on the `new_main` branch (see the Change log); the remaining entries are still plans.
 
 ## How to use this file
 
@@ -10,14 +10,16 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 
 | ID | Title | Type | Status | Risk | Area |
 |---|---|---|---|---|---|
-| CHG-001 | Landing page header section | modify | Planned | Low | Frontend |
-| CHG-002 | Landing page About Us and Meet our Developers | feature | Planned | Medium | Frontend |
-| CHG-003 | Student registration class groups | modify | Planned | High | Both |
+| CHG-001 | Landing page header section | modify | Done | Low | Frontend |
+| CHG-002 | Landing page About Us and Meet our Developers | feature | Done | Medium | Frontend |
+| CHG-003 | Student registration class groups | modify | Done | High | Both |
 | CHG-004 | Admin 2 day status: Holiday and Playing Day | feature | Planned | High | Both |
 | CHG-005 | Student homework verification and +10 XP | modify | Planned | Medium | Both |
 | CHG-006 | Block removed students from re-registering | feature | Planned | High | Both |
 | CHG-007 | Assignment emails with attached modules | feature | Planned | Medium | Both |
 | CHG-008 | Volunteer XP system | modify | Planned | High | Both |
+| CHG-009 | Admin 2 grouped navigation | modify | Done | Low | Frontend |
+| CHG-010 | Visual refresh: landing, sign-in pages, admin banners, dashboard and calendars | modify | Done | Low | Frontend |
 
 ## Recommended implementation order
 
@@ -29,7 +31,8 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 6. **CHG-006** can proceed independently, but requires approval of the identity-matching, privacy, and override rules before persisting repeat-registration identifiers.
 
 ## CHG-001: Landing page header section
-- **Status:** Planned
+- **Status:** Done (2026-11-30, branch `new_main`)
+- **Outcome:** `/` was rebuilt. A sticky header shows the Jaago mark (`public/brand/jaago-mark.png`, cut from the supplied logo) with a "Jaago / Teaching Portal" lockup on the left and Home / About us links (icons, with an underline that follows the section in view) on the right. The first screen is the title, tagline and lead text above an illustrated scene (`src/landing/ClassroomScene.tsx`) of students climbing a book staircase from Class A (LKG) to Class 10. The four portal cards are revealed by the first scroll, tap, key press or keyboard focus (skipped when the visitor prefers reduced motion or has already seen it this session; a 7-second fallback also reveals them). Styles live in `src/landing/landing.css`; the old `.portal-*` rules were removed from `styles.css`. Open question resolved: the title and cards sit below a compact header rather than inside it.
 - **Type:** modify
 - **Description:** Move the “Jaago Teaching Portal” heading/tagline and the four access cards for Admin 1, Admin 2, Volunteer, and Student to the top of the landing-page content, immediately after the site header. This makes the primary sign-up/sign-in actions the first content visitors encounter.
 - **Current behavior/structure:** `frontend/src/routes/index.tsx` currently renders the About Us section and developer cards before the `.portal-intro` heading and `.portal-choice-grid`. The four cards already link to the current role routes.
@@ -61,7 +64,8 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 - **Rollback:** Restore the original JSX section order and corresponding CSS spacing changes.
 
 ## CHG-002: Landing page About Us and Meet our Developers
-- **Status:** Planned
+- **Status:** Done (2026-11-30, branch `new_main`)
+- **Outcome:** About us (`#about`) and Meet the developers now follow the portal cards. About us keeps the existing paragraph, adds three short facts (11 classes, volunteer-led, one portal) and the Jaago mark. Developer cards keep the existing names, roles, bios and LinkedIn links; photos are still pending (initials are shown).
 - **Type:** feature
 - **Description:** Place About Us and Meet our Developers below the access cards, retaining Jaago’s current visual system. The page already has both sections and three developer cards, so the primary work is positioning and validating the content rather than introducing a second copy. Use explicit placeholders for unapproved developer information until the listed content is confirmed.
 - **Current behavior/structure:** `frontend/src/routes/index.tsx` contains an About Us paragraph and a “Meet the Developers” section with three hard-coded names, roles, biographies, initials, and LinkedIn links. The cards use initials rather than photos; no image/photo fields are present in the data. `frontend/src/styles.css` contains `.portal-about`, `.portal-developers`, `.developer-card` and responsive styling. `frontend/src/routes/toolkit.tsx` renders a standalone iframe at `/toolkit/index.html`; it is not shown as a shared homepage component.
@@ -92,7 +96,16 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 - **Rollback:** Restore the previous section content/order and remove any newly added photo assets only if they were introduced by this change.
 
 ## CHG-003: Student registration class groups
-- **Status:** Planned
+- **Status:** Done (2026-11-30, branch `new_main`), with a revised rule
+- **Decision that replaced the plan below:** Jaago teaches LKG and Classes 1–10, and every class is its own group. LKG is named **Class A**; Classes 1–10 keep their numbers. UKG is no longer offered.
+- **Outcome:**
+  - `backend/students/classes.py` is the single source of truth. `Student.student_class` stays `LKG` / `1`–`10`, so roll numbers (`JAAK1…`, `JAA09…`) are unchanged. `Student.group` and `VolunteerAssignment.assigned_class` now use `A` (Class A, LKG) and `1`–`10`.
+  - Registration rejects `UKG`. Existing UKG rows are kept and grouped with Class A.
+  - Migration `students/0011` updates the choices and re-groups every existing student from its stored class (reversible).
+  - Migration `admin2/0006` updates the assignment choices. Historical assignments keep their old `ClassA`–`ClassE` values, which no longer match any student group; only new assignments use the new codes.
+  - The frontend uses `src/lib/classes.js` (`classLabel`, `REGISTRATION_CLASSES`, `CLASS_GROUPS`) for every class label, the registration form, the Admin 2 assignment form and class sorting.
+  - Tests were updated and new ones cover each class mapping and the UKG rejection. All 159 Django tests pass.
+- **Before deploying:** run `python manage.py migrate`, and take a database backup first.
 - **Type:** modify
 - **Description:** Align student class-to-group assignment with A=LKG/UKG, B=Classes 1–3, C=Classes 4–6, D=Classes 7–8, and E=Classes 9–10. The `student_class` field currently stores the individual class while `group` stores the derived cohort, and current code maps those cohorts differently; update all group-dependent assignment, attendance, roster, and checking behavior consistently. Keep individual class values and existing roll numbers intact unless a product decision requires a roll-number format change.
 - **Current behavior/structure:** `Student.student_class` is a `CharField(max_length=3)` with choices LKG, UKG, and 1–10. `Student.group` is a non-editable `CharField` with `ClassA`–`ClassE` values. `Student.get_group_for_class()` currently maps LKG/UKG→ClassE, 1–3→ClassA, 4–6→ClassB, 7–8→ClassC, 9–10→ClassD. `VolunteerAssignment.assigned_class` uses the same ClassA–ClassE values. Student roll numbers are generated independently from a global `StudentRegistrationSequence`; no student data is seeded by `seed_demo_data`.
@@ -351,11 +364,29 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 - **Verification:** Verify all three requested outcomes and selected policy for assigned-present; ensure repeated attendance updates do not duplicate XP; ensure Playing Day does not award or penalize XP; verify substitute candidates see only eligible absent assignments and correct class/student lists; test two substitutes and one substitute covering multiple assignments; verify totals in Admin 2 roster/detail and the volunteer UI.
 - **Rollback:** Revert calculation and UI/API changes. Keep the ledger/migration data; if XP transactions have been written under new rules, do not delete or overwrite them without an approved adjustment plan. Restore a database backup before any historical recalculation.
 
+## CHG-009: Admin 2 grouped navigation
+- **Status:** Done (2026-11-30, branch `new_main`)
+- **Type:** modify
+- **Description:** Replace the single scrolling row of 11 Admin 2 links with five groups. Clicking a group opens its first page, and that group's pages show as sub-tabs underneath.
+
+  | Group | Pages |
+  |---|---|
+  | Home | Dashboard, Overview |
+  | Calendar | Day status, Holidays |
+  | People | Students, Volunteers |
+  | Duty | Roster and assign (`/admin2/roster`), Assignment history (`/admin2/assignments`), Daily PNG |
+  | Alerts | Caution, Access requests (count badges) |
+
+- **Files affected:** `frontend/src/admin2/Admin2Layout.jsx` (group config, active-group detection that also covers detail pages, alert counts from `/admin2/cautions/` and `/admin2/access-requests/`, Home and Sign out buttons moved into the header), `frontend/src/admin2/Admin2.css` (sticky two-tier bar, `overflow-x: clip` on `.admin2-page` so sticky works, a 5-column icon layout under 560px), `frontend/src/admin2/Admin2Roster.jsx` and `frontend/src/routes/admin2.roster.jsx` (page renamed "Roster and assign").
+- **Database changes:** None.
+- **Verification:** Sign in as Admin 2 and click each group: the first page opens and its sub-tabs appear. A student or volunteer detail page keeps People active. Badges show the active caution and pending request counts. The bar stays pinned while scrolling.
+- **Rollback:** Restore the previous `links` array and `.admin2-nav` rules.
+
 ## Consolidated Needs confirmation
 
-1. **CHG-001:** Whether the title/cards belong below the current site header or should merge into/replace it.
-2. **CHG-002:** Whether existing developer names, roles, biographies, and LinkedIn links are approved; provide approved profile content/photos/permissions; clarify what “toolkit components” means; decide whether navigation needs a developers anchor.
-3. **CHG-003:** Preserve `ClassA`–`ClassE` codes or expose bare A–E; Admin 2 filters by class/group/both; preserve the existing roll-number format.
+1. **CHG-001:** Resolved. The title and cards sit below a compact header.
+2. **CHG-002:** Developer photos and image-use permission are still needed; until then initials are shown. Developer bios are used as supplied.
+3. **CHG-003:** Resolved. Each class is its own group (A = LKG, 1–10), roll numbers are unchanged, and Admin 2 filters by class.
 4. **CHG-004:** Canonical holiday source and synchronization; supported future/range calendar; Playing Day student attendance eligibility; student-facing status behavior; holiday reason/name requirements.
 5. **CHG-005:** XP revocation versus audit-preserving reversal after DONE→NOT_DONE; Admin 2 override ability; recording/displaying checker identity and verification time.
 6. **CHG-006:** Student match identifiers and confidence rules; automatic block versus review; removal/override authorities and reason; data retention and protection; existing or separate review queue; registration contact fields and consent.
@@ -366,4 +397,13 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 
 | Date | Change ID | What was done | Done by |
 |---|---|---|---|
-|  |  |  |  |
+| 2026-11-30 | CHG-001 | New landing hero: logo lockup, Home / About us nav, reveal-on-interaction portal cards, illustrated Class A–10 scene | Claude Code on `new_main` |
+| 2026-11-30 | CHG-002 | About us and Meet the developers moved below the portal cards and restyled | Claude Code on `new_main` |
+| 2026-11-30 | CHG-003 | Classes rewritten: Class A (LKG) and Classes 1–10 each form their own group; UKG retired; migrations and tests updated | Claude Code on `new_main` |
+| 2026-11-30 | CHG-009 | Admin 2 navigation grouped into Home, Calendar, People, Duty and Alerts with sub-tabs and count badges | Claude Code on `new_main` |
+| 2026-12-01 | CHG-010 | Landing: Devanagari-style tagline, brush stroke behind the title, illustration before the portal cards, hover-reveal cards, Know us section (brain illustration, 5-second photo slideshow, portal facts), slow idle motion paused off screen. Sign-in/sign-up pages: themed backdrops (students sky blue, volunteers light orange, admins light green) with floating emoji tags and a pill nav. Admin 1/2: illustrated banner, centred pill sub-tabs, Admin 2 dashboard charts, month calendars on Holidays and Admin 1 history | Claude Code on `new_main` |
+| 2026-12-01 | CHG-010 | Follow-up: pocket-watch and globe doodles, all seven scene figures animated (teacher taps the board, students wave/lift/bob, volunteer cheers), Know us stars blink, page turns and bulb dims; registration pages split into an illustrated info panel plus form, emoji bubbles and text-only tags; volunteer card opens registration first; animated admin backdrop; segmented attendance rings; redesigned Admin 1 attendance lists and Admin 2 Day status, Holidays, Students, Volunteers, Roster, Cautions and Access requests | Claude Code on `new_main` |
+| 2026-12-01 | CHG-010 | Second follow-up: decorative motion now runs even when the OS asks for reduced motion, with a pause/play button on every page (remembered per browser); portal pages back to one centred card with three themed emoji tags whose letters ripple; Daily PNG rebuilt as a printable class-by-class Daily duty sheet | Claude Code on `new_main` |
+| 2026-12-01 | CHG-010 | Third follow-up: the waving student now acts out a 46 s story (wave, take backpack from step 2, namaste to the teacher, enter school through the opening door, return after 10 s, wave again), timeline generated by `frontend/scripts/gen_schoolboy.py` into `src/landing/schoolboy.css`; birds glide and flap; portal backgrounds pastel gradients with drifting blurred light plus solid colour shapes that fade in and out | Claude Code on `new_main` |
+| 2026-12-01 | CHG-010 | Fourth follow-up: the student walks with swinging legs and arms (new `walk` option on the figure), reaches down to pick up and put back the backpack, holding it in his hand for a moment | Claude Code on `new_main` |
+| 2026-12-01 | CHG-010 | Fifth follow-up: Know us illustration rebuilt with lighting and depth (gradient head and brain with soft shadows, extruded gears with fixed specular highlight, 3D books, metallic bulb base, glossy ribbon); the bulb now cycles every 6 s from fully dark to fully lit | Claude Code on `new_main` |

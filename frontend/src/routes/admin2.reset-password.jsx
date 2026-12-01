@@ -23,7 +23,7 @@ function Admin2ResetPassword() {
   const { uid, token } = Route.useSearch();
   return (
     <ResetPasswordPage
-      title="Reset Admin 2 Password"
+      title="Reset Admin 2 password"
       uid={uid}
       token={token}
       signinTo="/admin2/signin"
