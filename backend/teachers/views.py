@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -29,6 +30,9 @@ class TeacherRegistrationView(generics.CreateAPIView):
     permission_classes = [
         AllowAny
     ]
+    # Rate limit for public auth endpoints (JAAGO-003).
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "registration"
 
 
 # ============================================================
@@ -42,6 +46,9 @@ class TeacherLoginView(APIView):
     permission_classes = [
         AllowAny
     ]
+    # Rate limit for public auth endpoints (JAAGO-003).
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
 
     def post(self, request):
 

@@ -9,6 +9,7 @@ import os
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -35,6 +36,9 @@ class LoginView(APIView):
     """Common login endpoint for Admin 1, Admin 2 and Teacher/Volunteer."""
 
     permission_classes = [AllowAny]
+    # Rate limit for public auth endpoints (JAAGO-003).
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -96,6 +100,9 @@ class PasswordResetRequestView(APIView):
     """
 
     permission_classes = [AllowAny]
+    # Rate limit for public auth endpoints (JAAGO-003).
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "password_reset"
 
     def post(self, request):
         serializer = PasswordResetRequestSerializer(data=request.data)
@@ -157,6 +164,9 @@ class PasswordResetConfirmView(APIView):
     """Validate the reset token and set the user's new password."""
 
     permission_classes = [AllowAny]
+    # Rate limit for public auth endpoints (JAAGO-003).
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "password_reset"
 
     def post(self, request, uidb64, token):
         serializer = PasswordResetConfirmSerializer(data=request.data)

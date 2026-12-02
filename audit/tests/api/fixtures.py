@@ -5,6 +5,7 @@ All names, emails and phone numbers are fake. Nothing here is real user data.
 from datetime import timedelta
 
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -93,6 +94,7 @@ class JaagoFixture(TestCase):
             StudentAttendance.objects.create(session=cls.session, student=st, status="PRESENT")
 
     def setUp(self):
+        cache.clear()  # throttle counters must not leak between tests
         self.client = APIClient(raise_request_exception=False)
 
     def as_user(self, user):

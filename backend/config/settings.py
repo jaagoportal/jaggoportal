@@ -266,6 +266,21 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    # Per-IP limits for public authentication endpoints (JAAGO-003).
+    # Views opt in with throttle_scope; values can be tuned via env vars.
+    "DEFAULT_THROTTLE_RATES": {
+        "login": os.getenv("THROTTLE_LOGIN_RATE", "10/minute"),
+        "password_reset": os.getenv("THROTTLE_PASSWORD_RESET_RATE", "5/minute"),
+        "registration": os.getenv("THROTTLE_REGISTRATION_RATE", "20/hour"),
+        "access_request": os.getenv("THROTTLE_ACCESS_REQUEST_RATE", "5/minute"),
+    },
+    # Number of trusted reverse proxies in front of Django. Set this in
+    # production so X-Forwarded-For cannot be spoofed to dodge limits.
+    "NUM_PROXIES": (
+        int(os.getenv("DRF_NUM_PROXIES"))
+        if os.getenv("DRF_NUM_PROXIES")
+        else None
+    ),
 }
 
 

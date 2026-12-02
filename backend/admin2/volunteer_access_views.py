@@ -1,6 +1,7 @@
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from teachers.models import Teacher
@@ -16,6 +17,9 @@ class VolunteerRequestAccessView(APIView):
     permission_classes = [
         AllowAny
     ]
+    # Rate limit for public auth endpoints (JAAGO-003).
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "access_request"
 
     def post(self, request):
         user_id = str(
