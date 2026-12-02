@@ -1,0 +1,215 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 78 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: corsheaders, messages, rest_framework, staticfiles
+  Apply all migrations: accounts, admin, admin2, attendance, auth, contenttypes, courses, sessions, students, teachers
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying accounts.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying courses.0001_initial... OK
+  Applying teachers.0001_initial... OK
+  Applying teachers.0002_alter_registrationsequence_options... OK
+  Applying teachers.0003_teacher_auth_user... OK
+  Applying students.0001_initial... OK
+  Applying students.0002_student_auth_user... OK
+  Applying students.0003_remove_student_auth_user... OK
+  Applying attendance.0001_initial... OK
+  Applying attendance.0002_volunteerattendance_attendance_source... OK
+  Applying admin2.0001_initial... OK
+  Applying admin2.0002_rename_sent_at_volunteerassignment_email_sent_at_and_more... OK
+  Applying admin2.0003_volunteerassignment_unique_volunteer_assignment_per_day... OK
+  Applying admin2.0004_volunteerassignment_homework_attachment_and_more... OK
+  Applying admin2.0005_alter_volunteerassignment_assigned_class... OK
+  Applying admin2.0006_alter_volunteerassignment_assigned_class... OK
+  Applying attendance.0003_alter_volunteerattendance_attendance_source_and_more... OK
+  Applying attendance.0004_alter_volunteerattendance_attendance_source... OK
+  Applying attendance.0005_holiday... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying courses.0002_alter_subject_name... OK
+  Applying sessions.0001_initial... OK
+  Applying teachers.0004_volunteerworksession... OK
+  Applying teachers.0005_studentprogress... OK
+  Applying students.0004_student_section... OK
+  Applying students.0005_student_group_and_homework... OK
+  Applying students.0006_rename_section_to_group... OK
+  Applying students.0007_studentxptransaction... OK
+  Applying students.0008_alter_studentxptransaction_source... OK
+  Applying students.0009_ensure_student_homework_table...
+[0009] Checking table: students_studenthomework
+[0009] Table exists before create: True
+[0009] StudentHomework table already exists. Skipping create.
+ OK
+  Applying students.0010_alter_student_group... OK
+  Applying students.0011_alter_student_group_alter_student_student_class... OK
+  Applying teachers.0006_specialaddedworkaccess... OK
+  Applying teachers.0007_studentchecking...test_no_refresh_endpoint_is_routed (audit.tests.api.test_authn.RefreshFlowTests.test_no_refresh_endpoint_is_routed) ... ok
+test_removed_status_revealed_without_password (audit.tests.api.test_authn.RefreshFlowTests.test_removed_status_revealed_without_password)
+Removed-status check runs before the password check (information leak). ... FAIL
+test_volunteer_wrong_password_is_generic (audit.tests.api.test_authn.RefreshFlowTests.test_volunteer_wrong_password_is_generic) ... ok
+test_removed_volunteer_cannot_login_with_common_login (audit.tests.api.test_authn.RemovedVolunteerTests.test_removed_volunteer_cannot_login_with_common_login) ... ok
+test_removed_volunteer_cannot_login_with_volunteer_id (audit.tests.api.test_authn.RemovedVolunteerTests.test_removed_volunteer_cannot_login_with_volunteer_id) ... ok
+test_token_issued_before_removal_is_rejected (audit.tests.api.test_authn.RemovedVolunteerTests.test_token_issued_before_removal_is_rejected) ... ok
+test_alg_none (audit.tests.api.test_authn.TokenValidationTests.test_alg_none) ... ok
+test_expired_token (audit.tests.api.test_authn.TokenValidationTests.test_expired_token) ... ok
+test_garbage_token (audit.tests.api.test_authn.TokenValidationTests.test_garbage_token) ... ok
+test_no_token (audit.tests.api.test_authn.TokenValidationTests.test_no_token) ... ok
+test_refresh_token_cannot_be_used_as_access (audit.tests.api.test_authn.TokenValidationTests.test_refresh_token_cannot_be_used_as_access) ... ok
+test_tampered_payload_user_id (audit.tests.api.test_authn.TokenValidationTests.test_tampered_payload_user_id) ... ok
+test_tampered_signature (audit.tests.api.test_authn.TokenValidationTests.test_tampered_signature) ... ok
+test_wrong_scheme (audit.tests.api.test_authn.TokenValidationTests.test_wrong_scheme) ... ok
+test_admin1_routes_deny_others (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_admin1_routes_deny_others) ... ok
+test_admin2_routes_deny_others (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_admin2_routes_deny_others) ... ok
+test_student_records_allowed_to_admin2 (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_student_records_allowed_to_admin2) ... ok
+test_student_records_denied_to_admin1 (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_student_records_denied_to_admin1) ... ok
+test_student_records_denied_to_anonymous (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_student_records_denied_to_anonymous) ... ok
+test_student_records_denied_to_volunteer (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_student_records_denied_to_volunteer)
+A volunteer assigned to Class 1 must not read a Class 4 student's record. ... ok
+test_student_registration_allowed_for_volunteer_and_admins (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_student_registration_allowed_for_volunteer_and_admins) ... ok
+test_student_registration_requires_login (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_student_registration_requires_login) ... ok
+test_volunteer_can_read_student_of_assigned_class (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_volunteer_can_read_student_of_assigned_class) ... ok
+test_volunteer_routes_deny_others (audit.tests.api.test_authz_matrix.RoleMatrixTests.test_volunteer_routes_deny_others) ... ok
+test_admin1_lists (audit.tests.api.test_contract.AdminPageContractTests.test_admin1_lists) ... ok
+test_admin2_lists_are_arrays_or_objects (audit.tests.api.test_contract.AdminPageContractTests.test_admin2_lists_are_arrays_or_objects) ... ok
+test_common_login_shape (audit.tests.api.test_contract.LoginContractTests.test_common_login_shape) ... ok
+test_demo_login_shapes (audit.tests.api.test_contract.LoginContractTests.test_demo_login_shapes) ... ok
+test_error_format_is_json (audit.tests.api.test_contract.LoginContractTests.test_error_format_is_json) ... ok
+test_volunteer_login_shape (audit.tests.api.test_contract.LoginContractTests.test_volunteer_login_shape) ... ok
+test_allowed_origin_is_reflected (audit.tests.api.test_http_config.CorsAndMethodTests.test_allowed_origin_is_reflected) ... ok
+test_arbitrary_origin_not_reflected (audit.tests.api.test_http_config.CorsAndMethodTests.test_arbitrary_origin_not_reflected) ... ok
+test_form_encoded_login_handled (audit.tests.api.test_http_config.CorsAndMethodTests.test_form_encoded_login_handled) ... ok
+test_unsupported_methods_return_405 (audit.tests.api.test_http_config.CorsAndMethodTests.test_unsupported_methods_return_405) ... ok
+test_xml_content_type_rejected (audit.tests.api.test_http_config.CorsAndMethodTests.test_xml_content_type_rejected) ... ok
+test_404_has_no_debug_page (audit.tests.api.test_http_config.HeaderAndErrorTests.test_404_has_no_debug_page) ... ok
+test_django_admin_requires_staff_login (audit.tests.api.test_http_config.HeaderAndErrorTests.test_django_admin_requires_staff_login) ... ok
+test_forgotten_paths (audit.tests.api.test_http_config.HeaderAndErrorTests.test_forgotten_paths) ... ok
+test_hsts_and_ssl_redirect_configured (audit.tests.api.test_http_config.HeaderAndErrorTests.test_hsts_and_ssl_redirect_configured) ... FAIL
+test_security_headers_when_debug_false (audit.tests.api.test_http_config.HeaderAndErrorTests.test_security_headers_when_debug_false) ... ok
+test_reset_link_uses_configured_frontend (audit.tests.api.test_http_config.PasswordResetTests.test_reset_link_uses_configured_frontend) ... ok
+test_reset_token_is_single_use (audit.tests.api.test_http_config.PasswordResetTests.test_reset_token_is_single_use) ... ok
+test_smtp_failure_does_not_reveal_account (audit.tests.api.test_http_config.PasswordResetTests.test_smtp_failure_does_not_reveal_account) ... Password reset email could not be sent.
+Traceback (most recent call last):
+  File "D:\jaggoportal\backend\accounts\views.py", line 150, in post
+    send_mail(
+  File "C:\Users\ADITYA POLAI\AppData\Local\Python\pythoncore-3.12-64\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ADITYA POLAI\AppData\Local\Python\pythoncore-3.12-64\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ADITYA POLAI\AppData\Local\Python\pythoncore-3.12-64\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+smtplib.SMTPException: mock failure
+ok
+test_uniform_response_for_known_and_unknown (audit.tests.api.test_http_config.PasswordResetTests.test_uniform_response_for_known_and_unknown) ... ok
+test_admin_login_is_throttled (audit.tests.api.test_http_config.RateLimitTests.test_admin_login_is_throttled) ... ok
+test_password_reset_request_is_throttled (audit.tests.api.test_http_config.RateLimitTests.test_password_reset_request_is_throttled) ... ok
+test_volunteer_login_is_throttled (audit.tests.api.test_http_config.RateLimitTests.test_volunteer_login_is_throttled) ... ok
+test_only_admin2_can_decide (audit.tests.api.test_idor_and_public.AccessRequestDisclosureTests.test_only_admin2_can_decide) ... ok
+test_pending_request_response_has_no_personal_data (audit.tests.api.test_idor_and_public.AccessRequestDisclosureTests.test_pending_request_response_has_no_personal_data) ... ok
+test_responses_do_not_reveal_whether_volunteer_exists (audit.tests.api.test_idor_and_public.AccessRequestDisclosureTests.test_responses_do_not_reveal_whether_volunteer_exists) ... FAIL
+test_disabled_returns_404 (audit.tests.api.test_idor_and_public.DemoLoginTests.test_disabled_returns_404) ... ok
+test_enabled_issues_admin_token_without_password (audit.tests.api.test_idor_and_public.DemoLoginTests.test_enabled_issues_admin_token_without_password)
+Documents the behaviour when DEMO_MODE is on: anyone gets an Admin 2 token. ... ok
+test_checking_detail_for_student_outside_class_rejected (audit.tests.api.test_idor_and_public.VolunteerIsolationTests.test_checking_detail_for_student_outside_class_rejected) ... ok
+test_checking_save_for_student_outside_class_rejected (audit.tests.api.test_idor_and_public.VolunteerIsolationTests.test_checking_save_for_student_outside_class_rejected) ... ok
+test_progress_for_student_outside_assigned_class_rejected (audit.tests.api.test_idor_and_public.VolunteerIsolationTests.test_progress_for_student_outside_assigned_class_rejected) ... ok
+test_volunteer_b_cannot_complete_volunteer_a_homework (audit.tests.api.test_idor_and_public.VolunteerIsolationTests.test_volunteer_b_cannot_complete_volunteer_a_homework) ... ok
+test_plain_values_unchanged (audit.tests.api.test_regression_fixes.ExcelSafeTests.test_plain_values_unchanged) ... ok
+test_prefixes (audit.tests.api.test_regression_fixes.ExcelSafeTests.test_prefixes) ... ok
+test_allows_defaults_for_local_debug (audit.tests.api.test_regression_fixes.SeedDefaultPasswordTests.test_allows_defaults_for_local_debug) ... ok
+test_refuses_default_passwords_when_debug_off (audit.tests.api.test_regression_fixes.SeedDefaultPasswordTests.test_refuses_default_passwords_when_debug_off) ... ok
+test_attendance_list_query_count_is_bounded (audit.tests.api.test_reliability.ReliabilityTests.test_attendance_list_query_count_is_bounded) ... ok
+test_duplicate_assignment_rejected (audit.tests.api.test_reliability.ReliabilityTests.test_duplicate_assignment_rejected) ... ok
+test_duplicate_attendance_save_is_idempotent (audit.tests.api.test_reliability.ReliabilityTests.test_duplicate_attendance_save_is_idempotent) ... ok
+test_email_provider_failure_is_graceful (audit.tests.api.test_reliability.ReliabilityTests.test_email_provider_failure_is_graceful) ... ok
+test_student_list_query_count_is_bounded (audit.tests.api.test_reliability.ReliabilityTests.test_student_list_query_count_is_bounded) ... ok
+test_user_text_is_not_exported_as_formula (audit.tests.api.test_validation_injection.ExcelFormulaInjectionTests.test_user_text_is_not_exported_as_formula) ... ok
+test_bad_types_return_400_not_500 (audit.tests.api.test_validation_injection.InputValidationTests.test_bad_types_return_400_not_500) ... ok
+test_manual_xp_has_upper_bound (audit.tests.api.test_validation_injection.InputValidationTests.test_manual_xp_has_upper_bound) ... FAIL
+test_student_mass_assignment_ignored (audit.tests.api.test_validation_injection.InputValidationTests.test_student_mass_assignment_ignored) ... ok
+test_teacher_login_bad_types (audit.tests.api.test_validation_injection.InputValidationTests.test_teacher_login_bad_types) ... ok
+test_unicode_and_payloads_stored_as_text (audit.tests.api.test_validation_injection.InputValidationTests.test_unicode_and_payloads_stored_as_text) ... ok
+test_unknown_student_history_returns_404 (audit.tests.api.test_validation_injection.InputValidationTests.test_unknown_student_history_returns_404) ... ok
+test_unknown_student_xp_returns_404 (audit.tests.api.test_validation_injection.InputValidationTests.test_unknown_student_xp_returns_404) ... ok
+test_volunteer_mass_assignment_ignored (audit.tests.api.test_validation_injection.InputValidationTests.test_volunteer_mass_assignment_ignored) ... ok
+test_content_must_match_extension (audit.tests.api.test_validation_injection.UploadTests.test_content_must_match_extension)
+An HTML/script payload renamed to .pdf should be rejected (extension-only check today). ... FAIL
+test_disallowed_extensions_rejected (audit.tests.api.test_validation_injection.UploadTests.test_disallowed_extensions_rejected) ... ok
+test_oversized_file_rejected (audit.tests.api.test_validation_injection.UploadTests.test_oversized_file_rejected) ... ok
+test_traversal_filename_stays_in_media_root (audit.tests.api.test_validation_injection.UploadTests.test_traversal_filename_stays_in_media_root) ... ok
+
+======================================================================
+FAIL: test_removed_status_revealed_without_password (audit.tests.api.test_authn.RefreshFlowTests.test_removed_status_revealed_without_password)
+Removed-status check runs before the password check (information leak).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\jaggoportal\audit\tests\api\test_authn.py", line 106, in test_removed_status_revealed_without_password
+    self.assertEqual(r.status_code, 401, "removed status should not be revealed for a wrong password")
+AssertionError: 403 != 401 : removed status should not be revealed for a wrong password
+
+======================================================================
+FAIL: test_hsts_and_ssl_redirect_configured (audit.tests.api.test_http_config.HeaderAndErrorTests.test_hsts_and_ssl_redirect_configured)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\jaggoportal\audit\tests\api\test_http_config.py", line 56, in test_hsts_and_ssl_redirect_configured
+    self.assertGreater(getattr(settings, "SECURE_HSTS_SECONDS", 0), 0, "HSTS not configured")
+AssertionError: 0 not greater than 0 : HSTS not configured
+
+======================================================================
+FAIL: test_responses_do_not_reveal_whether_volunteer_exists (audit.tests.api.test_idor_and_public.AccessRequestDisclosureTests.test_responses_do_not_reveal_whether_volunteer_exists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\jaggoportal\audit\tests\api\test_idor_and_public.py", line 52, in test_responses_do_not_reveal_whether_volunteer_exists
+    self.assertEqual(unknown.status_code, active.status_code,
+AssertionError: 404 != 400 : different status codes reveal which volunteer IDs exist
+
+======================================================================
+FAIL: test_manual_xp_has_upper_bound (audit.tests.api.test_validation_injection.InputValidationTests.test_manual_xp_has_upper_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\jaggoportal\audit\tests\api\test_validation_injection.py", line 84, in test_manual_xp_has_upper_bound
+    self.assertEqual(r.status_code, 400, "unbounded XP adjustment accepted")
+AssertionError: 201 != 400 : unbounded XP adjustment accepted
+
+======================================================================
+FAIL: test_content_must_match_extension (audit.tests.api.test_validation_injection.UploadTests.test_content_must_match_extension)
+An HTML/script payload renamed to .pdf should be rejected (extension-only check today).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\jaggoportal\audit\tests\api\test_validation_injection.py", line 152, in test_content_must_match_extension
+    self.assertEqual(r.status_code, 400, "file content is not validated against its extension")
+AssertionError: 201 != 400 : file content is not validated against its extension
+
+----------------------------------------------------------------------
+Ran 78 tests in 0.823s
+
+FAILED (failures=5)
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
+Ensured Courses
+Ensured Subjects
+Ensured ADMIN1 account: admin1
+Ensured ADMIN2 account: admin2
+Could not seed demo volunteer: skip
+All seed demo data ready!
+Ensured Courses
+Ensured Subjects
