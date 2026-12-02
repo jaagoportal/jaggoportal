@@ -83,6 +83,11 @@ class RoleMatrixTests(JaagoFixture):
         r = client.get(f"/api/students/{self.student_4.id}/14-day-history/")
         self.assertEqual(r.status_code, 200)
 
+    def test_volunteer_can_read_student_of_assigned_class(self):
+        client = self.as_user(self.vol_a.auth_user)
+        self.assertEqual(client.get(f"/api/students/{self.student_1.id}/14-day-history/").status_code, 200)
+        self.assertEqual(client.get(f"/api/students/{self.student_1.id}/xp/").status_code, 200)
+
     def test_student_registration_requires_login(self):
         r = self.client.post("/api/students/register/",
                              {"name": "Anon Created", "student_class": "3", "school_name": "Test School"},

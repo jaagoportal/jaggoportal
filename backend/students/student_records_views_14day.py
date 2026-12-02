@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 
 from attendance.models import AttendanceSession, Holiday, StudentAttendance
 from .models import Student, StudentHomework, StudentXPTransaction
+from .permissions import CanViewStudentRecords, can_view_student
 from .serializers_14day import (
     Student14DayHistorySerializer,
     Student14DayRecordSerializer,
@@ -34,7 +35,9 @@ class Student14DayHistoryView(APIView):
     on the corresponding calendar date.
     """
 
-    permission_classes = [IsAuthenticated]
+    # Admin 2, or a volunteer for students of today's assigned class
+    # group (JAAGO-001).
+    permission_classes = [IsAuthenticated, CanViewStudentRecords]
 
     def get(self, request, student_id):
         student = (
@@ -47,6 +50,12 @@ class Student14DayHistoryView(APIView):
             return Response(
                 {"error": "Student not found."},
                 status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if not can_view_student(request, student):
+            return Response(
+                {"detail": CanViewStudentRecords.message},
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         today = timezone.localdate()

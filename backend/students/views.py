@@ -24,6 +24,11 @@ from .serializers import (
 )
 
 from teachers.models import SpecialAddedWorkAccess
+from django.shortcuts import get_object_or_404
+
+from accounts.permissions import IsAdmin2
+from .permissions import CanViewStudentRecords, can_view_student
+from rest_framework.exceptions import PermissionDenied
 
 
 class StudentRegistrationView(generics.CreateAPIView):
@@ -187,10 +192,14 @@ class StudentHomeworkCompleteView(APIView):
 class StudentXPView(RetrieveAPIView):
     """
     Return a student's current XP and complete XP transaction history.
+
+    Admin 2 sees every student; a volunteer only students in the class
+    group of today's assignment (JAAGO-001).
     """
 
     permission_classes = [
         IsAuthenticated,
+        CanViewStudentRecords,
     ]
 
     serializer_class = StudentXPSerializer
@@ -198,7 +207,12 @@ class StudentXPView(RetrieveAPIView):
     def get_object(self):
         student_id = self.kwargs["student_id"]
 
-        return Student.objects.get(id=student_id)
+        student = get_object_or_404(Student, id=student_id)
+
+        if not can_view_student(self.request, student):
+            raise PermissionDenied(CanViewStudentRecords.message)
+
+        return student
 
     def retrieve(self, request, *args, **kwargs):
         student = self.get_object()
@@ -235,10 +249,13 @@ class StudentXPLeaderboardView(APIView):
 
     Ranking is based only on StudentXPTransaction points.
     Attendance has no effect on student XP.
+
+    Admin 2 only: it lists every student (JAAGO-001).
     """
 
     permission_classes = [
         IsAuthenticated,
+        IsAdmin2,
     ]
 
     def get(self, request):
