@@ -1,0 +1,6 @@
+.tools-venv/
+*.sqlite3
+media-audit/
+node_modules/
+playwright-report/
+test-results/

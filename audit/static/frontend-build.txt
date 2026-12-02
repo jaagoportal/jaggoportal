@@ -1,0 +1,253 @@
+
+> build
+> vite build
+
+[33mThe plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the [1mresolve.tsconfigPaths[22m option. You can remove the plugin and set [1mresolve.tsconfigPaths: true[22m in your Vite config instead.[39m
+[36mvite v8.1.5 [32mbuilding client environment for production...[36m[39m
+[2Ktransforming...✓ 2062 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/SegmentRing-DCz5Bh0y.css                   0.35 kB │ gzip:  0.22 kB
+.output/public/assets/MonthCalendar-CsljA1WR.css                 2.10 kB │ gzip:  0.85 kB
+.output/public/assets/admin2-BWARMy09.css                        3.38 kB │ gzip:  1.12 kB
+.output/public/assets/AdminBackdrop-Dh6nJscc.css                 4.01 kB │ gzip:  1.46 kB
+.output/public/assets/admin2-C5foz9D-.css                        5.42 kB │ gzip:  1.51 kB
+.output/public/assets/ClassroomScene-CXtVIVVp.css                5.89 kB │ gzip:  1.14 kB
+.output/public/assets/Admin1Attendance-BphofNcW.css             13.69 kB │ gzip:  3.40 kB
+.output/public/assets/AuthShell-CxPq_dkE.css                    14.58 kB │ gzip:  3.75 kB
+.output/public/assets/Admin2Layout-DEGaO2Ed.css                 27.46 kB │ gzip:  5.76 kB
+.output/public/assets/index-CKRz4Wje.css                        27.83 kB │ gzip:  6.53 kB
+.output/public/assets/styles-DV1mIu73.css                       74.00 kB │ gzip: 12.83 kB
+.output/public/assets/admin2-5dY8fQZi.js                         0.07 kB │ gzip:  0.09 kB
+.output/public/assets/admin2.access-requests-bDgD_IPF.js         0.08 kB │ gzip:  0.09 kB
+.output/public/assets/admin2.assignments-CGfWEdu-.js             0.08 kB │ gzip:  0.09 kB
+.output/public/assets/admin2.caution-D-y5K1Rg.js                 0.08 kB │ gzip:  0.09 kB
+.output/public/assets/admin2.daily-png-Dx-AJ211.js               0.08 kB │ gzip:  0.09 kB
+.output/public/assets/check-0EtmITBz.js                          0.11 kB │ gzip:  0.13 kB
+.output/public/assets/arrow-right-dlPyp3GQ.js                    0.15 kB │ gzip:  0.15 kB
+.output/public/assets/search-Cmbu9nQA.js                         0.16 kB │ gzip:  0.16 kB
+.output/public/assets/user-DZWkdozQ.js                           0.18 kB │ gzip:  0.17 kB
+.output/public/assets/mail-Di5HaNQ8.js                           0.20 kB │ gzip:  0.19 kB
+.output/public/assets/log-out-DrxS0KYr.js                        0.21 kB │ gzip:  0.18 kB
+.output/public/assets/users-round-DdjT-aGB.js                    0.24 kB │ gzip:  0.21 kB
+.output/public/assets/toolkit-BSiI6tDz.js                        0.25 kB │ gzip:  0.21 kB
+.output/public/assets/book-open-agc4KWKR.js                      0.26 kB │ gzip:  0.19 kB
+.output/public/assets/reset-password._uid._token-DO2ESxLN.js     0.27 kB │ gzip:  0.21 kB
+.output/public/assets/user-plus-Hq7z2mkv.js                      0.29 kB │ gzip:  0.22 kB
+.output/public/assets/shield-check-DL3FQMAM.js                   0.30 kB │ gzip:  0.24 kB
+.output/public/assets/calendar-check-2-BQ3JPhpT.js               0.31 kB │ gzip:  0.21 kB
+.output/public/assets/admin1.reset-password-Co4OLOJH.js          0.38 kB │ gzip:  0.27 kB
+.output/public/assets/admin2.reset-password-DcfV9Wqk.js          0.38 kB │ gzip:  0.27 kB
+.output/public/assets/teacher.reset-password-dWjwTHaY.js         0.38 kB │ gzip:  0.26 kB
+.output/public/assets/tree-palm-DR3onDcG.js                      0.45 kB │ gzip:  0.30 kB
+.output/public/assets/calendar-days-SYoHwCJx.js                  0.48 kB │ gzip:  0.25 kB
+.output/public/assets/redirect-1Dss4sOM.js                       0.53 kB │ gzip:  0.32 kB
+.output/public/assets/key-round-wvLiaq3E.js                      0.53 kB │ gzip:  0.36 kB
+.output/public/assets/admin1.forgot-password-DljErK3w.js         0.61 kB │ gzip:  0.40 kB
+.output/public/assets/admin2.forgot-password-BEXn-XDo.js         0.61 kB │ gzip:  0.40 kB
+.output/public/assets/classes-D8RgIIfu.js                        0.61 kB │ gzip:  0.34 kB
+.output/public/assets/useMatch-BWghgNHt.js                       0.62 kB │ gzip:  0.39 kB
+.output/public/assets/teacher.forgot-password-CDlB1Mgl.js        0.62 kB │ gzip:  0.40 kB
+.output/public/assets/teacher.signin-hpZZeg1q.js                 0.76 kB │ gzip:  0.46 kB
+.output/public/assets/house-BQbFxl1S.js                          0.79 kB │ gzip:  0.44 kB
+.output/public/assets/admin2.signin-CrN6LgbJ.js                  0.85 kB │ gzip:  0.51 kB
+.output/public/assets/admin1.signin-D8fO54PN.js                  0.85 kB │ gzip:  0.51 kB
+.output/public/assets/SegmentRing-B8YegBI6.js                    0.94 kB │ gzip:  0.58 kB
+.output/public/assets/ResetPasswordPage-CBhUwUJs.js              0.97 kB │ gzip:  0.53 kB
+.output/public/assets/jsx-runtime-Cx0BB4qO.js                    1.08 kB │ gzip:  0.61 kB
+.output/public/assets/ui-rQOCqrhB.js                             1.90 kB │ gzip:  0.91 kB
+.output/public/assets/volunteer.request-access-BiNvaoZk.js       2.09 kB │ gzip:  0.92 kB
+.output/public/assets/MonthCalendar-DbWOQ_iv.js                  2.54 kB │ gzip:  1.09 kB
+.output/public/assets/AuthPage-QU-TtYtC.js                       2.70 kB │ gzip:  1.22 kB
+.output/public/assets/volunteer.special-added-Dlg_Di2U.js        3.09 kB │ gzip:  1.17 kB
+.output/public/assets/admin2.volunteers.index-BA-pxgn-.js        3.25 kB │ gzip:  1.34 kB
+.output/public/assets/admin2.overview-SR1wMEMd.js                3.41 kB │ gzip:  1.00 kB
+.output/public/assets/admin1.history-BWmQBzAk.js                 3.54 kB │ gzip:  1.36 kB
+.output/public/assets/admin2.students.index-3Z793mEK.js          3.61 kB │ gzip:  1.51 kB
+.output/public/assets/admin2.students._rollNo-DP7SqQkj.js        3.62 kB │ gzip:  1.32 kB
+.output/public/assets/volunteer.teaching-DjMepdDA.js             3.70 kB │ gzip:  1.49 kB
+.output/public/assets/volunteer.checking-Cx0sFqN1.js             3.86 kB │ gzip:  1.47 kB
+.output/public/assets/AuthShell-EMxDLPwY.js                      4.11 kB │ gzip:  1.67 kB
+.output/public/assets/volunteer.dashboard-C-vSnHW5.js            4.68 kB │ gzip:  1.55 kB
+.output/public/assets/student.signup-Cd5oYvvR.js                 4.93 kB │ gzip:  1.84 kB
+.output/public/assets/admin2.holidays-BQUZ5Vaa.js                5.35 kB │ gzip:  2.11 kB
+.output/public/assets/AdminBackdrop-C72g0mvm.js                  5.49 kB │ gzip:  2.07 kB
+.output/public/assets/admin2.school-day-status-DO0dHTKT.js       5.73 kB │ gzip:  2.29 kB
+.output/public/assets/Admin2Layout-rgj-2Bmk.js                   6.43 kB │ gzip:  2.56 kB
+.output/public/assets/admin2.dashboard-PCGEOJUG.js               7.12 kB │ gzip:  2.42 kB
+.output/public/assets/admin2.volunteers._id-Bw1tl-sX.js          7.72 kB │ gzip:  2.30 kB
+.output/public/assets/teacher.signup-CsyLLbOZ.js                 7.76 kB │ gzip:  2.55 kB
+.output/public/assets/admin2.roster-BM15bQ_s.js                  7.99 kB │ gzip:  2.59 kB
+.output/public/assets/Admin2Operations-B-k9JXbn.js              12.07 kB │ gzip:  3.68 kB
+.output/public/assets/admin1.attendance-dashboard-YTjzHjbF.js   13.88 kB │ gzip:  3.97 kB
+.output/public/assets/ClassroomScene-Bjw-5gHC.js                15.78 kB │ gzip:  4.84 kB
+.output/public/assets/link-Da8MIXq7.js                          34.95 kB │ gzip: 12.42 kB
+.output/public/assets/routes-BgT377Mt.js                        37.35 kB │ gzip: 10.81 kB
+.output/public/assets/Match-zatBODLm.js                         48.62 kB │ gzip: 15.79 kB
+.output/public/assets/api-XGT4KOmm.js                           52.13 kB │ gzip: 19.44 kB
+.output/public/assets/index-4YyVwvlQ.js                        320.37 kB │ gzip: 96.77 kB
+
+[32m✓ built in 1.14s[39m
+[36mvite v8.1.5 [32mbuilding ssr environment for production...[36m[39m
+[2Ktransforming...✓ 181 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/assets/SegmentRing-DCz5Bh0y.css                  0.35 kB │ gzip:  0.22 kB
+node_modules/.nitro/vite/services/ssr/assets/MonthCalendar-CsljA1WR.css                2.10 kB │ gzip:  0.85 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2-BWARMy09.css                       3.38 kB │ gzip:  1.12 kB
+node_modules/.nitro/vite/services/ssr/assets/AdminBackdrop-Dh6nJscc.css                4.01 kB │ gzip:  1.46 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2-C5foz9D-.css                       5.42 kB │ gzip:  1.51 kB
+node_modules/.nitro/vite/services/ssr/assets/ClassroomScene-CXtVIVVp.css               5.89 kB │ gzip:  1.14 kB
+node_modules/.nitro/vite/services/ssr/assets/Admin1Attendance-BphofNcW.css            13.69 kB │ gzip:  3.40 kB
+node_modules/.nitro/vite/services/ssr/assets/AuthShell-CxPq_dkE.css                   14.58 kB │ gzip:  3.75 kB
+node_modules/.nitro/vite/services/ssr/assets/Admin2Layout-DEGaO2Ed.css                27.46 kB │ gzip:  5.76 kB
+node_modules/.nitro/vite/services/ssr/assets/router-CKRz4Wje.css                      27.83 kB │ gzip:  6.53 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-DV1mIu73.css                      74.00 kB │ gzip: 12.83 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2-guGvO6NA.js                        0.20 kB │ gzip:  0.15 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.caution-6VP1pZfT.js                0.21 kB │ gzip:  0.16 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.daily-png-CWcgQoUh.js              0.22 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-D9UWiqvJ.js         0.22 kB │ gzip:  0.16 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.assignments-CVPFfshr.js            0.23 kB │ gzip:  0.16 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.access-requests-BXydrmcz.js        0.24 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/toolkit-BXCUvZ-L.js                       0.39 kB │ gzip:  0.28 kB
+node_modules/.nitro/vite/services/ssr/assets/reset-password._uid._token-CwIu0CLF.js    0.48 kB │ gzip:  0.29 kB
+node_modules/.nitro/vite/services/ssr/assets/admin1.reset-password-DhA5oZEO.js         0.60 kB │ gzip:  0.34 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.reset-password-BcPVPsdk.js         0.60 kB │ gzip:  0.34 kB
+node_modules/.nitro/vite/services/ssr/assets/teacher.reset-password-D68ies_S.js        0.61 kB │ gzip:  0.34 kB
+node_modules/.nitro/vite/services/ssr/assets/admin1.forgot-password-PQq9xTuf.js        0.83 kB │ gzip:  0.48 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.forgot-password-D6_T1TcH.js        0.83 kB │ gzip:  0.48 kB
+node_modules/.nitro/vite/services/ssr/assets/teacher.forgot-password-gLCu9ZBI.js       0.84 kB │ gzip:  0.48 kB
+node_modules/.nitro/vite/services/ssr/assets/admin1.reset-password-Be9ekOCF.js         1.02 kB │ gzip:  0.47 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.reset-password-DIdwJrMI.js         1.02 kB │ gzip:  0.47 kB
+node_modules/.nitro/vite/services/ssr/assets/teacher.signin-BRlJKY5I.js                1.03 kB │ gzip:  0.56 kB
+node_modules/.nitro/vite/services/ssr/assets/teacher.reset-password-en1QzZeQ.js        1.05 kB │ gzip:  0.48 kB
+node_modules/.nitro/vite/services/ssr/assets/classes-0ay-Bnp5.js                       1.07 kB │ gzip:  0.52 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.signin-Lj_gUwBl.js                 1.18 kB │ gzip:  0.64 kB
+node_modules/.nitro/vite/services/ssr/assets/admin1.signin-C2zb3Z9F.js                 1.18 kB │ gzip:  0.64 kB
+node_modules/.nitro/vite/services/ssr/assets/start-RKGGYzjZ.js                         1.57 kB │ gzip:  0.71 kB
+node_modules/.nitro/vite/services/ssr/assets/SegmentRing-RUoILY7Z.js                   1.71 kB │ gzip:  0.87 kB
+node_modules/.nitro/vite/services/ssr/assets/ResetPasswordPage-CeY8S0V3.js             1.79 kB │ gzip:  0.87 kB
+node_modules/.nitro/vite/services/ssr/assets/ui-BUnt3w5y.js                            3.15 kB │ gzip:  1.32 kB
+node_modules/.nitro/vite/services/ssr/assets/createCsrfMiddleware-B2To0gPJ.js          3.19 kB │ gzip:  1.01 kB
+node_modules/.nitro/vite/services/ssr/assets/volunteer.request-access-2hHTgOga.js      3.68 kB │ gzip:  1.29 kB
+node_modules/.nitro/vite/services/ssr/assets/api-BCQlvcJ0.js                           3.69 kB │ gzip:  1.22 kB
+node_modules/.nitro/vite/services/ssr/assets/MonthCalendar-Cm15-_C1.js                 4.43 kB │ gzip:  1.59 kB
+node_modules/.nitro/vite/services/ssr/index.js                                         4.61 kB │ gzip:  1.92 kB
+node_modules/.nitro/vite/services/ssr/assets/volunteer.special-added-77f8dzhk.js       5.30 kB │ gzip:  1.51 kB
+node_modules/.nitro/vite/services/ssr/assets/AuthShell-AZbFOSYn.js                     5.42 kB │ gzip:  1.76 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.volunteers.index-Ckj8I0mp.js       5.54 kB │ gzip:  1.75 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.overview-D63HOpyU.js               5.56 kB │ gzip:  1.33 kB
+node_modules/.nitro/vite/services/ssr/assets/AdminBackdrop-auPEW--N.js                 5.69 kB │ gzip:  1.63 kB
+node_modules/.nitro/vite/services/ssr/assets/AuthPage-r9vQWb4p.js                      5.74 kB │ gzip:  2.04 kB
+node_modules/.nitro/vite/services/ssr/assets/admin1.history-hGRIsI_v.js                5.94 kB │ gzip:  1.84 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.students.index-DxS6WdiU.js         6.07 kB │ gzip:  1.94 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.students._rollNo-AGeDgYRZ.js       6.24 kB │ gzip:  1.74 kB
+node_modules/.nitro/vite/services/ssr/assets/volunteer.teaching-BNvMeAm4.js            6.50 kB │ gzip:  1.95 kB
+node_modules/.nitro/vite/services/ssr/assets/volunteer.checking-Df770nSW.js            6.59 kB │ gzip:  1.91 kB
+node_modules/.nitro/vite/services/ssr/assets/Admin2Layout-Bx2943T-.js                  6.60 kB │ gzip:  2.06 kB
+node_modules/.nitro/vite/services/ssr/assets/student.signup-B5BoYtvw.js                7.08 kB │ gzip:  1.95 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.school-day-status-BCFBjxF6.js      8.05 kB │ gzip:  2.51 kB
+node_modules/.nitro/vite/services/ssr/assets/volunteer.dashboard-iEIuLF5S.js           8.19 kB │ gzip:  2.04 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.holidays-Cjdx5i1Y.js               9.17 kB │ gzip:  2.78 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.dashboard-Cerx4Mn4.js             11.63 kB │ gzip:  3.12 kB
+node_modules/.nitro/vite/services/ssr/assets/teacher.signup-xIJAX5c4.js               12.34 kB │ gzip:  2.88 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-DexRILB_.js   12.53 kB │ gzip:  2.09 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.volunteers._id-Czpbu2Pt.js        12.72 kB │ gzip:  2.96 kB
+node_modules/.nitro/vite/services/ssr/assets/admin2.roster-B9K-6Neb.js                12.93 kB │ gzip:  3.33 kB
+node_modules/.nitro/vite/services/ssr/assets/Admin2Operations-uPS-rCh3.js             18.19 kB │ gzip:  4.36 kB
+node_modules/.nitro/vite/services/ssr/assets/admin1.attendance-dashboard-DnEDnLJY.js  24.57 kB │ gzip:  5.21 kB
+node_modules/.nitro/vite/services/ssr/assets/ClassroomScene-CtbZUhAG.js               27.41 kB │ gzip:  6.17 kB
+node_modules/.nitro/vite/services/ssr/assets/router-B35m0a3o.js                       35.69 kB │ gzip:  5.91 kB
+node_modules/.nitro/vite/services/ssr/assets/server-C3iPOaK0.js                       56.40 kB │ gzip: 14.53 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-D0t0GBJ8.js                       57.44 kB │ gzip: 12.53 kB
+
+[32m✓ built in 500ms[39m
+
+[90m[[90mnitro[90m][39m [35m◐[39m Building [[35mNitro[39m] [2m(preset: [36mcloudflare-module[39m, compatibility: [36m2026-12-03[39m)[22m
+[90m[[90mnitro[90m][39m [32m✔[39m Generated public [36m.output/public[39m
+[36mvite v8.1.5 [32mbuilding nitro environment for production...[36m[39m
+
+[43m[30m WARN [39m[49m [36minlineDynamicImports[39m option is ignored because the [36mcodeSplitting[39m option is specified.
+
+[2Ktransforming...✓ 2122 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/admin2-guGvO6NA.mjs                         0.22 kB │ gzip:   0.17 kB
+.output/server/_ssr/empty-plugin-adapters-D9UWiqvJ.mjs          0.23 kB │ gzip:   0.16 kB
+.output/server/_ssr/admin2.caution-6VP1pZfT.mjs                 0.24 kB │ gzip:   0.18 kB
+.output/server/_ssr/admin2.daily-png-CWcgQoUh.mjs               0.24 kB │ gzip:   0.19 kB
+.output/server/_ssr/admin2.assignments-CVPFfshr.mjs             0.25 kB │ gzip:   0.18 kB
+.output/server/_ssr/admin2.access-requests-BXydrmcz.mjs         0.26 kB │ gzip:   0.19 kB
+.output/server/_ssr/toolkit-BXCUvZ-L.mjs                        0.52 kB │ gzip:   0.35 kB
+.output/server/_chunks/ssr-renderer.mjs                         0.60 kB │ gzip:   0.36 kB
+.output/server/_ssr/reset-password._uid._token-CwIu0CLF.mjs     0.64 kB │ gzip:   0.37 kB
+.output/server/_ssr/admin1.reset-password-DhA5oZEO.mjs          0.72 kB │ gzip:   0.41 kB
+.output/server/_ssr/admin2.reset-password-BcPVPsdk.mjs          0.72 kB │ gzip:   0.41 kB
+.output/server/_ssr/teacher.reset-password-D68ies_S.mjs         0.73 kB │ gzip:   0.41 kB
+.output/server/_ssr/admin1.forgot-password-PQq9xTuf.mjs         0.97 kB │ gzip:   0.55 kB
+.output/server/_ssr/admin2.forgot-password-D6_T1TcH.mjs         0.97 kB │ gzip:   0.55 kB
+.output/server/_ssr/teacher.forgot-password-gLCu9ZBI.mjs        0.98 kB │ gzip:   0.55 kB
+.output/server/_ssr/classes-0ay-Bnp5.mjs                        1.12 kB │ gzip:   0.55 kB
+.output/server/_libs/hookable.mjs                               1.17 kB │ gzip:   0.52 kB
+.output/server/_ssr/teacher.signin-BRlJKY5I.mjs                 1.17 kB │ gzip:   0.62 kB
+.output/server/_ssr/admin2.signin-Lj_gUwBl.mjs                  1.32 kB │ gzip:   0.70 kB
+.output/server/_ssr/admin1.signin-C2zb3Z9F.mjs                  1.32 kB │ gzip:   0.71 kB
+.output/server/_ssr/start-RKGGYzjZ.mjs                          1.53 kB │ gzip:   0.70 kB
+.output/server/_ssr/SegmentRing-RUoILY7Z.mjs                    1.93 kB │ gzip:   0.95 kB
+.output/server/_runtime.mjs                                     1.94 kB │ gzip:   0.88 kB
+.output/server/_ssr/ResetPasswordPage-CeY8S0V3.mjs              1.95 kB │ gzip:   0.96 kB
+.output/server/_ssr/createCsrfMiddleware-B2To0gPJ.mjs           3.11 kB │ gzip:   1.01 kB
+.output/server/_ssr/ui-BUnt3w5y.mjs                             3.66 kB │ gzip:   1.40 kB
+.output/server/_ssr/api-BCQlvcJ0.mjs                            3.76 kB │ gzip:   1.27 kB
+.output/server/_ssr/volunteer.request-access-2hHTgOga.mjs       4.39 kB │ gzip:   1.39 kB
+.output/server/_ssr/ssr.mjs                                     4.55 kB │ gzip:   1.92 kB
+.output/server/_ssr/MonthCalendar-Cm15-_C1.mjs                  5.19 kB │ gzip:   1.72 kB
+.output/server/_ssr/AuthShell-AZbFOSYn.mjs                      6.16 kB │ gzip:   1.88 kB
+.output/server/_ssr/volunteer.special-added-77f8dzhk.mjs        6.25 kB │ gzip:   1.62 kB
+.output/server/_ssr/AuthPage-r9vQWb4p.mjs                       6.54 kB │ gzip:   2.18 kB
+.output/server/_ssr/AdminBackdrop-auPEW--N.mjs                  6.69 kB │ gzip:   1.73 kB
+.output/server/_ssr/admin2.volunteers.index-Ckj8I0mp.mjs        6.79 kB │ gzip:   1.87 kB
+.output/server/_ssr/admin1.history-hGRIsI_v.mjs                 6.86 kB │ gzip:   1.93 kB
+.output/server/_ssr/admin2.overview-D63HOpyU.mjs                6.88 kB │ gzip:   1.44 kB
+.output/server/_ssr/admin2.students.index-DxS6WdiU.mjs          7.28 kB │ gzip:   2.06 kB
+.output/server/_ssr/volunteer.teaching-BNvMeAm4.mjs             7.44 kB │ gzip:   2.06 kB
+.output/server/_ssr/volunteer.checking-Df770nSW.mjs             7.58 kB │ gzip:   2.02 kB
+.output/server/_ssr/admin2.students._rollNo-AGeDgYRZ.mjs        7.64 kB │ gzip:   1.86 kB
+.output/server/_ssr/Admin2Layout-Bx2943T-.mjs                   7.65 kB │ gzip:   2.24 kB
+.output/server/_ssr/student.signup-B5BoYtvw.mjs                 8.40 kB │ gzip:   2.06 kB
+.output/server/_libs/asynckit.mjs                               8.56 kB │ gzip:   2.01 kB
+.output/server/_ssr/admin2.school-day-status-BCFBjxF6.mjs       9.38 kB │ gzip:   2.64 kB
+.output/server/_ssr/volunteer.dashboard-iEIuLF5S.mjs            9.62 kB │ gzip:   2.18 kB
+.output/server/_libs/h3-v2+rou3+srvx.mjs                        9.87 kB │ gzip:   3.06 kB
+.output/server/_ssr/admin2.holidays-Cjdx5i1Y.mjs               10.44 kB │ gzip:   2.89 kB
+.output/server/_libs/tanstack__history.mjs                     12.09 kB │ gzip:   3.48 kB
+.output/server/_tanstack-start-manifest_v-DexRILB_.mjs         12.58 kB │ gzip:   2.12 kB
+.output/server/_ssr/admin2.dashboard-Cerx4Mn4.mjs              13.86 kB │ gzip:   3.26 kB
+.output/server/_ssr/teacher.signup-xIJAX5c4.mjs                14.26 kB │ gzip:   3.02 kB
+.output/server/_ssr/admin2.volunteers._id-Czpbu2Pt.mjs         15.46 kB │ gzip:   3.10 kB
+.output/server/_ssr/admin2.roster-B9K-6Neb.mjs                 15.58 kB │ gzip:   3.47 kB
+.output/server/_libs/h3+rou3+srvx.mjs                          17.32 kB │ gzip:   4.99 kB
+.output/server/_libs/react+tanstack__react-query.mjs           19.28 kB │ gzip:   5.14 kB
+.output/server/_ssr/Admin2Operations-uPS-rCh3.mjs              21.98 kB │ gzip:   4.54 kB
+.output/server/_ssr/admin1.attendance-dashboard-DnEDnLJY.mjs   28.06 kB │ gzip:   5.37 kB
+.output/server/_libs/agent-base+[...].mjs                      29.88 kB │ gzip:   8.98 kB
+.output/server/_ssr/ClassroomScene-CtbZUhAG.mjs                32.06 kB │ gzip:   6.33 kB
+.output/server/_libs/lucide-react.mjs                          32.21 kB │ gzip:   6.64 kB
+.output/server/index.mjs                                       32.97 kB │ gzip:   8.15 kB
+.output/server/_ssr/router-B35m0a3o.mjs                        37.57 kB │ gzip:   6.15 kB
+.output/server/_ssr/server-C3iPOaK0.mjs                        54.78 kB │ gzip:  14.39 kB
+.output/server/_ssr/routes-D0t0GBJ8.mjs                        66.68 kB │ gzip:  12.74 kB
+.output/server/_libs/tanstack__query-core.mjs                  86.54 kB │ gzip:  20.52 kB
+.output/server/_libs/@tanstack/router-core+[...].mjs          125.19 kB │ gzip:  26.47 kB
+.output/server/_libs/axios+[...].mjs                          439.25 kB │ gzip:  90.33 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs         682.80 kB │ gzip: 143.40 kB
+
+[32m✓ built in 726ms[39m
+[90m[[90mnitro[90m][39m [36mℹ[39m Using auto generated worker name: [36mjaagoportal-jaggoportal-frontend[39m
+[36mℹ[39m Generated [36m.output/server/wrangler.json[39m
+[36mℹ[39m Generated [36m.wrangler/deploy/config.json[39m
+[36mℹ[39m Generated [36m.output/public/_headers[39m
+[36mℹ[39m Generated [36m.output/nitro.json[39m
+
+[90m[[90mnitro[90m][39m [32m✔[39m You can preview this build using [36mnpx vite preview[39m
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m

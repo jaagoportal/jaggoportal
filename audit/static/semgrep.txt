@@ -1,0 +1,1 @@
+Semgrep 1.187.0 on Windows: semgrep-core exited with code 1 (rule validation / RPC failure). No results produced.
