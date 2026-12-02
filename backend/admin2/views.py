@@ -1013,6 +1013,20 @@ class DailyReportPNGView(Admin2BaseView):
         return response
 
 
+FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def excel_safe(value):
+    """Keep user text as plain text in Excel (JAAGO-009).
+
+    Volunteer names and instructions are user-controlled; a leading
+    =, +, -, @, tab or CR would make Excel treat them as a formula.
+    """
+    if isinstance(value, str) and value.startswith(FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
+
 class AssignmentExcelExportView(Admin2BaseView):
     """Export volunteer assignment timetable data as an Excel workbook.
 
@@ -1132,7 +1146,7 @@ class AssignmentExcelExportView(Admin2BaseView):
             cell.alignment = Alignment(horizontal="center")
 
         for assignment in assignments:
-            worksheet.append([
+            worksheet.append([excel_safe(value) for value in [
                 assignment.assignment_date.isoformat(),
                 assignment.get_assigned_class_display(),
                 assignment.volunteer.name,
@@ -1151,7 +1165,7 @@ class AssignmentExcelExportView(Admin2BaseView):
                     if assignment.email_sent_at
                     else ""
                 ),
-            ])
+            ]])
 
         widths = {
             "A": 14,
