@@ -1,6 +1,6 @@
-# Jaago Portal
+# Jaago Teaching Portal
 
-Jaago Portal is a full-stack role-based portal for volunteer registration, student records, attendance, assignments, and educational operations.
+The Jaago Teaching Portal runs the day-to-day work of the Jaago teaching programme: registering students and volunteers, taking daily attendance, assigning classes, checking homework, and keeping track of volunteer XP, cautions and access requests.
 
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933)
 ![Python](https://img.shields.io/badge/Python-3.10--3.12-3776AB)
@@ -8,46 +8,69 @@ Jaago Portal is a full-stack role-based portal for volunteer registration, stude
 ![React](https://img.shields.io/badge/React-19.2.0-61DAFB)
 ![TanStack Start](https://img.shields.io/badge/TanStack%20Start-1.168.32-FF4154)
 
-## About
+## Who it is for
 
-Jaago Portal manages the daily and administrative workflows of the Jaago teaching program. It connects Admin 1, Admin 2, volunteers, and student information in one Django REST and React application. Volunteers register and can record teaching or homework-checking work, while Admin 1 manages attendance. Admin 2 manages school-day status, holidays, assignments, volunteer records, XP, cautions, removals, and access requests.
+The portal is a working tool for the people who run Jaago. Students do not sign in.
+
+| Who | What they use it for |
+|---|---|
+| **Admin 1** (attendance desk) | Runs the daily attendance session and marks students and volunteers present or absent |
+| **Admin 2** (management) | Sets each day's status and holidays, assigns tomorrow's classes, manages students, volunteers, cautions and access requests, and prints the daily duty sheet |
+| **Volunteers** (teachers) | Register, see the class they are assigned to, record each student's progress, and check homework |
+| **Students** | Are registered by volunteers or admins and get a roll number. Their attendance, homework and XP are recorded for them |
+| **Visitors and classrooms** | See the public landing page, which explains Jaago and is designed to be shown to children on a classroom screen |
+
+Jaago teaches **Class A (LKG) and Classes 1 to 10**. Each class is its own group, so a volunteer assigned to Class 4 works only with Class 4 students.
 
 ## Features
 
+### Landing page (public)
+
+- Illustrated, gently animated scene: students climbing a staircase of books from Class A to Class 10 towards the Jaago lamp, with a teacher, a volunteer and a school
+- A student character who waves, picks up his backpack, greets the teacher with a namaste, walks into school and comes back
+- Portal cards for Students, Volunteers, Admin 1 and Admin 2. Each card shows more detail when you hover over it
+- **Know us** section with a "learning mind" illustration, a photo slideshow of Jaago moments that changes every 5 seconds, and a summary of what the portal does
+- **About us** and **Meet the developers**
+- A pause/play button on every page to stop all animation
+
+### Sign-in and registration pages
+
+- One clean card per page on a soft pastel background in each portal's own colour: students sky blue, volunteers peach, Admin 1 mint, Admin 2 sage
+- Floating text tags with emojis tinted to the portal colour
+- Student registration with Class A (LKG) to Class 10 and an automatic roll number
+- Volunteer registration with course, subject, joining year, contact details and free days
+- Sign in, forgot password and reset password for volunteers, Admin 1 and Admin 2, plus a demo mode for testing
+
 ### Admin 1
 
-- Sign in with a Django username and password
-- Start and end timed attendance sessions
-- Record student attendance by class group
-- Record assigned or substitute volunteer attendance
-- View today’s attendance summary and history
+- Start and end the timed daily attendance session
+- Mark students and volunteers present or absent with a one-tap toggle
+- Search students and filter by class; filter volunteers by task
+- Segmented progress rings show how many are present
+- Add a special-added volunteer for the day
+- Attendance history with a month calendar of past sessions
 
 ### Admin 2
 
-- Set regular class, playing day, or holiday status
-- Create and update holidays
-- Register assignments for teaching, checking, or invigilating
-- Attach lesson or homework files and send assignment emails
-- Export daily assignment reports as PNG or Excel
-- View student and volunteer totals and present lists
-- Manage volunteer XP, cautions, removal status, and access requests
+The navigation has five groups. The pages of the selected group appear as tabs below it.
 
-### Volunteer
+| Group | Pages |
+|---|---|
+| Home | Dashboard (today's tiles, students by class chart, attendance ring, items needing attention), Overview |
+| Calendar | Day status (regular class, playing day or holiday for tomorrow), Holidays (month calendar plus upcoming and past lists) |
+| People | Students (search, class filter), Volunteers (free days, XP, status) |
+| Duty | Roster and assign (assign tomorrow's class and email the lesson file), Assignment history, Daily duty sheet (class-by-class sheet to print, download as PNG or export to Excel) |
+| Alerts | Cautions (three missed assigned classes in a row), Access requests (approve or deny removed volunteers) |
 
-- Register with course, subject, joining year, email, WhatsApp number, and available days
-- Sign in with a generated volunteer user ID and password
-- View today’s assignment
-- Start and end work sessions
-- Record student progress or homework checking
-- Select authorized special-added work
-- Submit a re-access request if removed
+The Alerts tab shows a count of open items.
 
-### Student
+### Volunteers
 
-- Register through the volunteer-facing student flow
-- Receive an automatically generated roll number
-- Record homework completion and earn XP
-- View XP and leaderboard information
+- See today's assignment and start or end a work session
+- Teaching team: record each student's performance and homework
+- Checking team: mark homework done or not done
+- Special-added work when covering for an absent volunteer
+- Request access again if removed
 
 ## Tech Stack
 
@@ -64,24 +87,35 @@ Jaago Portal manages the daily and administrative workflows of the Jaago teachin
 
 ```text
 .
-├── frontend/                 # TanStack Start React application
-│   ├── src/routes/           # File-based frontend routes
-│   ├── src/services/api.js   # Axios client and JWT session storage
-│   └── package.json          # Frontend dependencies and npm scripts
-├── backend/                  # Django REST API
-│   ├── config/               # Django settings and root URL configuration
-│   ├── accounts/             # Authentication, profiles, demo login and seed commands
-│   ├── teachers/             # Volunteer registration and work workflows
-│   ├── students/             # Student registration, XP and homework
-│   ├── attendance/           # Attendance sessions and records
-│   ├── admin2/               # Admin 2 operations and reporting
-│   ├── courses/              # Courses and subjects
-│   ├── timetable/            # Installed Django app placeholder
-│   ├── manage.py             # Django command entry point
-│   └── requirements.txt      # Python dependencies
-├── Reference/                # Product requirements PDFs
-├── SETUP_GUIDE.md            # Windows and macOS/Linux setup instructions
-└── ARCHITECTURE.md           # Detailed system architecture
+├── frontend/                       # TanStack Start React application
+│   ├── src/routes/                 # File-based routes (landing, sign-in, Admin 1, Admin 2, volunteer)
+│   ├── src/landing/                # Landing page scene, Know us section, animations
+│   ├── src/auth/                   # Sign-in shell, themed portal backgrounds, password pages
+│   ├── src/signup/                 # Student and volunteer registration
+│   ├── src/admin1/                 # Admin 1 attendance and history
+│   ├── src/admin2/                 # Admin 2 layout, dashboard, calendar, people, duty and alerts pages
+│   ├── src/volunteer/              # Volunteer teaching, checking and special-added work
+│   ├── src/components/             # Shared UI, including the motion pause button
+│   ├── src/lib/classes.js          # Class A (LKG) and Class 1-10 labels
+│   ├── src/services/api.js         # Axios client and JWT session storage
+│   ├── public/brand/               # Jaago logo mark and tagline
+│   ├── public/know/                # Photos for the Know us slideshow
+│   ├── scripts/gen_schoolboy.py    # Generates the landing page student animation timeline
+│   └── package.json                # Frontend dependencies and npm scripts
+├── backend/                        # Django REST API
+│   ├── config/                     # Django settings and root URL configuration
+│   ├── accounts/                   # Authentication, profiles, demo login and seed commands
+│   ├── teachers/                   # Volunteer registration and work workflows
+│   ├── students/                   # Student registration, XP and homework (classes.py = class rules)
+│   ├── attendance/                 # Attendance sessions and records
+│   ├── admin2/                     # Admin 2 operations and reporting
+│   ├── courses/                    # Courses and subjects
+│   ├── timetable/                  # Installed Django app placeholder
+│   ├── manage.py                   # Django command entry point
+│   └── requirements.txt            # Python dependencies
+├── SETUP_GUIDE.md                  # Windows and macOS/Linux setup instructions
+├── ARCHITECTURE.md                 # Detailed system architecture
+└── CHANGES.md                      # Planned and completed changes
 ```
 
 ## Prerequisites
@@ -116,7 +150,7 @@ pip install -r requirements.txt
 
 # Create backend/.env before starting Django.
 # SECRET_KEY and database settings are required as applicable.
-python manage.py migrate
+python manage.py migrate        # also applies the Class A (LKG) and Class 1-10 migrations
 python manage.py seed_demo_data
 python manage.py runserver
 ```
@@ -139,8 +173,8 @@ The seed command creates Admin 1 and Admin 2 accounts using `ADMIN1_USERNAME`/`A
 
 Registration pages:
 
-- Volunteer: `http://localhost:8080/teacher/signup`
-- Student: `http://localhost:8080/student/signup`
+- Volunteer: `http://localhost:8080/teacher/signup` (the landing page's volunteer card opens this first; it links to sign in)
+- Student: `http://localhost:8080/student/signup` (used by volunteers or admins to register a student)
 
 ## Environment Variables
 
@@ -190,6 +224,7 @@ Run these in `frontend/`:
 | `npm run preview` | Preview the built application |
 | `npm run lint` | Run ESLint |
 | `npm run format` | Format files with Prettier |
+| `python scripts/gen_schoolboy.py src/landing/schoolboy.css` | Regenerate the landing page student animation after editing its timeline |
 
 ### Django commands
 
@@ -226,10 +261,33 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the complete endpoint and route ref
 - **Migration errors:** Run `python manage.py migrate` after installing dependencies and selecting a valid database.
 - **PostgreSQL connection failure:** Set `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`, or set `USE_SQLITE=true` for local SQLite.
 - **CORS or blocked API requests:** Keep the frontend at `http://localhost:8080` or set `CORS_ALLOWED_ORIGINS` to the actual frontend origin.
+- **"Network Error" when signing in:** the page's address must be listed in `CORS_ALLOWED_ORIGINS` (for example `http://localhost:8081` if your dev server moved to that port). Restart Django after editing `.env`.
+- **Classes look wrong after switching branches:** run `python manage.py migrate` so students use the new Class A (LKG) and Class 1-10 groups. Take a backup of the database first.
+- **Animations do not move:** check the pause/play button in the bottom-left corner of the page.
 - **Demo login returns unavailable:** Set `DEMO_MODE=true` in `backend/.env`, restart Django, and run `python manage.py seed_demo_data`.
 - **Email or attachment failures:** Configure `JAAGO_EMAIL_PASSWORD`, `RESEND_API_KEY`, or `RESEND_FROM_EMAIL` where the relevant delivery path requires them.
 
 ## Documentation Links
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — detailed architecture, routes, models, API reference, security, and deployment notes
-- `CHANGES.md` — not found in the repository
+- [SETUP_GUIDE.md](./SETUP_GUIDE.md): step-by-step setup for Windows and macOS/Linux
+- [ARCHITECTURE.md](./ARCHITECTURE.md): routes, models, API reference, security and deployment notes
+- [CHANGES.md](./CHANGES.md): planned and completed changes, with the change log
+
+## Future scope
+
+- **Playful by design:** the landing page is meant to be playful, so it is not only used by staff but can also be shown to the children we teach.
+- **Classroom mode on a smartboard:** where a smartboard is available, add a classroom mode and build our own **digital Jaago board**.
+- **The board itself:** a plain cream board, with the SOA and Jaago logos in the corner.
+- **Teacher tools on the board:**
+  - activity timers
+  - a random name picker to choose students
+  - group making
+  - games that suit each age group
+- **An interactive learning ecosystem** relevant to each class, for example:
+  - tracing letters for LKG
+  - animal sounds
+  - shapes
+  - geometry
+  - the periodic table
+  - the map of India
+- **Why visual learning:** showing an idea visually helps children understand it better than teaching it only on a blackboard, and it builds curiosity and imagination.
