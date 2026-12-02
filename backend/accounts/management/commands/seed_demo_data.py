@@ -1,5 +1,6 @@
 import os
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth.models import User
 from accounts.models import UserProfile
 from courses.models import Course, Subject
@@ -23,6 +24,16 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Ensured Subjects"))
 
         # 3. Seed Admins
+        # The admin123 fallback is for local DEBUG runs only; anywhere
+        # else the passwords must come from the environment (JAAGO-011).
+        if not settings.DEBUG and not (
+            os.getenv("ADMIN1_PASSWORD") and os.getenv("ADMIN2_PASSWORD")
+        ):
+            raise CommandError(
+                "Set ADMIN1_PASSWORD and ADMIN2_PASSWORD before seeding "
+                "when DEBUG is off; default passwords are local-only."
+            )
+
         accounts = [
             (
                 os.getenv("ADMIN1_USERNAME", "admin1"),
