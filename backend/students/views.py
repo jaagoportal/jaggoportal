@@ -1,5 +1,5 @@
 from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import BasePermission
 
 from .models import Student
 from .serializers import StudentRegistrationSerializer
@@ -31,10 +31,30 @@ from .permissions import CanViewStudentRecords, can_view_student
 from rest_framework.exceptions import PermissionDenied
 
 
+class CanRegisterStudents(BasePermission):
+    """Students do not sign in; a volunteer, Admin 1 or Admin 2 registers them."""
+
+    message = "Sign in as a volunteer or admin to register students."
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if user.is_superuser:
+            return True
+        profile = getattr(user, "profile", None)
+        return bool(
+            profile
+            and profile.is_active
+            and profile.role in ("TEACHER_VOLUNTEER", "ADMIN1", "ADMIN2")
+        )
+
+
 class StudentRegistrationView(generics.CreateAPIView):
     queryset = Student.objects.all()
     serializer_class = StudentRegistrationSerializer
-    permission_classes = [AllowAny]
+    # Was AllowAny: anyone could create student records (JAAGO-002).
+    permission_classes = [CanRegisterStudents]
 
 
 class StudentHomeworkCompleteView(APIView):

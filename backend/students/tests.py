@@ -22,6 +22,40 @@ from .services import (
 
 class StudentRegistrationTests(APITestCase):
 
+    def setUp(self):
+        # Students are registered by a signed-in volunteer or admin (JAAGO-002).
+        from accounts.models import UserProfile
+
+        self.registrar = User.objects.create_user(
+            username="registrar@example.com",
+            password="RegistrarPassword123",
+        )
+        UserProfile.objects.create(
+            user=self.registrar,
+            role="ADMIN2",
+            is_active=True,
+        )
+        self.client.force_authenticate(user=self.registrar)
+
+    def test_anonymous_student_registration_is_rejected(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.post(
+            "/api/students/register/",
+            {
+                "name": "Anonymous",
+                "student_class": "9",
+                "school_name": "Jaago School",
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+        self.assertEqual(Student.objects.count(), 0)
+
     def test_student_registration_success(self):
         response = self.client.post(
             "/api/students/register/",

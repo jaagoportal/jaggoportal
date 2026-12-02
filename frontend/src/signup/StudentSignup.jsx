@@ -106,6 +106,15 @@ function StudentSignup() {
             const responseData =
                 err.response?.data;
 
+            // Students are registered by a signed-in volunteer or admin
+            // (security fix JAAGO-002).
+            if ([401, 403].includes(err.response?.status)) {
+                setError(
+                    "Please sign in as a volunteer or admin first, then register the student."
+                );
+                return;
+            }
+
 
             if (responseData) {
 
