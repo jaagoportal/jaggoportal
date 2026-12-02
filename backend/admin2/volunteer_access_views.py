@@ -10,7 +10,6 @@ from .models import (
     VolunteerAccessRequest,
     VolunteerAccountStatus,
 )
-from .serializers import AccessRequestSerializer
 
 
 class VolunteerRequestAccessView(APIView):
@@ -95,12 +94,11 @@ class VolunteerRequestAccessView(APIView):
         if existing:
             return Response(
                 {
+                    # No serialized request here: this endpoint is
+                    # public and must not echo volunteer name or email
+                    # (JAAGO-008).
                     "detail":
                         "Access request already pending.",
-                    "request":
-                        AccessRequestSerializer(
-                            existing
-                        ).data,
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -116,10 +114,8 @@ class VolunteerRequestAccessView(APIView):
             {
                 "message":
                     "Access request submitted.",
-                "request":
-                    AccessRequestSerializer(
-                        access_request
-                    ).data,
+                "request_id":
+                    access_request.id,
             },
             status=status.HTTP_201_CREATED,
         )
