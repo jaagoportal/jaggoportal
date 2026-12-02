@@ -4,7 +4,10 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-import os
+from django.conf import settings
+import logging
+
+logger = logging.getLogger(__name__)
 
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -121,10 +124,10 @@ class PasswordResetRequestView(APIView):
             uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
 
-            reset_base_url = os.environ.get(
-                "JAAGO_FRONTEND_RESET_URL",
-                "http://localhost:5173/reset-password",
-            ).rstrip("/")
+            # Use the configured setting (it already reads the
+            # JAAGO_FRONTEND_RESET_URL env var) instead of a second,
+            # different hardcoded default (JAAGO-010).
+            reset_base_url = settings.JAAGO_FRONTEND_RESET_URL.rstrip("/")
 
             reset_url = f"{reset_base_url}/{uidb64}/{token}/"
 
@@ -141,13 +144,18 @@ class PasswordResetRequestView(APIView):
                 "Jaago Team"
             )
 
-            send_mail(
-                subject=subject,
-                message=message,
-                from_email=None,
-                recipient_list=[user.email],
-                fail_silently=False,
-            )
+            # A mail failure must not change the response, or the
+            # 500 would reveal that the account exists (JAAGO-010).
+            try:
+                send_mail(
+                    subject=subject,
+                    message=message,
+                    from_email=None,
+                    recipient_list=[user.email],
+                    fail_silently=False,
+                )
+            except Exception:
+                logger.exception("Password reset email could not be sent.")
 
         return Response(
             {
