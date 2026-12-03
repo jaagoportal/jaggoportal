@@ -1,0 +1,332 @@
+[
+  {
+    "check": "JAAGO-001 volunteer(Class 1) -> Class 4 student history",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-001 volunteer(Class 1) -> Class 4 student XP",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-001 volunteer(Class 1) -> own-class student history",
+    "expected": 200,
+    "observed": 200,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-001 volunteer -> leaderboard",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-001 Admin 1 -> student history",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-001 Admin 2 -> leaderboard",
+    "expected": 200,
+    "observed": 200,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "S3 volunteer: unknown vs forbidden student id",
+    "expected": "same status",
+    "observed": "404 vs 403",
+    "pass": false,
+    "note": "differs = student-id existence oracle"
+  },
+  {
+    "check": "JAAGO-015 unknown student XP",
+    "expected": 404,
+    "observed": 404,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-002 anonymous student registration",
+    "expected": 401,
+    "observed": 401,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-002 volunteer student registration",
+    "expected": 201,
+    "observed": 201,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ATT Admin 2 start attendance session",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ATT volunteer start attendance session",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ATT Admin 1 start attendance session",
+    "expected": "200/201",
+    "observed": 201,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ATT volunteer marks attendance",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ATT Admin 1 repeated saves (upsert)",
+    "expected": "200/201 each",
+    "observed": [
+      201,
+      200,
+      200
+    ],
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ATT invalid status",
+    "expected": 400,
+    "observed": 400,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ATT save after session ended",
+    "expected": 400,
+    "observed": 400,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "VOL volunteer A writes progress for Class 4 student",
+    "expected": "400/403/404",
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "VOL volunteer -> Admin 2 dashboard",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "VOL volunteer -> Admin 1 history",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "A1 Admin 1 -> Admin 2 dashboard",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "A1 Admin 1 -> XP adjust",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-008 request access (removed volunteer) response",
+    "expected": "201, no email/name",
+    "observed": "201 keys=['message', 'request_id']",
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-008 repeat request response",
+    "expected": "400, no email/name",
+    "observed": "400 keys=['detail']",
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ACC removed volunteer login before approval",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ACC Admin 1 approves access request",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ACC volunteer approves access request",
+    "expected": 403,
+    "observed": 403,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ACC Admin 2 approves",
+    "expected": 200,
+    "observed": 200,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ACC second decision on same request",
+    "expected": 400,
+    "observed": 400,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "ACC volunteer login after approval",
+    "expected": 200,
+    "observed": 200,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JWT Admin 2 removes volunteer B",
+    "expected": 200,
+    "observed": 200,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JWT volunteer B old token after removal",
+    "expected": 401,
+    "observed": 401,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JWT pre-removal token after re-approval",
+    "expected": "observe",
+    "observed": 200,
+    "pass": true,
+    "note": "200 means a token issued before removal works again after approval (no revocation list)"
+  },
+  {
+    "check": "JAAGO-009 setup: public registration with formula name",
+    "expected": 201,
+    "observed": 201,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-009 export has no formula cells",
+    "expected": "[]",
+    "observed": [],
+    "pass": true,
+    "note": "assignment send 201; stored text ['\\'=HYPERLINK(\"http://', \"'-negative start\"]"
+  },
+  {
+    "check": "JAAGO-010 reset response known vs unknown",
+    "expected": "identical",
+    "observed": "200/200",
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "CFG CORS arbitrary origin",
+    "expected": "no ACAO",
+    "observed": null,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-007 demo login with DEMO_MODE=false",
+    "expected": 404,
+    "observed": 404,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "JAAGO-003 12 wrong admin logins, same IP",
+    "expected": "429 appears",
+    "observed": [
+      401,
+      401,
+      401,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429
+    ],
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "S3 12 wrong logins with rotating X-Forwarded-For",
+    "expected": "429 appears",
+    "observed": [
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401
+    ],
+    "pass": false,
+    "note": "no 429 = throttle bypass when DRF_NUM_PROXIES is unset"
+  },
+  {
+    "check": "S3 12 wrong Django /admin/ logins",
+    "expected": "429 or lockout",
+    "observed": [
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403
+    ],
+    "pass": false,
+    "note": "200 each = login form re-rendered, unlimited guesses"
+  }
+]

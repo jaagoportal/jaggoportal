@@ -1,0 +1,13 @@
+Creating test database for alias 'default'...
+................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 160 tests in 2.180s
+
+OK
+Destroying test database for alias 'default'...
+Found 160 test(s).
+
+[0009] Checking table: students_studenthomework
+[0009] Table exists before create: True
+[0009] StudentHomework table already exists. Skipping create.
+System check identified no issues (0 silenced).
