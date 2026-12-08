@@ -49,7 +49,7 @@ test("a stored value that is not an object is ignored", () => {
 
 test("the greeting still uses the cached name until the API data arrives", () => {
   assert.match(component, /const volunteer = dashboard\?\.volunteer \|\| cachedUser \|\| \{\};/);
-  assert.match(component, /volunteer\.name \? `Welcome, \$\{volunteer\.name\}`/);
+  assert.match(component, /volunteer\.name\s*\?\s*`Welcome, \$\{volunteer\.name\}`/);
 });
 
 test("dashboard loading, logout and sign-in redirect are unchanged", () => {

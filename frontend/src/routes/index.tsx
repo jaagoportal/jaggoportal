@@ -19,6 +19,7 @@ import HeroBrush from "../landing/HeroBrush";
 import HeroStickers from "../landing/HeroStickers";
 import KnowUs from "../landing/KnowUs";
 import { studentCardAccess } from "../landing/studentCardAccess";
+import { useHeroShrink } from "../landing/useHeroShrink";
 import { useInView } from "../landing/useInView";
 import { tokenStorage } from "../services/tokenStorage";
 import "../landing/landing.css";
@@ -150,6 +151,7 @@ function HomePage() {
   const aboutRef = useRef<HTMLElement>(null);
   const [heroRef, heroInView] = useInView<HTMLElement>({ rootMargin: "80px", initial: true });
   const [portalsRef, portalsSeen] = useInView<HTMLElement>({ rootMargin: "-60px", once: true });
+  useHeroShrink(heroRef);
   // Decided after mount: the page is server-rendered and has no localStorage there.
   const [studentAccess, setStudentAccess] = useState(() => studentCardAccess());
 
@@ -204,7 +206,7 @@ function HomePage() {
     <div className="lp-page">
       <noscript
         dangerouslySetInnerHTML={{
-          __html: "<style>.lp-card{opacity:1!important;transform:none!important}</style>",
+          __html: "<style>.lp-card{opacity:1!important;translate:none!important}</style>",
         }}
       />
       <header className={`lp-header ${scrolled ? "is-scrolled" : ""}`}>
@@ -214,7 +216,7 @@ function HomePage() {
           onClick={goTo("home")}
           aria-label="Jaago Teaching Portal, home"
         >
-          <img src="/brand/jaago-mark.png" alt="" width={52} height={43} />
+          <img src="/brand/jaago-mark-sm.webp" alt="" width={52} height={43} />
           <span className="lp-brand-text">
             <strong>Jaago</strong>
             <span>Teaching Portal</span>
@@ -241,102 +243,105 @@ function HomePage() {
       </header>
 
       <main id="top">
-        <section
-          ref={heroRef}
-          className={`lp-hero ${heroInView ? "" : "lp-paused"}`}
-          aria-labelledby="lp-title"
-        >
-          <div className="lp-hero-copy">
-            <HeroStickers />
-            <img
-              className="lp-tagline"
-              src="/brand/jaago-tagline.png"
-              alt="Uddhare Daatmanatmanam"
-              width={900}
-              height={80}
-            />
-            <div className="lp-title-wrap">
-              <HeroBrush />
-              <h1 id="lp-title" className="lp-title">
-                Jaago <em>Teaching</em> Portal
-              </h1>
+        <div className="lp-band">
+          <section
+            ref={heroRef}
+            className={`lp-hero ${heroInView ? "" : "lp-paused"}`}
+            aria-labelledby="lp-title"
+          >
+            <div className="lp-hero-copy">
+              <HeroStickers />
+              <img
+                className="lp-tagline"
+                src="/brand/jaago-tagline.webp"
+                fetchPriority="high"
+                alt="Uddhare Daatmanatmanam"
+                width={900}
+                height={80}
+              />
+              <div className="lp-title-wrap">
+                <HeroBrush />
+                <h1 id="lp-title" className="lp-title">
+                  Jaago <em>Teaching</em> Portal
+                </h1>
+              </div>
+              <p className="lp-lead">
+                Classes, attendance and homework for every Jaago learner, from Class A (LKG) to
+                Class 10, run by our volunteer teachers.
+              </p>
+              <div className="lp-hero-actions">
+                <a className="lp-btn lp-btn-solid" href="#portals" onClick={goTo("portals")}>
+                  Choose your portal <ArrowDown size={17} aria-hidden="true" />
+                </a>
+                <a className="lp-btn lp-btn-ghost" href="#know" onClick={goTo("know")}>
+                  <Sparkles size={16} aria-hidden="true" /> Know us
+                </a>
+              </div>
             </div>
-            <p className="lp-lead">
-              Classes, attendance and homework for every Jaago learner, from Class A (LKG) to Class
-              10, run by our volunteer teachers.
+
+            <div className="lp-scene">
+              <ClassroomScene />
+            </div>
+            <p className="lp-hint" aria-hidden="true">
+              <MousePointerClick size={16} /> Scroll down to choose your portal
             </p>
-            <div className="lp-hero-actions">
-              <a className="lp-btn lp-btn-solid" href="#portals" onClick={goTo("portals")}>
-                Choose your portal <ArrowDown size={17} aria-hidden="true" />
-              </a>
-              <a className="lp-btn lp-btn-ghost" href="#know" onClick={goTo("know")}>
-                <Sparkles size={16} aria-hidden="true" /> Know us
-              </a>
+          </section>
+
+          <section
+            id="portals"
+            ref={portalsRef}
+            className={`lp-portals ${portalsSeen ? "is-revealed" : ""}`}
+            aria-labelledby="lp-portals-title"
+          >
+            <div className="lp-section-head">
+              <p className="lp-kicker">Sign in or sign up</p>
+              <h2 id="lp-portals-title">Choose your portal</h2>
             </div>
-          </div>
-
-          <div className="lp-scene">
-            <ClassroomScene />
-          </div>
-          <p className="lp-hint" aria-hidden="true">
-            <MousePointerClick size={16} /> Scroll down to choose your portal
-          </p>
-        </section>
-
-        <section
-          id="portals"
-          ref={portalsRef}
-          className={`lp-portals ${portalsSeen ? "is-revealed" : ""}`}
-          aria-labelledby="lp-portals-title"
-        >
-          <div className="lp-section-head">
-            <p className="lp-kicker">Sign in or sign up</p>
-            <h2 id="lp-portals-title">Choose your portal</h2>
-          </div>
-          <div className="lp-card-grid">
-            {portalCards.map(
-              ({ key, tag, title, points, description, action, to, icon: Icon, tone, links }) => (
-                <article className={`lp-card lp-tone-${tone}`} key={key}>
-                  <div className="lp-card-head">
-                    <span className="lp-card-icon" aria-hidden="true">
-                      <Icon size={22} strokeWidth={2.1} />
-                    </span>
-                    <span className="lp-card-tag">{tag}</span>
-                  </div>
-                  <h3>{title}</h3>
-                  <div className="lp-card-swap">
-                    <div className="lp-card-face">
-                      <ul className="lp-card-points">
-                        {points.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                      <span className="lp-card-peek" aria-hidden="true">
-                        Hover for details
+            <div className="lp-card-grid">
+              {portalCards.map(
+                ({ key, tag, title, points, description, action, to, icon: Icon, tone, links }) => (
+                  <article className={`lp-card fx-card lp-tone-${tone}`} key={key}>
+                    <div className="lp-card-head">
+                      <span className="lp-card-icon fx-media" aria-hidden="true">
+                        <Icon size={22} strokeWidth={2.1} />
                       </span>
+                      <span className="lp-card-tag fx-meta">{tag}</span>
                     </div>
-                    <div className="lp-card-detail">
-                      <p>{description}</p>
-                      {links.length > 0 && (
-                        <div className="lp-card-links">
-                          {links.map((link) => (
-                            <Link key={link.to} to={link.to}>
-                              {link.label}
-                            </Link>
+                    <h3 className="fx-title">{title}</h3>
+                    <div className="lp-card-swap">
+                      <div className="lp-card-face">
+                        <ul className="lp-card-points fx-meta">
+                          {points.map((point) => (
+                            <li key={point}>{point}</li>
                           ))}
-                        </div>
-                      )}
+                        </ul>
+                        <span className="lp-card-peek" aria-hidden="true">
+                          Hover for details
+                        </span>
+                      </div>
+                      <div className="lp-card-detail">
+                        <p>{description}</p>
+                        {links.length > 0 && (
+                          <div className="lp-card-links">
+                            {links.map((link) => (
+                              <Link key={link.to} to={link.to}>
+                                {link.label}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <Link className="lp-card-cta" to={to}>
-                    <span>{action}</span>
-                    <ArrowRight size={17} aria-hidden="true" />
-                  </Link>
-                </article>
-              ),
-            )}
-          </div>
-        </section>
+                    <Link className="lp-card-cta" to={to}>
+                      <span>{action}</span>
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </Link>
+                  </article>
+                ),
+              )}
+            </div>
+          </section>
+        </div>
 
         <KnowUs />
 
@@ -345,8 +350,12 @@ function HomePage() {
             <div className="lp-about-art">
               <div className="lp-about-blob" />
               <img
-                src="/brand/jaago-mark.png"
+                src="/brand/jaago-mark.webp"
                 alt="Jaago logo: a hand holding a family beneath a lamp"
+                width={320}
+                height={265}
+                loading="lazy"
+                decoding="async"
               />
             </div>
             <div className="lp-about-copy">
@@ -382,14 +391,14 @@ function HomePage() {
             </div>
             <div className="lp-dev-grid">
               {developers.map(({ name, role, bio, linkedin, initials }) => (
-                <article className="lp-dev" key={name}>
+                <article className="lp-dev fx-card" key={name}>
                   <div className="lp-dev-top">
-                    <span className="lp-dev-avatar" aria-hidden="true">
+                    <span className="lp-dev-avatar fx-media" aria-hidden="true">
                       {initials}
                     </span>
                     <div>
-                      <h3>{name}</h3>
-                      <p className="lp-dev-role">{role}</p>
+                      <h3 className="fx-title">{name}</h3>
+                      <p className="lp-dev-role fx-meta">{role}</p>
                     </div>
                   </div>
                   <p className="lp-dev-bio">{bio}</p>
@@ -410,7 +419,7 @@ function HomePage() {
 
       <footer className="lp-footer">
         <div className="lp-footer-brand">
-          <img src="/brand/jaago-mark.png" alt="" width={34} height={28} />
+          <img src="/brand/jaago-mark-sm.webp" alt="" width={34} height={28} />
           <span>
             <strong>Jaago Teaching Portal</strong>
             <em>Uddhare Daatmanatmanam</em>

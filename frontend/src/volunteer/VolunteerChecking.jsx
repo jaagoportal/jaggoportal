@@ -72,9 +72,9 @@ export default function VolunteerChecking() {
 
   return (
     <div className="signup-page jaago-page auth-page">
-      <img className="jaago-ornament jaago-ornament-gold" src="/jaago-bg-gold-motif.png" alt="" />
-      <img className="jaago-ornament jaago-ornament-violet" src="/jaago-bg-violet-motif.png" alt="" />
-      <img className="jaago-watermark" src="/jaago-bg-watermark.png" alt="" />
+      <img className="jaago-ornament jaago-ornament-gold" src="/jaago-bg-gold-motif.webp" alt="" />
+      <img className="jaago-ornament jaago-ornament-violet" src="/jaago-bg-violet-motif.webp" alt="" />
+      <img className="jaago-watermark" src="/jaago-bg-watermark.webp" alt="" />
 
       <div className="signup-card auth-card" style={{ maxWidth: 720 }}>
         <div className="signup-header">

@@ -2,8 +2,31 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import "../signup/signup.css";
 import "../auth/auth.css";
+import "../volunteer/dashboard.css";
+import { CalendarDays, ClipboardList, GraduationCap, Layers, School, Timer } from "lucide-react";
 import API, { getCurrentUser, logout } from "../services/api";
 import { classLabel } from "@/lib/classes";
+
+/* "REGULAR_CLASS" -> "Regular class" for display only. */
+function readable(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  const text = String(value).replace(/_/g, " ").toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/* One small card per fact. Icon, label and value follow the card on hover,
+   focus or tap (see .fx-card in styles.css). */
+function StatCard({ icon: Icon, label, value }) {
+  return (
+    <div className="vd-stat fx-card">
+      <span className="vd-stat-icon fx-media" aria-hidden="true">
+        <Icon size={18} strokeWidth={2.1} />
+      </span>
+      <dt className="vd-stat-label fx-title">{label}</dt>
+      <dd className="vd-stat-value fx-meta">{value}</dd>
+    </div>
+  );
+}
 
 export const Route = createFileRoute("/volunteer/dashboard")({
   head: () => ({
@@ -11,7 +34,10 @@ export const Route = createFileRoute("/volunteer/dashboard")({
       { title: "Volunteer Dashboard — Jaago Teaching Portal" },
       { name: "description", content: "Volunteer dashboard: assignments, work sessions and XP." },
       { property: "og:title", content: "Volunteer Dashboard — Jaago Teaching Portal" },
-      { property: "og:description", content: "Volunteer dashboard: assignments, work sessions and XP." },
+      {
+        property: "og:description",
+        content: "Volunteer dashboard: assignments, work sessions and XP.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -99,14 +125,22 @@ function VolunteerDashboard() {
 
   return (
     <div className="signup-page jaago-page auth-page">
-      <img className="jaago-ornament jaago-ornament-gold" src="/jaago-bg-gold-motif.png" alt="" />
-      <img className="jaago-ornament jaago-ornament-violet" src="/jaago-bg-violet-motif.png" alt="" />
-      <img className="jaago-watermark" src="/jaago-bg-watermark.png" alt="" />
+      <img className="jaago-ornament jaago-ornament-gold" src="/jaago-bg-gold-motif.webp" alt="" />
+      <img
+        className="jaago-ornament jaago-ornament-violet"
+        src="/jaago-bg-violet-motif.webp"
+        alt=""
+      />
+      <img className="jaago-watermark" src="/jaago-bg-watermark.webp" alt="" />
 
-      <div className="signup-card auth-card">
+      <div className="signup-card auth-card vd-card">
         <div className="signup-header">
           <h1>Volunteer Dashboard</h1>
-          <p>{volunteer.name ? `Welcome, ${volunteer.name}` : "Your assigned classes, work sessions and XP."}</p>
+          <p>
+            {volunteer.name
+              ? `Welcome, ${volunteer.name}`
+              : "Your assigned classes, work sessions and XP."}
+          </p>
         </div>
 
         {loading ? <p>Loading your dashboard…</p> : null}
@@ -119,29 +153,61 @@ function VolunteerDashboard() {
 
         {!loading && !error && dashboard ? (
           <div style={{ textAlign: "left", width: "100%" }}>
-            <p><strong>Date:</strong> {String(dashboard.date)}</p>
-            <p><strong>School status:</strong> {dashboard.school_status}</p>
-            <p><strong>Work source:</strong> {dashboard.work_source}</p>
+            <dl className="vd-stats">
+              <StatCard icon={CalendarDays} label="Date" value={String(dashboard.date)} />
+              <StatCard icon={School} label="School status" value={readable(dashboard.school_status)} />
+              <StatCard icon={Layers} label="Work source" value={readable(dashboard.work_source)} />
+              {assignment ? (
+                <>
+                  <StatCard
+                    icon={GraduationCap}
+                    label="Class"
+                    value={
+                      assignment.assigned_class_display || classLabel(assignment.assigned_class)
+                    }
+                  />
+                  <StatCard
+                    icon={ClipboardList}
+                    label="Task"
+                    value={assignment.task_display || assignment.task}
+                  />
+                  <StatCard
+                    icon={Timer}
+                    label="Work session"
+                    value={readable(workSession ? workSession.status : "NOT_STARTED")}
+                  />
+                </>
+              ) : null}
+            </dl>
 
             {!assignment ? (
               <>
                 <p className="auth-message">{dashboard.message || "No work assigned for today."}</p>
-                <Link to="/volunteer/special-added" className="signup-button" style={{ display: "inline-block", textAlign: "center", textDecoration: "none" }}>
+                <Link
+                  to="/volunteer/special-added"
+                  className="signup-button"
+                  style={{ display: "inline-block", textAlign: "center", textDecoration: "none" }}
+                >
                   Check for Special Added work
                 </Link>
               </>
             ) : (
               <>
-                <p><strong>Class:</strong> {assignment.assigned_class_display || classLabel(assignment.assigned_class)}</p>
-                <p><strong>Task:</strong> {assignment.task_display || assignment.task}</p>
-                {assignment.instruction ? <p><strong>Instruction:</strong> {assignment.instruction}</p> : null}
-
-                <p><strong>Work session status:</strong> {workSession ? workSession.status : "NOT_STARTED"}</p>
+                {assignment.instruction ? (
+                  <p className="vd-instruction">
+                    <strong>Instruction:</strong> {assignment.instruction}
+                  </p>
+                ) : null}
 
                 {actionError ? <p className="auth-message auth-error">{actionError}</p> : null}
 
                 {(!workSession || workSession.status === "NOT_STARTED") && (
-                  <button className="signup-button" type="button" disabled={actionLoading} onClick={startSession}>
+                  <button
+                    className="signup-button"
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={startSession}
+                  >
                     {actionLoading ? "Please wait…" : "Start work session"}
                   </button>
                 )}
@@ -149,16 +215,39 @@ function VolunteerDashboard() {
                 {workSession && workSession.status === "IN_PROGRESS" && (
                   <>
                     {assignment.task === "TEACHING" && (
-                      <Link to="/volunteer/teaching" className="signup-button" style={{ display: "inline-block", textAlign: "center", textDecoration: "none", marginBottom: 10 }}>
+                      <Link
+                        to="/volunteer/teaching"
+                        className="signup-button"
+                        style={{
+                          display: "inline-block",
+                          textAlign: "center",
+                          textDecoration: "none",
+                          marginBottom: 10,
+                        }}
+                      >
                         Open Track Progress
                       </Link>
                     )}
                     {assignment.task === "CHECKING" && (
-                      <Link to="/volunteer/checking" className="signup-button" style={{ display: "inline-block", textAlign: "center", textDecoration: "none", marginBottom: 10 }}>
+                      <Link
+                        to="/volunteer/checking"
+                        className="signup-button"
+                        style={{
+                          display: "inline-block",
+                          textAlign: "center",
+                          textDecoration: "none",
+                          marginBottom: 10,
+                        }}
+                      >
                         Open Homework Checking
                       </Link>
                     )}
-                    <button className="signup-button" type="button" disabled={actionLoading} onClick={endSession}>
+                    <button
+                      className="signup-button"
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={endSession}
+                    >
                       {actionLoading ? "Please wait…" : "End work session"}
                     </button>
                   </>
@@ -172,7 +261,8 @@ function VolunteerDashboard() {
 
             {dashboard.special_added_access ? (
               <p>
-                <strong>Special Added:</strong> covering for {dashboard.special_added_access.original_volunteer} (
+                <strong>Special Added:</strong> covering for{" "}
+                {dashboard.special_added_access.original_volunteer} (
                 {dashboard.special_added_access.original_volunteer_id})
               </p>
             ) : null}

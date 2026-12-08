@@ -54,7 +54,7 @@ export default function AdminHero({ role, title, subtitle, children }) {
     <header className="ah">
       <div className="ah-brand">
         <span className="ah-logo">
-          <img src="/brand/jaago-mark.png" alt="Jaago" width={60} height={50} />
+          <img src="/brand/jaago-mark-sm.webp" alt="Jaago" width={60} height={50} />
         </span>
         <div className="ah-text">
           <p className="ah-kicker">{role}</p>

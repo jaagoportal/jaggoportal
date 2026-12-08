@@ -347,7 +347,7 @@ export function Admin2DailyPNG() {
 
           <article className="dd-sheet">
             <header className="dd-sheet-head">
-              <img src="/brand/jaago-mark.png" alt="" width={48} height={40} />
+              <img src="/brand/jaago-mark-sm.webp" alt="" width={48} height={40} />
               <div>
                 <p>Jaago Teaching Portal</p>
                 <h3>Daily duty sheet</h3>

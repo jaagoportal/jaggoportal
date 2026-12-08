@@ -140,7 +140,7 @@ export default function AuthShell({ children }) {
 
       <nav className="ab-nav" aria-label={`${theme.label} pages`}>
         <Link to="/" className="ab-nav-brand">
-          <img src="/brand/jaago-mark.png" alt="" width={34} height={28} />
+          <img src="/brand/jaago-mark-sm.webp" alt="" width={34} height={28} />
           <span>{theme.label}</span>
         </Link>
         {theme.links.map(({ to, label, icon: Icon }) => (

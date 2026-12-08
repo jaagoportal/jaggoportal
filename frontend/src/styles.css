@@ -258,3 +258,65 @@
 .motion-off *::after {
   animation-play-state: paused !important;
 }
+
+/* ---------------------------------------------------------------
+   Micro-interactions (lib/microInteractions.ts). Only transform-type
+   properties (scale, translate) change, so nothing reflows or shifts.
+   --------------------------------------------------------------- */
+:root {
+  --fx-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Wind-up on main actions: pull back on press, overshoot on release. */
+  .fx-winding {
+    animation: fx-windup 120ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .fx-releasing {
+    animation: fx-release 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes fx-windup {
+    to { scale: 0.97; translate: 0 1px; }
+  }
+
+  @keyframes fx-release {
+    0% { scale: 0.97; translate: 0 1px; }
+    45% { scale: 1.03; translate: 0 -1px; }
+    100% { scale: 1; translate: 0 0; }
+  }
+
+  /* Card follow-through: the card grows, then its media, title and meta
+     follow 40-80 ms apart with a gentle overshoot. On leave everything
+     settles together, with no delay. */
+  .fx-card {
+    position: relative;
+    transition: scale 0.35s var(--fx-spring), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .fx-card :is(.fx-media, .fx-title, .fx-meta) {
+    transition: scale 0.4s var(--fx-spring), translate 0.4s var(--fx-spring);
+  }
+
+  .fx-card.fx-touched,
+  .fx-card:has(:focus-visible) {
+    z-index: 1;
+    scale: 1.02;
+  }
+
+  .fx-card:is(.fx-touched, :has(:focus-visible)) .fx-media { scale: 1.08; translate: 0 -2px; transition-delay: 40ms; }
+  .fx-card:is(.fx-touched, :has(:focus-visible)) .fx-title { translate: 0 -2px; transition-delay: 100ms; }
+  .fx-card:is(.fx-touched, :has(:focus-visible)) .fx-meta { translate: 0 -2px; transition-delay: 160ms; }
+
+  @media (hover: hover) {
+    .fx-card:hover {
+      z-index: 1;
+      scale: 1.02;
+    }
+
+    .fx-card:hover .fx-media { scale: 1.08; translate: 0 -2px; transition-delay: 40ms; }
+    .fx-card:hover .fx-title { translate: 0 -2px; transition-delay: 100ms; }
+    .fx-card:hover .fx-meta { translate: 0 -2px; transition-delay: 160ms; }
+  }
+}
