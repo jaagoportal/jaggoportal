@@ -63,7 +63,8 @@
     "final_status": "Fixed-Pending-Deployment",
     "remaining_risk": "Code is complete. Effectiveness behind a real proxy and across several workers is not verified.",
     "deployment_requirement": "Owner: set DRF_NUM_PROXIES to the real trusted-proxy count and configure a shared cache (CACHE_REDIS_URL) for multi-worker deployments. Neither was checked on a real deployment.",
-    "last_reviewed": "2026-12-07"
+    "last_reviewed": "2026-12-07",
+    "deployment_verification": "python audit/deploy/verify_deployment.py --api <api> --frontend <app> --throttle-probe (expects 429); python manage.py check_production (proxies row). Runbook: DEPLOYMENT_SECURITY.md section 1."
   },
   {
     "id": "JAAGO-004",
@@ -129,7 +130,8 @@
     "final_status": "Not-Fixed",
     "remaining_risk": "Owner must rotate the exposed credentials and decide on history cleanup.",
     "deployment_requirement": "Owner action required: rotate Admin 1/Admin 2 passwords and every SECRET_KEY that used the exposed value on every deployment; confirm in writing (see MUST ROTATE).",
-    "last_reviewed": "2026-12-07"
+    "last_reviewed": "2026-12-07",
+    "deployment_verification": "Owner rotates SECRET_KEY and admin passwords; python manage.py check_production compares them to leaked fingerprints (3 JAAGO-006 rows must PASS)."
   },
   {
     "id": "JAAGO-007",
@@ -151,7 +153,8 @@
     "final_status": "Fixed-Pending-Deployment",
     "remaining_risk": "With DEMO_MODE=true on a deployment holding real data, anyone can still obtain Admin 2 tokens by design.",
     "deployment_requirement": "Owner: confirm DEMO_MODE=false and DEBUG=false (and ALLOW_DEMO_IN_PRODUCTION unset or false) on every deployment holding real data. Production values were not inspected.",
-    "last_reviewed": "2026-12-07"
+    "last_reviewed": "2026-12-07",
+    "deployment_verification": "python manage.py check_production (DEBUG, DEMO_MODE rows) and python audit/deploy/verify_deployment.py --api <api> --frontend <app> (demo login 404, no debug page)."
   },
   {
     "id": "JAAGO-008",
@@ -261,7 +264,8 @@
     "final_status": "Partially-Fixed",
     "remaining_risk": "No script-src/style-src Content-Security-Policy: the SSR HTML carries inline hydration scripts, so it needs per-request nonces and testing against the real host and API origin. No frontend Strict-Transport-Security header. Static asset responses are not covered by the SSR headers and depend on the host. Real HTTPS behaviour and the hosting platform are unverified.",
     "deployment_requirement": "Owner/team: confirm the hosting platform and TLS; set SECURE_SSL_REDIRECT=true and SECURE_PROXY_SSL_HEADER_NAME only if a trusted proxy overwrites that header; raise SECURE_HSTS_SECONDS once HTTPS works; deploy and verify the frontend headers on the real host (including static assets); decide on a nonce-based script CSP and set JAAGO_FRAME_ANCESTORS only if the site must be framed.",
-    "last_reviewed": "2026-12-08"
+    "last_reviewed": "2026-12-08",
+    "deployment_verification": "python audit/deploy/verify_deployment.py --api <api> --frontend <app> (TLS, HSTS, HTTP->HTTPS, frontend headers); python manage.py check_production (HSTS, SSL redirect, cookies). script-src CSP remains a known gap."
   },
   {
     "id": "JAAGO-013",
@@ -283,7 +287,8 @@
     "final_status": "Fixed-Pending-Deployment",
     "remaining_risk": "Whether production captures and retains stderr, and whether anyone is alerted, was not verified.",
     "deployment_requirement": "Owner: confirm production log capture/retention and monitoring; set ADMINS if email alerts are wanted.",
-    "last_reviewed": "2026-12-07"
+    "last_reviewed": "2026-12-07",
+    "deployment_verification": "python manage.py check_production --emit-test-log, then find the printed marker in the platform logs."
   },
   {
     "id": "JAAGO-014",
@@ -393,7 +398,8 @@
     "final_status": "Accepted-Risk",
     "remaining_risk": "Team-approved risk, not a security fix: the 30-minute access token stays in localStorage, so any XSS can read it. Refresh-token issuance/storage was removed (verified fixed); storage itself is unchanged by design. Revisit (httpOnly cookies) only if the team decides to.",
     "deployment_requirement": "None. Decision recorded 2026-12-08: the team approved keeping localStorage; no cookie migration and no refresh tokens.",
-    "last_reviewed": "2026-12-07"
+    "last_reviewed": "2026-12-07",
+    "deployment_verification": "Accepted risk; revisit with a script-src CSP or HttpOnly cookies. See DEPLOYMENT_SECURITY.md section 2."
   },
   {
     "id": "JAAGO-019",
@@ -415,7 +421,8 @@
     "final_status": "Accepted-Risk",
     "remaining_risk": "Frontend and backend advisory scans are clean as of 2026-12-08, but both are point-in-time results. Remaining risk: resend (and the packages pip resolves under it) is unpinned by decision, so installs are not reproducible and a future release is not reviewed; the timetable-image endpoint has no dedicated test. Still unverified: real Redis behaviour, the PostgreSQL-only tests on the pinned environment, Python 3.12/3.13 compatibility, the dependency versions installed on any deployment, and the length of the production SECRET_KEY (needs owner-authorized verification). Kept Accepted-Risk, not marked fixed.",
     "deployment_requirement": "Deploy the updated package.json, package-lock.json and requirements.txt (Pillow 13.0.0 needs Python >=3.11; Django 6.1.1 already needs >=3.12) and confirm the installed Pillow/PyJWT/vite versions on the server; run pip-audit and npm audit before each release. Owner decision: resend is left unpinned for now.",
-    "last_reviewed": "2026-12-08"
+    "last_reviewed": "2026-12-08",
+    "deployment_verification": "Accepted risk; run pip-audit and npm audit --omit=dev before each release."
   },
   {
     "id": "JAAGO-020",
@@ -525,7 +532,8 @@
     "final_status": "Fixed-Pending-Deployment",
     "remaining_risk": "Behind a reverse proxy with the default of 0 all users share the proxy's IP limit.",
     "deployment_requirement": "Owner: set DRF_NUM_PROXIES to the real trusted-proxy count for the deployment (the count was not verifiable locally).",
-    "last_reviewed": "2026-12-07"
+    "last_reviewed": "2026-12-07",
+    "deployment_verification": "Set DRF_NUM_PROXIES to the real proxy count; python audit/deploy/verify_deployment.py --api <api> --frontend <app> --throttle-probe must report 'Blocked with 429'."
   },
   {
     "id": "JAAGO-025",
@@ -547,7 +555,8 @@
     "final_status": "Fixed-Pending-Deployment",
     "remaining_risk": "The default local-memory cache is per process and can evict counters.",
     "deployment_requirement": "Owner: use a shared atomic cache (CACHE_REDIS_URL) on multi-worker deployments; consider restricting /admin/ by network.",
-    "last_reviewed": "2026-12-07"
+    "last_reviewed": "2026-12-07",
+    "deployment_verification": "python manage.py check_production (admin login limit row); manual 11-attempt check on staging; consider an IP allow-list for /admin/."
   },
   {
     "id": "JAAGO-026",
@@ -613,7 +622,8 @@
     "final_status": "Accepted-Risk",
     "remaining_risk": "Team-accepted risk: a token issued before removal works again for up to 30 minutes after Admin 2 re-approves the volunteer. No per-user token version or blacklist exists.",
     "deployment_requirement": "None.",
-    "last_reviewed": "2026-12-07"
+    "last_reviewed": "2026-12-07",
+    "deployment_verification": "Accepted risk; at most 30 minutes after re-approval. See DEPLOYMENT_SECURITY.md section 2."
   },
   {
     "id": "JAAGO-029",
@@ -701,6 +711,7 @@
     "final_status": "Partially-Fixed",
     "remaining_risk": "Counters are per process until a shared cache is configured and CACHE_REDIS_URL is set. Not verified against a real Redis server (connection, timeouts, 503 behaviour under a real outage). While Redis is down, throttled endpoints (sign-in, password reset, registration, access request) return 503 by design (fail closed). Both package-lock.json and bun.lock exist.",
     "deployment_requirement": "Owner: provision Redis, install the pinned redis package from backend/requirements.txt, set CACHE_REDIS_URL as a secret, then verify with real Redis (throttling shared across workers, 503 and recovery during an outage, timeouts); and decide whether to remove bun.lock (npm is the official package manager).",
-    "last_reviewed": "2026-12-07"
+    "last_reviewed": "2026-12-07",
+    "deployment_verification": "python manage.py check_production --workers <N> (shared + reachable cache rows); Redis outage drill on staging per DEPLOYMENT_SECURITY.md."
   }
 ]

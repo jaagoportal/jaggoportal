@@ -283,6 +283,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the complete endpoint and route ref
 - [SETUP_GUIDE.md](./SETUP_GUIDE.md): step-by-step setup for Windows and macOS/Linux
 - [ARCHITECTURE.md](./ARCHITECTURE.md): routes, models, API reference, security and deployment notes
 - [CHANGES.md](./CHANGES.md): planned and completed changes, with the change log
+- [DEPLOYMENT_SECURITY.md](./DEPLOYMENT_SECURITY.md): production checklist for the remaining audit findings, with `manage.py check_production` and `audit/deploy/verify_deployment.py`
 
 ## Future scope
 
