@@ -7,7 +7,7 @@ Follow these steps to run both the Frontend and Backend on your local machine us
 ## Prerequisites
 Make sure you have installed:
 1. **Node.js** (v22.12 or higher; `@tanstack/react-start` requires it, see `frontend/package-lock.json`) — [Download](https://nodejs.org/)
-2. **Python** — a version supported by Django 6.1.1 (see the [Django 6.1 release notes](https://docs.djangoproject.com/en/6.1/releases/6.1/); this guide does not state a minimum) — [Download](https://www.python.org/)
+2. **Python 3.12 or newer** (required by Django 6.1.1; see the [Django 6.1 release notes](https://docs.djangoproject.com/en/6.1/releases/6.1/)) — [Download](https://www.python.org/)
 
 ---
 
@@ -35,8 +35,8 @@ Make sure you have installed:
 In the **frontend** terminal, run:
 
 ```powershell
-# 1. Install frontend packages
-npm install
+# 1. Install frontend packages exactly as package-lock.json lists them
+npm ci
 
 # 2. Start the Vite dev server
 npm run dev
@@ -63,9 +63,8 @@ python -m venv venv
 # 3. Install backend dependencies
 pip install -r requirements.txt
 
-# 4. If .env does not exist, copy the template (backend/example.env) and edit it.
-#    SECRET_KEY is required. Use USE_SQLITE=true for a quick local database,
-#    or set the DB_* PostgreSQL variables.
+# 4. If .env does not exist, copy the template (backend/example.env),
+#    then edit .env as described in "Local .env values" below BEFORE continuing.
 Copy-Item example.env .env
 
 # 5. Apply database migrations
@@ -83,11 +82,35 @@ python manage.py runserver
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-cp example.env .env   # then edit .env: SECRET_KEY is required; USE_SQLITE=true or the DB_* variables
+cp example.env .env   # then edit .env as described in "Local .env values" below
 python manage.py migrate
 python manage.py seed_demo_data
 python manage.py runserver
 ```
+
+### Local .env values
+
+`example.env` is written for production (`DEBUG=False`, PostgreSQL). For local development, open
+`backend/.env` and change these lines before running `migrate`:
+
+```
+SECRET_KEY=<any long random text>
+DEBUG=True
+USE_SQLITE=True
+ADMIN1_PASSWORD=<a password you choose>
+ADMIN2_PASSWORD=<a different password>
+```
+
+- `DEBUG=True` is required: `seed_demo_data` refuses to run when `DEBUG` is false.
+- `USE_SQLITE=True` stores data in `backend/db.sqlite3`, so no PostgreSQL server is needed.
+  To use PostgreSQL instead, keep `USE_SQLITE=False` and fill in the `DB_*` variables.
+- Generate a `SECRET_KEY` with:
+  `python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"`
+- Choose your own admin passwords. Never reuse old passwords from Git history or `admin123`.
+- The email keys (`JAAGO_EMAIL_*`, `RESEND_*`) can stay empty; only password-reset and
+  assignment emails will not be sent.
+- `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` and `JAAGO_FRONTEND_RESET_URL` already point at
+  `localhost`, so leave them as they are.
 
 The backend server will start at **`http://127.0.0.1:8000/`**.
 
@@ -98,12 +121,12 @@ Open **`http://localhost:8080`** in your browser. Both servers must remain runni
 
 ### Local demo logins (local-demo-only)
 
-These accounts are created by `python manage.py seed_demo_data` for **local development only**. The `admin1` / `admin123` and `admin2` / `admin123` passwords are the seed command's defaults (used when `ADMIN1_USERNAME`/`ADMIN1_PASSWORD` and `ADMIN2_USERNAME`/`ADMIN2_PASSWORD` are not set). Never use them on a deployment with real data; create real administrators with `python manage.py bootstrap_admins` and strong passwords from environment variables.
+These accounts are created by `python manage.py seed_demo_data` for **local development only**. They use the `ADMIN1_USERNAME`/`ADMIN1_PASSWORD` and `ADMIN2_USERNAME`/`ADMIN2_PASSWORD` values from your `.env` (usernames `admin1` and `admin2` in the template). Only if those variables are removed does the seed command fall back to `admin123`. Never use them on a deployment with real data; create real administrators with `python manage.py bootstrap_admins` and strong passwords from environment variables.
 
 | Role | Sign-in URL | Credentials | One-click demo |
 | :--- | :--- | :--- | :--- |
-| **Admin 1** | `http://localhost:8080/admin1/signin` | **Username:** `admin1`<br>**Password:** `admin123` | **Try demo mode** (needs `DEMO_MODE=true`) |
-| **Admin 2** | `http://localhost:8080/admin2/signin` | **Username:** `admin2`<br>**Password:** `admin123` | **Try demo mode** (needs `DEMO_MODE=true`) |
+| **Admin 1** | `http://localhost:8080/admin1/signin` | **Username:** `admin1`<br>**Password:** your `ADMIN1_PASSWORD` | **Try demo mode** (needs `DEMO_MODE=true`) |
+| **Admin 2** | `http://localhost:8080/admin2/signin` | **Username:** `admin2`<br>**Password:** your `ADMIN2_PASSWORD` | **Try demo mode** (needs `DEMO_MODE=true`) |
 | **Volunteer** | `http://localhost:8080/teacher/signin` | **User ID:** the ID the seed command prints (`Ensured Demo Volunteer: <id>`, for example `VOLD001`)<br>*(or register a new one)* | **Try demo mode** (needs `DEMO_MODE=true`) |
 
 ### Registration pages
