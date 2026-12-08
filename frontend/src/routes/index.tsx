@@ -8,7 +8,6 @@ import {
   House,
   Info,
   Linkedin,
-  MousePointerClick,
   ShieldCheck,
   Sparkles,
   UsersRound,
@@ -262,7 +261,9 @@ function HomePage() {
               <div className="lp-title-wrap">
                 <HeroBrush />
                 <h1 id="lp-title" className="lp-title">
-                  Jaago <em>Teaching</em> Portal
+                  <span className="lp-title-word">Jaago</span>{" "}
+                  <span className="lp-title-word">Teaching</span>{" "}
+                  <span className="lp-title-word">Portal</span>
                 </h1>
               </div>
               <p className="lp-lead">
@@ -282,9 +283,6 @@ function HomePage() {
             <div className="lp-scene">
               <ClassroomScene />
             </div>
-            <p className="lp-hint" aria-hidden="true">
-              <MousePointerClick size={16} /> Scroll down to choose your portal
-            </p>
           </section>
 
           <section

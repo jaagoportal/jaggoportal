@@ -17,8 +17,7 @@
   --lp-leaf-soft: #e5f2d9;
   --lp-sky: #2f7fae;
   --lp-sky-soft: #e1f0f8;
-  --lp-band: #d7e8f5;
-  --lp-band-ink: #1d5d85;
+  --lp-backdrop: #ede0c6;
   --lp-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --lp-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
   --lp-header-h: 76px;
@@ -154,10 +153,12 @@
 }
 
 /* ---------- hero ---------- */
-/* Blue band: sits behind the hero and carries the portal cards. While the
-   hero shrinks on scroll (useHeroShrink) the band shows around its edges. */
+/* Warm sand backdrop behind the hero only. While the hero shrinks on scroll
+   (useHeroShrink) it shows around the hero's edges; it fades back to cream
+   before the portal cards, so that section keeps its original look. */
 .lp-band {
-  background: linear-gradient(180deg, var(--lp-band) 0%, var(--lp-band) 78%, var(--lp-cream) 100%);
+  --lp-hero-h: calc(100svh - var(--lp-header-h));
+  background: linear-gradient(180deg, var(--lp-backdrop) 0, var(--lp-backdrop) var(--lp-hero-h), var(--lp-cream) calc(var(--lp-hero-h) + 5rem));
 }
 
 .lp-hero {
@@ -167,7 +168,7 @@
   flex-direction: column;
   overflow: clip;
   background: var(--lp-cream);
-  box-shadow: 0 28px 60px -34px rgb(29 93 133 / 0.45);
+  box-shadow: 0 28px 60px -34px rgb(94 35 80 / 0.35);
   transform-origin: 50% 0%;
 }
 
@@ -219,22 +220,23 @@
   height: 112%;
 }
 
+/* Same lettering as the Sanskrit tagline above it: Laila (a Devanagari-Latin
+   face) in plum, with a headline bar (shirorekha) along the top of each word. */
 .lp-title {
   position: relative;
   margin: 0;
-  font-family: var(--lp-serif);
-  font-size: clamp(2.7rem, 6.6vw, 5.4rem);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  color: var(--lp-ink);
-  font-variation-settings: "opsz" 144;
+  font-family: "Laila", var(--lp-serif);
+  font-size: clamp(2.6rem, 6.4vw, 5.2rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0;
+  color: var(--lp-plum);
 }
 
-.lp-title em {
-  font-style: italic;
-  font-weight: 500;
-  color: var(--lp-plum);
+.lp-title-word {
+  display: inline-block;
+  padding: 0 0.05em;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 0.28em / 100% 0.07em;
 }
 
 .lp-lead {
@@ -290,18 +292,6 @@
   color: var(--lp-plum);
 }
 
-.lp-hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0.7rem 0 0;
-  color: var(--lp-ink-3);
-  font-size: 0.85rem;
-  animation: lp-nudge 2.4s ease-in-out infinite;
-}
-
 /* floating doodles */
 .lp-stickers {
   position: absolute;
@@ -341,11 +331,9 @@
 .lp-portals {
   width: min(1200px, calc(100% - 2.5rem));
   margin: 0 auto;
-  padding: 4.5rem 0 4rem;
+  padding: 4rem 0 1rem;
   scroll-margin-top: var(--lp-header-h);
 }
-
-.lp-portals .lp-kicker { color: var(--lp-band-ink); }
 
 .lp-section-head {
   margin-bottom: 1.75rem;
@@ -381,7 +369,7 @@
   border: 1px solid var(--lp-line);
   border-radius: 20px;
   background: var(--lp-paper);
-  box-shadow: 0 1px 2px rgb(29 93 133 / 0.06);
+  box-shadow: 0 1px 2px rgb(94 35 80 / 0.05);
   opacity: 0;
   translate: 0 26px;
   transition: scale 0.35s var(--lp-spring), opacity 0.3s ease, box-shadow 0.3s, border-color 0.3s,
@@ -1309,11 +1297,6 @@
 @keyframes lp-float {
   0%, 100% { translate: 0 0; rotate: 0deg; }
   50% { translate: 0 -10px; rotate: 5deg; }
-}
-
-@keyframes lp-nudge {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 4px; }
 }
 
 /* ---------- responsive ---------- */
