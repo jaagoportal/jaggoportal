@@ -1,15 +1,19 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 
+from django.db import IntegrityError
+
 from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from config.throttling import FailClosedScopedRateThrottle
 from rest_framework.views import APIView
 
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import AccessToken
 
 from accounts.utils import ensure_teacher_volunteer_profile
+from config.integrity import is_unique_violation_of
 from admin2.models import VolunteerAccountStatus
 
 from .models import Teacher
@@ -31,8 +35,40 @@ class TeacherRegistrationView(generics.CreateAPIView):
         AllowAny
     ]
     # Rate limit for public auth endpoints (JAAGO-003).
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [FailClosedScopedRateThrottle]
     throttle_scope = "registration"
+
+    def perform_create(self, serializer):
+        # JAAGO-020: two requests with the same e-mail can both pass the
+        # serializer's "email is free" check. The database's unique constraint
+        # rejects the second one; answer that with the same 400 the check
+        # gives instead of a 500. serializer.save() runs in its own atomic
+        # block, which is already rolled back when the error reaches here.
+        # Any other database error is raised unchanged.
+        try:
+            serializer.save()
+        except IntegrityError as exc:
+            if is_unique_violation_of(
+                exc,
+                "teachers_teacher_email",
+            ):
+                raise ValidationError({
+                    "email": [
+                        "A teacher with this email already exists."
+                    ]
+                })
+
+            if is_unique_violation_of(
+                exc,
+                "auth_user_username",
+            ):
+                raise ValidationError({
+                    "email": [
+                        "An account with this email already exists."
+                    ]
+                })
+
+            raise
 
 
 # ============================================================
@@ -47,14 +83,51 @@ class TeacherLoginView(APIView):
         AllowAny
     ]
     # Rate limit for public auth endpoints (JAAGO-003).
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [FailClosedScopedRateThrottle]
     throttle_scope = "login"
+
+    @staticmethod
+    def _removed_response():
+        # Unchanged payload; the frontend uses ``access_request_allowed``.
+        return Response(
+            {
+                "error": (
+                    "Your volunteer account has "
+                    "been removed by Admin 2."
+                ),
+
+                "code":
+                    "VOLUNTEER_REMOVED",
+
+                "access_request_allowed":
+                    True,
+
+                "message": (
+                    "You must request permission "
+                    "from Admin 2 before you can "
+                    "access your volunteer dashboard."
+                ),
+            },
+            status=status.HTTP_403_FORBIDDEN
+        )
 
     def post(self, request):
 
         # ----------------------------------------------------
         # GET LOGIN DATA
         # ----------------------------------------------------
+
+        # A JSON body that is not an object (list, string, number, null)
+        # has no .get(); answer 400 instead of failing with a 500.
+        if not hasattr(request.data, "get"):
+
+            return Response(
+                {
+                    "error":
+                        "Invalid request body."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         user_id = request.data.get(
             "user_id",
@@ -81,12 +154,38 @@ class TeacherLoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        # PostgreSQL cannot store or compare NUL characters in text, so the
+        # lookup below would raise and answer 500. No valid ID contains one.
+        if "\x00" in user_id:
+
+            return Response(
+                {
+                    "error":
+                        "Invalid Teacher User ID."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
         if not password:
 
             return Response(
                 {
                     "error":
                         "Password is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # The password must be text. This is checked before the user ID is
+        # looked up, so the answer is the same for known and unknown IDs, and
+        # before any hashing (set_password / check_password raise TypeError on
+        # dicts, lists and numbers, which would be a 500).
+        if not isinstance(password, str):
+
+            return Response(
+                {
+                    "error":
+                        "Password must be text."
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
@@ -107,6 +206,10 @@ class TeacherLoginView(APIView):
 
         except Teacher.DoesNotExist:
 
+            # JAAGO-016: do the same password-hashing work as for a real
+            # account so response time does not reveal that the ID is unknown.
+            User().set_password(password)
+
             return Response(
                 {
                     "error":
@@ -116,23 +219,14 @@ class TeacherLoginView(APIView):
             )
 
         # ----------------------------------------------------
-        # CHECK ADMIN 2 ACCOUNT STATUS
+        # CHECK THE PASSWORD BEFORE REVEALING ANY ACCOUNT STATE
         # ----------------------------------------------------
         #
-        # IMPORTANT:
-        #
-        # If Admin 2 has removed this volunteer, do not
-        # allow normal login.
-        #
-        # Instead return a special code that the frontend
-        # can use to display:
-        #
-        # "Your account has been removed."
-        #
-        # "Request Access"
-        #
-        # The volunteer can then use the public
-        # request-access endpoint.
+        # JAAGO-016: a wrong password must get the same generic 401
+        # whether the volunteer is active, inactive, removed or does not
+        # exist. "Removed" / "inactive" are only reported to someone who
+        # proved they know the password, so the frontend's
+        # "Request Access" flow keeps working for the real volunteer.
         #
         # ----------------------------------------------------
 
@@ -144,32 +238,18 @@ class TeacherLoginView(APIView):
             .first()
         )
 
-        if (
+        removed = bool(
             account_status
             and account_status.status == "REMOVED"
-        ):
+        )
 
-            return Response(
-                {
-                    "error": (
-                        "Your volunteer account has "
-                        "been removed by Admin 2."
-                    ),
-
-                    "code":
-                        "VOLUNTEER_REMOVED",
-
-                    "access_request_allowed":
-                        True,
-
-                    "message": (
-                        "You must request permission "
-                        "from Admin 2 before you can "
-                        "access your volunteer dashboard."
-                    ),
-                },
-                status=status.HTTP_403_FORBIDDEN
-            )
+        invalid_login_response = Response(
+            {
+                "error":
+                    "Invalid Teacher User ID or password."
+            },
+            status=status.HTTP_401_UNAUTHORIZED
+        )
 
         # ----------------------------------------------------
         # EXISTING LEGACY VOLUNTEER
@@ -191,13 +271,13 @@ class TeacherLoginView(APIView):
                 teacher.password
             ):
 
-                return Response(
-                    {
-                        "error":
-                            "Invalid Teacher User ID or password."
-                    },
-                    status=status.HTTP_401_UNAUTHORIZED
-                )
+                return invalid_login_response
+
+            # Removed by Admin 2: report it (password is proven)
+            # and do not create a login account.
+            if removed:
+
+                return self._removed_response()
 
             # ------------------------------------------------
             # CREATE DJANGO AUTH USER
@@ -241,10 +321,27 @@ class TeacherLoginView(APIView):
             auth_user = teacher.auth_user
 
             # ------------------------------------------------
-            # CHECK DJANGO USER STATUS
+            # REMOVED OR INACTIVE ACCOUNT
+            # ------------------------------------------------
+            #
+            # authenticate() refuses inactive users even with the
+            # right password, so the password is checked directly
+            # here (one hash, as in the normal path). Only after it
+            # is correct is the account state reported.
+            #
             # ------------------------------------------------
 
-            if not auth_user.is_active:
+            if removed or not auth_user.is_active:
+
+                if not auth_user.check_password(
+                    password
+                ):
+
+                    return invalid_login_response
+
+                if removed:
+
+                    return self._removed_response()
 
                 return Response(
                     {
@@ -265,13 +362,7 @@ class TeacherLoginView(APIView):
 
             if authenticated_user is None:
 
-                return Response(
-                    {
-                        "error":
-                            "Invalid Teacher User ID or password."
-                    },
-                    status=status.HTTP_401_UNAUTHORIZED
-                )
+                return invalid_login_response
 
             # Use the authenticated user object.
             auth_user = authenticated_user
@@ -294,11 +385,10 @@ class TeacherLoginView(APIView):
         # GENERATE JWT
         # ----------------------------------------------------
 
-        refresh = RefreshToken.for_user(
+        # Access token only; there is no refresh endpoint (JAAGO-018).
+        access_token = AccessToken.for_user(
             auth_user
         )
-
-        access_token = refresh.access_token
 
         # ----------------------------------------------------
         # LOGIN SUCCESS RESPONSE
@@ -332,10 +422,6 @@ class TeacherLoginView(APIView):
                         access_token
                     ),
 
-                "refresh":
-                    str(
-                        refresh
-                    ),
             },
             status=status.HTTP_200_OK
         )

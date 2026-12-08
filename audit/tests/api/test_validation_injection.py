@@ -101,9 +101,13 @@ class ExcelFormulaInjectionTests(JaagoFixture):
         ws = load_workbook(io.BytesIO(b"".join(r.streaming_content) if r.streaming else r.content)).active
         formulas = [c.coordinate for row in ws.iter_rows() for c in row if c.data_type == "f"]
         self.assertEqual(formulas, [], f"formula cells exported: {formulas}")
-        values = [str(c.value) for row in ws.iter_rows() for c in row if c.value]
-        self.assertFalse(any(v.startswith(("=", "+", "-", "@")) for v in values
-                             if "HYPERLINK" in v or "SUM" in v))
+        # JAAGO-027: the text is kept exactly as entered (no apostrophe) and is
+        # stored as a text cell, so Excel cannot evaluate it as a formula.
+        payload = "@SUM(1+1)*cmd|' /C calc'!A0"
+        text_cells = {c.value: c for row in ws.iter_rows() for c in row if isinstance(c.value, str)}
+        for expected in (FORMULA, payload):
+            self.assertIn(expected, text_cells, "formula-like text was altered or missing")
+            self.assertEqual(text_cells[expected].data_type, "s", f"{expected!r} is not a text cell")
 
 
 class UploadTests(JaagoFixture):

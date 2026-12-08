@@ -46,16 +46,13 @@ class Student14DayHistoryView(APIView):
             .first()
         )
 
-        if not student:
+        # JAAGO-026: "no such student" and "not allowed to see this student"
+        # must look the same, or a volunteer could scan ids (404 vs 403)
+        # to learn which students exist.
+        if not student or not can_view_student(request, student):
             return Response(
                 {"error": "Student not found."},
                 status=status.HTTP_404_NOT_FOUND,
-            )
-
-        if not can_view_student(request, student):
-            return Response(
-                {"detail": CanViewStudentRecords.message},
-                status=status.HTTP_403_FORBIDDEN,
             )
 
         today = timezone.localdate()

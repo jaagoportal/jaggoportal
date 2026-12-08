@@ -73,7 +73,17 @@ class RoleMatrixTests(JaagoFixture):
 
     def test_student_records_denied_to_volunteer(self):
         """A volunteer assigned to Class 1 must not read a Class 4 student's record."""
-        self.check_denied(STUDENT_RECORDS, [self.vol_a.auth_user])
+        # JAAGO-026: another class's student is answered with 404, identical
+        # to an unknown student id, so ids cannot be enumerated. The
+        # class-independent leaderboard route keeps its 401/403 denial.
+        per_student = [r for r in STUDENT_RECORDS if "{sid}" in r[1]]
+        other = [r for r in STUDENT_RECORDS if "{sid}" not in r[1]]
+        client = self.as_user(self.vol_a.auth_user)
+        for method, path in per_student:
+            path = path.format(sid=self.student_4.id)
+            with self.subTest(user=self.vol_a.auth_user.username, path=path, method=method):
+                self.assertEqual(getattr(client, method)(path, {}, format="json").status_code, 404)
+        self.check_denied(other, [self.vol_a.auth_user])
 
     def test_student_records_denied_to_admin1(self):
         self.check_denied(STUDENT_RECORDS, [self.admin1])

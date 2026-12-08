@@ -18,7 +18,9 @@ import ClassroomScene from "../landing/ClassroomScene";
 import HeroBrush from "../landing/HeroBrush";
 import HeroStickers from "../landing/HeroStickers";
 import KnowUs from "../landing/KnowUs";
+import { studentCardAccess } from "../landing/studentCardAccess";
 import { useInView } from "../landing/useInView";
+import { tokenStorage } from "../services/tokenStorage";
 import "../landing/landing.css";
 
 type PortalLink = { label: string; to: string };
@@ -69,13 +71,11 @@ const portalChoices: {
     tag: "Students",
     title: "Student registration",
     points: ["Class A (LKG) to 10", "Instant roll number"],
-    description:
-      "Register a new learner in under a minute. Pick their class, add their school, and the portal issues a roll number straight away.",
-    action: "Register a student",
-    to: "/student/signup",
+    // Destination, wording and links depend on whether the visitor is signed in
+    // (JAAGO-029); this is the signed-out default that is rendered on the server.
+    ...studentCardAccess(),
     icon: GraduationCap,
     tone: "leaf",
-    links: [],
   },
   {
     key: "volunteer",
@@ -150,6 +150,20 @@ function HomePage() {
   const aboutRef = useRef<HTMLElement>(null);
   const [heroRef, heroInView] = useInView<HTMLElement>({ rootMargin: "80px", initial: true });
   const [portalsRef, portalsSeen] = useInView<HTMLElement>({ rootMargin: "-60px", once: true });
+  // Decided after mount: the page is server-rendered and has no localStorage there.
+  const [studentAccess, setStudentAccess] = useState(() => studentCardAccess());
+
+  useEffect(() => {
+    setStudentAccess(
+      studentCardAccess({
+        signedIn: Boolean(tokenStorage.getAccess()),
+        role: tokenStorage.getRole(),
+      }),
+    );
+  }, []);
+  const portalCards = portalChoices.map((choice) =>
+    choice.key === "student" ? { ...choice, ...studentAccess } : choice,
+  );
 
   // Underline the nav item for the section in view and tint the header once scrolled.
   useEffect(() => {
@@ -280,7 +294,7 @@ function HomePage() {
             <h2 id="lp-portals-title">Choose your portal</h2>
           </div>
           <div className="lp-card-grid">
-            {portalChoices.map(
+            {portalCards.map(
               ({ key, tag, title, points, description, action, to, icon: Icon, tone, links }) => (
                 <article className={`lp-card lp-tone-${tone}`} key={key}>
                   <div className="lp-card-head">

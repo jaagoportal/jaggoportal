@@ -63,7 +63,7 @@ class AuthenticationTests(APITestCase):
             response.data["tokens"]
         )
 
-        self.assertIn(
+        self.assertNotIn(
             "refresh",
             response.data["tokens"]
         )

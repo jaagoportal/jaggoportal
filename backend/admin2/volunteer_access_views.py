@@ -1,7 +1,7 @@
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from config.throttling import FailClosedScopedRateThrottle
 from rest_framework.views import APIView
 
 from teachers.models import Teacher
@@ -12,12 +12,19 @@ from .models import (
 )
 
 
+# Shown by the frontend as-is (it displays response.data.message).
+GENERIC_ACCESS_REQUEST_MESSAGE = (
+    "If this ID belongs to a removed volunteer account, your access "
+    "request has been sent to Admin 2."
+)
+
+
 class VolunteerRequestAccessView(APIView):
     permission_classes = [
         AllowAny
     ]
     # Rate limit for public auth endpoints (JAAGO-003).
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [FailClosedScopedRateThrottle]
     throttle_scope = "access_request"
 
     def post(self, request):
@@ -44,78 +51,44 @@ class VolunteerRequestAccessView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # JAAGO-023: this endpoint is public, so it must answer every
+        # well-formed request the same way. Different status codes or
+        # texts for "unknown ID", "account not removed", "request already
+        # pending" and "request created" would let anyone discover which
+        # volunteer IDs exist and which accounts were removed. The request
+        # is recorded only for a removed volunteer without a pending one;
+        # the caller cannot tell whether that happened.
         teacher = Teacher.objects.filter(
             user_id=user_id
         ).first()
-
-        if not teacher:
-            return Response(
-                {
-                    "detail":
-                        "Volunteer not found."
-                },
-                status=status.HTTP_404_NOT_FOUND,
-            )
 
         account_status = (
             VolunteerAccountStatus.objects
             .filter(volunteer=teacher)
             .first()
+            if teacher
+            else None
         )
 
-        if not account_status:
-            return Response(
-                {
-                    "detail":
-                        "Account status not configured."
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+        if account_status and account_status.status == "REMOVED":
+            already_pending = (
+                VolunteerAccessRequest.objects
+                .filter(
+                    volunteer=teacher,
+                    status="PENDING",
+                )
+                .exists()
             )
 
-        if account_status.status != "REMOVED":
-            return Response(
-                {
-                    "detail":
-                        "This account does not require "
-                        "Admin 2 permission."
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        existing = (
-            VolunteerAccessRequest.objects
-            .filter(
-                volunteer=teacher,
-                status="PENDING",
-            )
-            .first()
-        )
-
-        if existing:
-            return Response(
-                {
-                    # No serialized request here: this endpoint is
-                    # public and must not echo volunteer name or email
-                    # (JAAGO-008).
-                    "detail":
-                        "Access request already pending.",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        access_request = (
-            VolunteerAccessRequest.objects.create(
-                volunteer=teacher,
-                message=message,
-            )
-        )
+            if not already_pending:
+                VolunteerAccessRequest.objects.create(
+                    volunteer=teacher,
+                    message=message,
+                )
 
         return Response(
             {
-                "message":
-                    "Access request submitted.",
-                "request_id":
-                    access_request.id,
+                "message": GENERIC_ACCESS_REQUEST_MESSAGE,
             },
-            status=status.HTTP_201_CREATED,
+            status=status.HTTP_202_ACCEPTED,
         )

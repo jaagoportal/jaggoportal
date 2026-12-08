@@ -1,5 +1,7 @@
 import axios from "axios";
 
+import { tokenStorage } from "./tokenStorage.js";
+
 /* ============================================================
    BASE URLS
 
@@ -10,65 +12,22 @@ import axios from "axios";
        VITE_BACKEND_URL=https://your-backend.example.com
    ============================================================ */
 
-const BACKEND_URL =
-    import.meta.env.VITE_BACKEND_URL ||
-    "http://127.0.0.1:8000";
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://127.0.0.1:8000";
 
-const API_BASE_URL =
-    import.meta.env.VITE_API_BASE_URL ||
-    `${BACKEND_URL}/api`;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || `${BACKEND_URL}/api`;
 
-/* ============================================================
-   TOKEN STORAGE
-
-   The backend (accounts.LoginView / teachers.TeacherLoginView)
-   returns a SimpleJWT access + refresh pair. We keep them in
-   localStorage so a page refresh does not sign the user out.
-   ============================================================ */
-
-const ACCESS_TOKEN_KEY = "jaago_access_token";
-const REFRESH_TOKEN_KEY = "jaago_refresh_token";
-const ROLE_KEY = "jaago_role";
-const USER_KEY = "jaago_user";
-
-export const tokenStorage = {
-    getAccess: () => localStorage.getItem(ACCESS_TOKEN_KEY),
-    getRefresh: () => localStorage.getItem(REFRESH_TOKEN_KEY),
-    getRole: () => localStorage.getItem(ROLE_KEY),
-    getUser: () => {
-        const raw = localStorage.getItem(USER_KEY);
-        try {
-            return raw ? JSON.parse(raw) : null;
-        } catch {
-            return null;
-        }
-    },
-    setSession: ({ access, refresh, role, user }) => {
-        if (access) localStorage.setItem(ACCESS_TOKEN_KEY, access);
-        if (refresh) localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
-        if (role) localStorage.setItem(ROLE_KEY, role);
-        if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
-    },
-    setAccess: (access) => {
-        if (access) localStorage.setItem(ACCESS_TOKEN_KEY, access);
-    },
-    clear: () => {
-        localStorage.removeItem(ACCESS_TOKEN_KEY);
-        localStorage.removeItem(REFRESH_TOKEN_KEY);
-        localStorage.removeItem(ROLE_KEY);
-        localStorage.removeItem(USER_KEY);
-    },
-};
+// Re-exported so existing `import { tokenStorage } from "../services/api"` keeps working.
+export { tokenStorage };
 
 /* ============================================================
    AXIOS INSTANCE
    ============================================================ */
 
 const API = axios.create({
-    baseURL: API_BASE_URL,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: API_BASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 // Login requests must never carry a (possibly stale/expired) access
@@ -78,55 +37,47 @@ const API = axios.create({
 // "Given token not valid for any token type" before credentials are
 // ever checked.
 const isLoginEndpoint = (url) =>
-    Boolean(url) &&
-    (url.includes("/auth/login") ||
-        url.includes("/auth/demo-login") ||
-        url.includes("/teachers/login"));
+  Boolean(url) &&
+  (url.includes("/auth/login") ||
+    url.includes("/auth/demo-login") ||
+    url.includes("/teachers/login"));
 
 // Attach the JWT access token to every outgoing request except login.
 API.interceptors.request.use((config) => {
-    const token = tokenStorage.getAccess();
+  const token = tokenStorage.getAccess();
 
-    if (token && !isLoginEndpoint(config.url)) {
-        config.headers = config.headers || {};
-        config.headers.Authorization = `Bearer ${token}`;
-    }
+  if (token && !isLoginEndpoint(config.url)) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
 
-    return config;
+  return config;
 });
 
 /* ------------------------------------------------------------
    401 HANDLING
 
-   IMPORTANT: this backend does NOT expose a JWT refresh
-   endpoint (accounts/urls.py has no /auth/token/refresh/, and
-   SimpleJWT's TokenRefreshView is not wired into config/urls.py).
-   A refresh token is issued at login but there is currently no
-   server route to redeem it. Without changing the backend the
-   only correct behaviour on a 401 is to clear the stale session
-   so the app cleanly asks the user to sign in again, rather than
-   silently retrying against a nonexistent endpoint.
+   The backend issues an access token only and has no refresh
+   endpoint (JAAGO-018), so the only correct behaviour on a 401 is
+   to clear the stale session so the app cleanly asks the user to
+   sign in again, rather than retrying against a nonexistent route.
 
-   The access token itself lives for 30 minutes (SIMPLE_JWT
+   The access token lives for 30 minutes (SIMPLE_JWT
    ACCESS_TOKEN_LIFETIME in settings.py), so this only triggers
    once that window has passed.
    ------------------------------------------------------------ */
 
 API.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        const originalRequest = error.config;
+  (response) => response,
+  (error) => {
+    const originalRequest = error.config;
 
-        if (
-            error.response &&
-            error.response.status === 401 &&
-            !isLoginEndpoint(originalRequest?.url)
-        ) {
-            tokenStorage.clear();
-        }
-
-        return Promise.reject(error);
+    if (error.response && error.response.status === 401 && !isLoginEndpoint(originalRequest?.url)) {
+      tokenStorage.clear();
     }
+
+    return Promise.reject(error);
+  },
 );
 
 /* ============================================================
@@ -147,81 +98,77 @@ API.interceptors.response.use(
    ============================================================ */
 
 export const loginVolunteer = async (userId, password) => {
-    const response = await API.post("/teachers/login/", {
-        user_id: userId,
-        password,
-    });
+  const response = await API.post("/teachers/login/", {
+    user_id: userId,
+    password,
+  });
 
-    const data = response.data;
+  const data = response.data;
 
-    tokenStorage.setSession({
-        access: data.access,
-        refresh: data.refresh,
-        role: data.role || "TEACHER_VOLUNTEER",
-        user: {
-            user_id: data.user_id,
-            name: data.name,
-            email: data.email,
-            course: data.course,
-            subject: data.subject,
-        },
-    });
+  tokenStorage.setSession({
+    access: data.access,
+    role: data.role || "TEACHER_VOLUNTEER",
+    user: {
+      user_id: data.user_id,
+      name: data.name,
+      email: data.email,
+      course: data.course,
+      subject: data.subject,
+    },
+  });
 
-    return data;
+  return data;
 };
 
 export const loginWithUsername = async (username, password) => {
-    const response = await API.post("/auth/login/", {
-        username,
-        password,
-    });
+  const response = await API.post("/auth/login/", {
+    username,
+    password,
+  });
 
-    const data = response.data;
+  const data = response.data;
 
-    tokenStorage.setSession({
-        access: data.tokens?.access,
-        refresh: data.tokens?.refresh,
-        role: data.profile?.role,
-        user: data.user,
-    });
+  tokenStorage.setSession({
+    access: data.tokens?.access,
+    role: data.profile?.role,
+    user: data.user,
+  });
 
-    return data;
+  return data;
 };
 
 /* Demo mode: one-click sign in (backend must run with DEMO_MODE=true).
    role: "ADMIN1" | "ADMIN2" | "VOLUNTEER". Stores the session exactly like
    the matching normal login does. */
 export const loginDemo = async (role) => {
-    const response = await API.post("/auth/demo-login/", { role });
-    const data = response.data;
+  const response = await API.post("/auth/demo-login/", { role });
+  const data = response.data;
 
-    if (role === "VOLUNTEER") {
-        tokenStorage.setSession({
-            access: data.access,
-            refresh: data.refresh,
-            role: data.role || "TEACHER_VOLUNTEER",
-            user: {
-                user_id: data.user_id,
-                name: data.name,
-                email: data.email,
-                course: data.course,
-                subject: data.subject,
-            },
-        });
-    } else {
-        tokenStorage.setSession({
-            access: data.tokens?.access,
-            refresh: data.tokens?.refresh,
-            role: data.profile?.role,
-            user: data.user,
-        });
-    }
+  if (role === "VOLUNTEER") {
+    tokenStorage.setSession({
+      access: data.access,
+      role: data.role || "TEACHER_VOLUNTEER",
+      user: {
+        user_id: data.user_id,
+        name: data.name,
+        email: data.email,
+        course: data.course,
+        subject: data.subject,
+      },
+    });
+  } else {
+    tokenStorage.setSession({
+      access: data.tokens?.access,
+      role: data.profile?.role,
+      user: data.user,
+    });
+  }
 
-    return data;
+  return data;
 };
 
 export const logout = () => {
-    tokenStorage.clear();
+  tokenStorage.clear();
 };
 
 export const getCurrentRole = () => tokenStorage.getRole();
@@ -237,19 +184,19 @@ export const isAuthenticated = () => Boolean(tokenStorage.getAccess());
    ============================================================ */
 
 export const getMediaUrl = (url) => {
-    if (!url) {
-        return "";
-    }
+  if (!url) {
+    return "";
+  }
 
-    if (url.startsWith("http://") || url.startsWith("https://")) {
-        return url;
-    }
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    return url;
+  }
 
-    if (url.startsWith("/")) {
-        return BACKEND_URL + url;
-    }
+  if (url.startsWith("/")) {
+    return BACKEND_URL + url;
+  }
 
-    return `${BACKEND_URL}/${url}`;
+  return `${BACKEND_URL}/${url}`;
 };
 
 export { BACKEND_URL, API_BASE_URL };

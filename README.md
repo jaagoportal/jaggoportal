@@ -2,8 +2,8 @@
 
 The Jaago Teaching Portal runs the day-to-day work of the Jaago teaching programme: registering students and volunteers, taking daily attendance, assigning classes, checking homework, and keeping track of volunteer XP, cautions and access requests.
 
-![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933)
-![Python](https://img.shields.io/badge/Python-3.10--3.12-3776AB)
+![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-339933)
+![Python](https://img.shields.io/badge/Python-see%20Django%206.1%20docs-3776AB)
 ![Django](https://img.shields.io/badge/Django-6.1.1-092E20)
 ![React](https://img.shields.io/badge/React-19.2.0-61DAFB)
 ![TanStack Start](https://img.shields.io/badge/TanStack%20Start-1.168.32-FF4154)
@@ -120,8 +120,8 @@ The Alerts tab shows a count of open items.
 
 ## Prerequisites
 
-- Node.js **18 or higher**
-- Python **3.10, 3.11, or 3.12** recommended
+- Node.js **22.12 or higher** (required by `@tanstack/react-start`, see `frontend/package-lock.json`)
+- Python: a version supported by Django 6.1.1 (see the [Django 6.1 release notes](https://docs.djangoproject.com/en/6.1/releases/6.1/); this project does not state its own minimum)
 - PostgreSQL if `USE_SQLITE=false` or omitted
 - npm
 
@@ -139,6 +139,8 @@ npm run dev
 
 The frontend is available at `http://localhost:8080`.
 
+> **Package manager:** npm is the official package manager for the frontend. Install from the committed `package-lock.json` (`npm ci` for a clean, reproducible install; `npm install` only when you intend to change dependencies, and then commit the updated `package-lock.json`). Do not use bun, yarn or pnpm. `frontend/bun.lock` and `frontend/bunfig.toml` are leftovers from the Lovable project template; they are not maintained, `bun.lock` is out of date relative to `package.json`, and neither is used by the documented build.
+
 2. Start the backend in a second terminal:
 
 ```powershell
@@ -151,7 +153,7 @@ pip install -r requirements.txt
 # Create backend/.env before starting Django.
 # SECRET_KEY and database settings are required as applicable.
 python manage.py migrate        # also applies the Class A (LKG) and Class 1-10 migrations
-python manage.py seed_demo_data
+python manage.py seed_demo_data   # local development only: refuses to run unless DEBUG=true
 python manage.py runserver
 ```
 
@@ -161,7 +163,9 @@ The backend is available at `http://127.0.0.1:8000/`.
 
 ## Demo Accounts and Sign-in URLs
 
-`python manage.py seed_demo_data` creates or updates these accounts:
+> **Local development only.** `python manage.py seed_demo_data` runs **only when `DEBUG=true`**. With `DEBUG=false` (staging, production or any deployment with real data) it stops with an error before reading or writing anything, even if `ADMIN1_PASSWORD`/`ADMIN2_PASSWORD` are set. The `admin123` password below is a well-known local-development default: **never use it, or create accounts with it, in staging or production.** Create real administrators with `python manage.py bootstrap_admins` and strong passwords supplied through environment variables.
+
+With `DEBUG=true`, `python manage.py seed_demo_data` creates or updates these accounts:
 
 | Role | Sign-in URL | Credentials |
 |---|---|---|
@@ -169,7 +173,7 @@ The backend is available at `http://127.0.0.1:8000/`.
 | Admin 2 | `http://localhost:8080/admin2/signin` | Username: `admin2`; Password: `admin123` |
 | Volunteer | `http://localhost:8080/teacher/signin` | The seed creates a demo volunteer with a generated `VOLD###`-style user ID and an unusable password; use one-click demo sign-in when `DEMO_MODE=true` |
 
-The seed command creates Admin 1 and Admin 2 accounts using `ADMIN1_USERNAME`/`ADMIN1_PASSWORD` and `ADMIN2_USERNAME`/`ADMIN2_PASSWORD` environment variables, falling back to `admin1`/`admin123` and `admin2`/`admin123`.
+The seed command creates Admin 1 and Admin 2 accounts using `ADMIN1_USERNAME`/`ADMIN1_PASSWORD` and `ADMIN2_USERNAME`/`ADMIN2_PASSWORD` environment variables, falling back to `admin1`/`admin123` and `admin2`/`admin123` (local development defaults only; the fallback is reachable only because the command itself requires `DEBUG=true`).
 
 Registration pages:
 
@@ -184,8 +188,14 @@ No `.env.example` file was found in the repository. The following variables are 
 |---|---|---|
 | `SECRET_KEY` | Django signing secret | No default; required |
 | `DEBUG` | Enable Django debug behavior | `False` |
-| `DEMO_MODE` | Enable one-click demo login | `False` |
+| `DEMO_MODE` | Enable one-click demo login. **Gives anyone passwordless Admin 2 access; never enable on a deployment with real data** | `False` |
+| `ALLOW_DEMO_IN_PRODUCTION` | Required in addition to `DEMO_MODE=true` when `DEBUG=false`; otherwise startup is refused. Only for the isolated public demo deployment | `False` |
 | `ALLOWED_HOSTS` | Comma-separated Django allowed hosts | Empty |
+| `SECURE_HSTS_SECONDS` | Strict-Transport-Security max-age in seconds (only when `DEBUG=false`). Raise it only after HTTPS is confirmed; `0` disables it | `3600` |
+| `SECURE_HSTS_INCLUDE_SUBDOMAINS` | Add `includeSubDomains` to HSTS. Enable only if every subdomain serves HTTPS | `false` |
+| `SECURE_HSTS_PRELOAD` | Add `preload` to HSTS. Hard to undo; enable only when you intend to join browser preload lists | `false` |
+| `SECURE_SSL_REDIRECT` | Redirect HTTP to HTTPS (only when `DEBUG=false`). Enable once HTTPS works | `false` |
+| `SECURE_PROXY_SSL_HEADER_NAME` | Header (e.g. `X-Forwarded-Proto`) your own trusted TLS-terminating proxy sets and overwrites on every request. Leave unset otherwise; with `SECURE_SSL_REDIRECT=true` behind such a proxy it is required to avoid a redirect loop | unset |
 | `USE_SQLITE` | Use SQLite instead of PostgreSQL | `False` |
 | `DB_NAME` | PostgreSQL database name | `jaago_portal` |
 | `DB_USER` | PostgreSQL username | `postgres` |
@@ -196,10 +206,10 @@ No `.env.example` file was found in the repository. The following variables are 
 | `JAAGO_EMAIL_PASSWORD` | Gmail SMTP password | Empty |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated frontend origins | `http://localhost:8080` |
 | `JAAGO_FRONTEND_RESET_URL` | Frontend password-reset base URL | `http://localhost:8080/reset-password` |
-| `ADMIN1_USERNAME` | Seed/Bootstrap Admin 1 username | `admin1` in `seed_demo_data` |
-| `ADMIN1_PASSWORD` | Seed/Bootstrap Admin 1 password | `admin123` in `seed_demo_data` |
-| `ADMIN2_USERNAME` | Seed/Bootstrap Admin 2 username | `admin2` in `seed_demo_data` |
-| `ADMIN2_PASSWORD` | Seed/Bootstrap Admin 2 password | `admin123` in `seed_demo_data` |
+| `ADMIN1_USERNAME` | Seed/Bootstrap Admin 1 username | `admin1` in `seed_demo_data` (local `DEBUG=true` only); no default in `bootstrap_admins` |
+| `ADMIN1_PASSWORD` | Seed/Bootstrap Admin 1 password | `admin123` in `seed_demo_data` (local `DEBUG=true` only; never use in staging or production); no default in `bootstrap_admins` |
+| `ADMIN2_USERNAME` | Seed/Bootstrap Admin 2 username | `admin2` in `seed_demo_data` (local `DEBUG=true` only); no default in `bootstrap_admins` |
+| `ADMIN2_PASSWORD` | Seed/Bootstrap Admin 2 password | `admin123` in `seed_demo_data` (local `DEBUG=true` only; never use in staging or production); no default in `bootstrap_admins` |
 | `SUPERUSER_USERNAME` | Django superuser username | No default |
 | `SUPERUSER_EMAIL` | Django superuser email | Empty |
 | `SUPERUSER_PASSWORD` | Django superuser password | No default |
@@ -234,7 +244,7 @@ Run these in `backend/`:
 |---|---|
 | `python manage.py migrate` | Apply database migrations |
 | `python manage.py runserver` | Start the Django development server |
-| `python manage.py seed_demo_data` | Seed courses, subjects, Admin 1/2 accounts and a demo volunteer |
+| `python manage.py seed_demo_data` | Seed courses, subjects, Admin 1/2 accounts and a demo volunteer (local development only; refuses to run unless `DEBUG=true`) |
 | `python manage.py bootstrap_admins` | Create or update Admin 1 and Admin 2 from environment variables |
 | `python manage.py bootstrap_superuser` | Create or update the Django superuser from environment variables |
 | `python manage.py test_real_email` | Send a real Gmail SMTP test email |
@@ -264,7 +274,8 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the complete endpoint and route ref
 - **"Network Error" when signing in:** the page's address must be listed in `CORS_ALLOWED_ORIGINS` (for example `http://localhost:8081` if your dev server moved to that port). Restart Django after editing `.env`.
 - **Classes look wrong after switching branches:** run `python manage.py migrate` so students use the new Class A (LKG) and Class 1-10 groups. Take a backup of the database first.
 - **Animations do not move:** check the pause/play button in the bottom-left corner of the page.
-- **Demo login returns unavailable:** Set `DEMO_MODE=true` in `backend/.env`, restart Django, and run `python manage.py seed_demo_data`.
+- **Django admin login returns 429 ("Too many failed login attempts") or 503:** `/admin/login/` is rate-limited (JAAGO-025). Each login submission that will really reach the password check (valid CSRF token, non-empty username and password) reserves a slot *before* the password is checked; empty, username-only and CSRF-rejected POSTs use none: at most **10 attempts per minute per client IP** and **5 per 15 minutes per username**. Failed attempts keep their slot, successful logins give it back, and anything over the limit gets HTTP 429 (a custom admin login form is caught by a first-in-line authentication backend instead, which refuses the attempt before any password check and shows the usual generic login error). Keep `AdminLoginReservationBackend` as the first entry of `AUTHENTICATION_BACKENDS`; startup fails otherwise. Wait for the window to pass. Notes: (1) the counters need a cache with atomic operations; the default `LocMemCache` works for local or single-process use only: it is **per process**, and its bounded size (300 entries by default) can **evict rate-limit counters under cache pressure**, so it is not reliable shared enforcement. Multi-worker production deployments need a shared atomic cache such as Redis (`django.core.cache.backends.redis.RedisCache`) or Memcached (`PyMemcacheCache`/`PyLibMCCache`); `DummyCache`, `DatabaseCache` and `FileBasedCache` are rejected at startup, and HTTP 503 means the cache is unavailable or unsupported. Another backend can be allowed explicitly with the Django setting `ADMIN_LOGIN_EXTRA_ATOMIC_CACHE_BACKENDS` (a tuple of dotted class paths). This is a **security-sensitive override** that skips the built-in allowlist: a `SECURITY WARNING` is logged at startup, and **you are responsible for verifying** that the backend has atomic `add`/`incr`/`decr`, preserves counter expiry, and behaves correctly under concurrent requests and across all workers. An unverified backend can silently disable the brute-force protection. (2) The IP is the connecting address (`REMOTE_ADDR`), never `X-Forwarded-For`; behind a reverse proxy every user shares the proxy's IP limit, so configure proxy handling carefully. (3) Anyone who knows a staff username can lock that account out of `/admin/` for up to 15 minutes. Failed logins are logged on the `jaago.security.admin_login` logger (username and IP only, never the password). Proxy and cache setup on real deployments has not been verified.
+- **Demo login returns unavailable:** Set `DEMO_MODE=true` in `backend/.env`, restart Django, and run `python manage.py seed_demo_data` (local development only: it refuses to run unless `DEBUG=true`). With `DEBUG=false` Django refuses to start unless `ALLOW_DEMO_IN_PRODUCTION=true` is also set; use that only on the isolated public demo deployment, never on a deployment with real data. `seed_demo_data` cannot be run with `DEBUG=false`, so a deployment with `DEBUG=false` has to be prepared by another route; `DEMO_MODE` does not change this.
 - **Email or attachment failures:** Configure `JAAGO_EMAIL_PASSWORD`, `RESEND_API_KEY`, or `RESEND_FROM_EMAIL` where the relevant delivery path requires them.
 
 ## Documentation Links

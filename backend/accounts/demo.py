@@ -15,9 +15,9 @@ from django.contrib.auth.models import User
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from config.throttling import FailClosedScopedRateThrottle
 from rest_framework.views import APIView
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import AccessToken
 
 from .models import UserProfile
 from .serializers import UserProfileSerializer
@@ -46,8 +46,8 @@ def _demo_user(username, first_name, last_name, email=""):
 
 
 def _tokens(user):
-    refresh = RefreshToken.for_user(user)
-    return {"refresh": str(refresh), "access": str(refresh.access_token)}
+    # Access token only; there is no refresh endpoint (JAAGO-018).
+    return {"access": str(AccessToken.for_user(user))}
 
 
 def _demo_volunteer():
@@ -95,7 +95,7 @@ class DemoLoginView(APIView):
 
     permission_classes = [AllowAny]
     # Rate limit for public auth endpoints (JAAGO-003).
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [FailClosedScopedRateThrottle]
     throttle_scope = "login"
     authentication_classes = []
 
@@ -143,7 +143,6 @@ class DemoLoginView(APIView):
                     "subject": teacher.subject.name,
                     "role": profile.role,
                     "access": tokens["access"],
-                    "refresh": tokens["refresh"],
                 }
             )
 

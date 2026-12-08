@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { withSecurityHeaders } from "./lib/securityHeaders";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -44,18 +45,33 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// JAAGO-012: add security headers to every production response. Skipped under the
+// Vite dev server so editor previews that embed the app in a frame keep working.
+// A deployment that must be framed can set JAAGO_FRAME_ANCESTORS (for example
+// "'self' https://example.com"); the default forbids all framing.
+function applySecurityHeaders(response: Response, env: unknown): Response {
+  if (import.meta.env.DEV) return response;
+  const configured =
+    (env as { JAAGO_FRAME_ANCESTORS?: string } | null | undefined)?.JAAGO_FRAME_ANCESTORS ??
+    (typeof process !== "undefined" ? process.env?.["JAAGO_FRAME_ANCESTORS"] : undefined);
+  return withSecurityHeaders(response, configured);
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return applySecurityHeaders(await normalizeCatastrophicSsrResponse(response), env);
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      return applySecurityHeaders(
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+        env,
+      );
     }
   },
 };

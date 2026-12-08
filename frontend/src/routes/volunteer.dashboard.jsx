@@ -21,7 +21,11 @@ export const Route = createFileRoute("/volunteer/dashboard")({
 
 function VolunteerDashboard() {
   const navigate = useNavigate();
-  const cachedUser = getCurrentUser();
+
+  // The stored user lives in localStorage, which does not exist during server
+  // rendering (JAAGO-022). Start empty (the same on the server and on the first
+  // client render) and read it after mount, in the effect below.
+  const [cachedUser, setCachedUser] = useState(null);
 
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -47,6 +51,11 @@ function VolunteerDashboard() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const stored = getCurrentUser();
+    setCachedUser(stored && typeof stored === "object" ? stored : null);
+  }, []);
 
   useEffect(() => {
     loadDashboard();

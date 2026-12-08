@@ -12,10 +12,10 @@ logger = logging.getLogger(__name__)
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from config.throttling import FailClosedScopedRateThrottle
 from rest_framework.views import APIView
 
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import AccessToken
 
 from .serializers import (
     LoginSerializer,
@@ -27,11 +27,13 @@ from .utils import get_user_profile
 
 
 def get_tokens_for_user(user):
-    """Generate JWT access and refresh tokens for a user."""
-    refresh = RefreshToken.for_user(user)
+    """Generate a JWT access token for a user.
+
+    No refresh token is issued: the API has no refresh endpoint to redeem
+    one (JAAGO-018), so users sign in again when the access token expires.
+    """
     return {
-        "refresh": str(refresh),
-        "access": str(refresh.access_token),
+        "access": str(AccessToken.for_user(user)),
     }
 
 
@@ -40,7 +42,7 @@ class LoginView(APIView):
 
     permission_classes = [AllowAny]
     # Rate limit for public auth endpoints (JAAGO-003).
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [FailClosedScopedRateThrottle]
     throttle_scope = "login"
 
     def post(self, request):
@@ -104,7 +106,7 @@ class PasswordResetRequestView(APIView):
 
     permission_classes = [AllowAny]
     # Rate limit for public auth endpoints (JAAGO-003).
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [FailClosedScopedRateThrottle]
     throttle_scope = "password_reset"
 
     def post(self, request):
@@ -173,7 +175,7 @@ class PasswordResetConfirmView(APIView):
 
     permission_classes = [AllowAny]
     # Rate limit for public auth endpoints (JAAGO-003).
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [FailClosedScopedRateThrottle]
     throttle_scope = "password_reset"
 
     def post(self, request, uidb64, token):

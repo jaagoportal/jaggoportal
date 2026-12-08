@@ -21,6 +21,8 @@ npm i
 npm run dev
 ```
 
+npm is the official package manager for this project: `package-lock.json` is authoritative (use `npm ci` for a clean, reproducible install). Do not use bun, yarn or pnpm; `bun.lock` and `bunfig.toml` are unmaintained leftovers from the Lovable template.
+
 ## Built with
 
 - TanStack Start

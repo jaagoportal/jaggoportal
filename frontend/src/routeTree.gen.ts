@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as Admin2RouteImport } from './routes/admin2'
-import { Route as ToolkitRouteImport } from './routes/toolkit'
 import { Route as Admin1AttendanceDashboardRouteImport } from './routes/admin1.attendance-dashboard'
 import { Route as Admin1ForgotPasswordRouteImport } from './routes/admin1.forgot-password'
 import { Route as Admin1HistoryRouteImport } from './routes/admin1.history'
@@ -54,11 +53,6 @@ const IndexRoute = IndexRouteImport.update({
 const Admin2Route = Admin2RouteImport.update({
   id: '/admin2',
   path: '/admin2',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ToolkitRoute = ToolkitRouteImport.update({
-  id: '/toolkit',
-  path: '/toolkit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Admin1AttendanceDashboardRoute =
@@ -231,7 +225,6 @@ const ResetPasswordUidTokenRoute = ResetPasswordUidTokenRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin2': typeof Admin2RouteWithChildren
-  '/toolkit': typeof ToolkitRoute
   '/admin1/attendance-dashboard': typeof Admin1AttendanceDashboardRoute
   '/admin1/forgot-password': typeof Admin1ForgotPasswordRoute
   '/admin1/history': typeof Admin1HistoryRoute
@@ -268,7 +261,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/toolkit': typeof ToolkitRoute
   '/admin1/attendance-dashboard': typeof Admin1AttendanceDashboardRoute
   '/admin1/forgot-password': typeof Admin1ForgotPasswordRoute
   '/admin1/history': typeof Admin1HistoryRoute
@@ -307,7 +299,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin2': typeof Admin2RouteWithChildren
-  '/toolkit': typeof ToolkitRoute
   '/admin1/attendance-dashboard': typeof Admin1AttendanceDashboardRoute
   '/admin1/forgot-password': typeof Admin1ForgotPasswordRoute
   '/admin1/history': typeof Admin1HistoryRoute
@@ -347,7 +338,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin2'
-    | '/toolkit'
     | '/admin1/attendance-dashboard'
     | '/admin1/forgot-password'
     | '/admin1/history'
@@ -384,7 +374,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/toolkit'
     | '/admin1/attendance-dashboard'
     | '/admin1/forgot-password'
     | '/admin1/history'
@@ -422,7 +411,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin2'
-    | '/toolkit'
     | '/admin1/attendance-dashboard'
     | '/admin1/forgot-password'
     | '/admin1/history'
@@ -461,7 +449,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   Admin2Route: typeof Admin2RouteWithChildren
-  ToolkitRoute: typeof ToolkitRoute
   Admin1AttendanceDashboardRoute: typeof Admin1AttendanceDashboardRoute
   Admin1ForgotPasswordRoute: typeof Admin1ForgotPasswordRoute
   Admin1HistoryRoute: typeof Admin1HistoryRoute
@@ -494,13 +481,6 @@ declare module '@tanstack/react-router' {
       path: '/admin2'
       fullPath: '/admin2'
       preLoaderRoute: typeof Admin2RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/toolkit': {
-      id: '/toolkit'
-      path: '/toolkit'
-      fullPath: '/toolkit'
-      preLoaderRoute: typeof ToolkitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin1/attendance-dashboard': {
@@ -783,7 +763,6 @@ const Admin2RouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   Admin2Route: Admin2RouteWithChildren,
-  ToolkitRoute: ToolkitRoute,
   Admin1AttendanceDashboardRoute: Admin1AttendanceDashboardRoute,
   Admin1ForgotPasswordRoute: Admin1ForgotPasswordRoute,
   Admin1HistoryRoute: Admin1HistoryRoute,

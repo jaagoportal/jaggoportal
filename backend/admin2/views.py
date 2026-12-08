@@ -4,7 +4,11 @@ import textwrap
 from datetime import timedelta
 from django.shortcuts import get_object_or_404
 from django.core.mail import EmailMessage
-from django.db import transaction
+from django.core.exceptions import (
+    NON_FIELD_ERRORS,
+    ValidationError as DjangoValidationError,
+)
+from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.utils import timezone
 from django.http import HttpResponse
@@ -15,6 +19,7 @@ import base64
 from PIL import Image, ImageDraw, ImageFont
 
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import (
     FormParser,
     JSONParser,
@@ -25,6 +30,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdmin2
+from config.integrity import is_unique_violation_of
 from attendance.models import (
     StudentAttendance,
     VolunteerAttendance,
@@ -383,6 +389,32 @@ class AssignmentHistoryView(Admin2BaseView):
             }
         )
 
+DUPLICATE_ASSIGNMENT_MESSAGE = (
+    "This volunteer already has an assignment for tomorrow."
+)
+
+
+def is_duplicate_assignment_error(exc):
+    """
+    True only for the model-validation error "this volunteer already has an
+    assignment on this date" (the unique volunteer + assignment_date check
+    that full_clean() runs). Any other validation error returns False.
+    """
+    errors = getattr(exc, "error_dict", None)
+
+    if not errors or set(errors) != {NON_FIELD_ERRORS}:
+        return False
+
+    items = errors[NON_FIELD_ERRORS]
+
+    return bool(items) and all(
+        item.code == "unique_together"
+        and tuple((item.params or {}).get("unique_check", ()))
+        == ("volunteer", "assignment_date")
+        for item in items
+    )
+
+
 class SendAssignmentView(Admin2BaseView):
     parser_classes = [
         MultiPartParser,
@@ -390,8 +422,43 @@ class SendAssignmentView(Admin2BaseView):
         JSONParser,
     ]
 
-    @transaction.atomic
     def post(self, request):
+        """
+        JAAGO-020: the serializer's "no assignment for this volunteer and day"
+        check and the insert are not one atomic step, so two requests can both
+        pass it. The database rejects the second insert; that error is caught
+        here, after the atomic block has rolled back (so no e-mail was sent
+        for it), and answered with the same 400 the check gives. Any other
+        database error is raised unchanged.
+
+        The same duplicate can also show up earlier, as the validation error
+        full_clean() raises when the other request has already committed by
+        then; that one specific error gets the same 400. Other validation
+        errors are raised unchanged.
+        """
+        try:
+            return self._send_assignment(request)
+        except DjangoValidationError as exc:
+            if is_duplicate_assignment_error(exc):
+                raise ValidationError({
+                    "volunteer": [DUPLICATE_ASSIGNMENT_MESSAGE]
+                })
+
+            raise
+        except IntegrityError as exc:
+            if is_unique_violation_of(
+                exc,
+                "unique_volunteer_assignment_per_day",
+                "admin2_volunteerassignment_volunteer_id",
+            ):
+                raise ValidationError({
+                    "volunteer": [DUPLICATE_ASSIGNMENT_MESSAGE]
+                })
+
+            raise
+
+    @transaction.atomic
+    def _send_assignment(self, request):
         serializer = SendAssignmentSerializer(
             data=request.data
         )
@@ -1013,18 +1080,28 @@ class DailyReportPNGView(Admin2BaseView):
         return response
 
 
-FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
-
-
 def excel_safe(value):
-    """Keep user text as plain text in Excel (JAAGO-009).
+    """Return ``value`` unchanged.
 
-    Volunteer names and instructions are user-controlled; a leading
-    =, +, -, @, tab or CR would make Excel treat them as a formula.
+    Kept only so existing imports keep working. Formula protection no longer
+    rewrites the text (that left a visible leading apostrophe, JAAGO-027);
+    string cells are stored as text cells instead, see ``append_text_row``.
     """
-    if isinstance(value, str) and value.startswith(FORMULA_PREFIXES):
-        return "'" + value
     return value
+
+
+def append_text_row(worksheet, values):
+    """Append a row, storing every string explicitly as a text cell.
+
+    openpyxl turns a string starting with ``=`` into a formula cell. Forcing
+    the cell's data type to ``"s"`` keeps the exact original text (including
+    values starting with =, +, -, @, tab or CR) as plain text that Excel never
+    evaluates. Non-string values are left as they are.
+    """
+    worksheet.append(list(values))
+    for cell in worksheet[worksheet.max_row]:
+        if isinstance(cell.value, str):
+            cell.data_type = "s"
 
 
 class AssignmentExcelExportView(Admin2BaseView):
@@ -1146,7 +1223,7 @@ class AssignmentExcelExportView(Admin2BaseView):
             cell.alignment = Alignment(horizontal="center")
 
         for assignment in assignments:
-            worksheet.append([excel_safe(value) for value in [
+            append_text_row(worksheet, [
                 assignment.assignment_date.isoformat(),
                 assignment.get_assigned_class_display(),
                 assignment.volunteer.name,
@@ -1165,7 +1242,7 @@ class AssignmentExcelExportView(Admin2BaseView):
                     if assignment.email_sent_at
                     else ""
                 ),
-            ]])
+            ])
 
         widths = {
             "A": 14,

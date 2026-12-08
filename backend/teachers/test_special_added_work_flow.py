@@ -552,14 +552,16 @@ class SpecialAddedWorkFlowTests(TestCase):
             format="json",
         )
 
+        # Another class's student looks exactly like an unknown student
+        # (student-id enumeration fix), so this is a 404, not a 403.
         self.assertEqual(
             response.status_code,
-            status.HTTP_403_FORBIDDEN,
+            status.HTTP_404_NOT_FOUND,
         )
 
         self.assertEqual(
-            response.json()["code"],
-            "STUDENT_CLASS_MISMATCH",
+            response.json(),
+            {"error": "Student not found."},
         )
 
         self.assertFalse(

@@ -25,6 +25,7 @@ from .serializers import (
 
 from teachers.models import SpecialAddedWorkAccess
 from django.shortcuts import get_object_or_404
+from django.http import Http404
 
 from accounts.permissions import IsAdmin2
 from .permissions import CanViewStudentRecords, can_view_student
@@ -227,10 +228,12 @@ class StudentXPView(RetrieveAPIView):
     def get_object(self):
         student_id = self.kwargs["student_id"]
 
-        student = get_object_or_404(Student, id=student_id)
+        student = Student.objects.filter(id=student_id).first()
 
-        if not can_view_student(self.request, student):
-            raise PermissionDenied(CanViewStudentRecords.message)
+        # JAAGO-026: an unknown id and a student this caller may not see get
+        # the same 404, so ids cannot be enumerated (previously 404 vs 403).
+        if student is None or not can_view_student(self.request, student):
+            raise Http404("No Student matches the given query.")
 
         return student
 

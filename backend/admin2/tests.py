@@ -716,9 +716,10 @@ class Admin2BackendTests(TestCase):
             format="json",
         )
 
+        # JAAGO-023: the public endpoint answers every request the same way.
         self.assertEqual(
             response.status_code,
-            201,
+            202,
         )
 
         self.assertTrue(
@@ -753,9 +754,19 @@ class Admin2BackendTests(TestCase):
             format="json",
         )
 
+        # JAAGO-023: same generic answer as a first request, but no second
+        # pending request is created.
         self.assertEqual(
             response.status_code,
-            400,
+            202,
+        )
+
+        self.assertEqual(
+            VolunteerAccessRequest.objects.filter(
+                volunteer=self.volunteer,
+                status="PENDING",
+            ).count(),
+            1,
         )
 
     # =========================================================

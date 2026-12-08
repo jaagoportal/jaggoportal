@@ -28,11 +28,16 @@ class SeedDefaultPasswordTests(TestCase):
 
 
 class ExcelSafeTests(TestCase):
-    """JAAGO-009: formula prefixes are neutralised, other values untouched."""
+    """JAAGO-009/027: excel_safe no longer rewrites text.
+
+    Formula protection is done by storing exported strings as text cells
+    (admin2.views.append_text_row), so the helper is a pass-through kept for
+    import compatibility and must not add a visible apostrophe.
+    """
 
     def test_prefixes(self):
         for value in ("=1+1", "+1", "-1", "@SUM(A1)", "\tx", "\rx"):
-            self.assertEqual(excel_safe(value), "'" + value)
+            self.assertEqual(excel_safe(value), value)
 
     def test_plain_values_unchanged(self):
         for value in ("Volunteer Alpha", "2026-12-03", 5, None, ""):

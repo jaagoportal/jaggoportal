@@ -15,7 +15,7 @@ class LoginContractTests(JaagoFixture):
         self.assertEqual(r.status_code, 200)
         body = r.json()
         self.assertIn("access", body["tokens"])
-        self.assertIn("refresh", body["tokens"])
+        self.assertNotIn("refresh", body["tokens"])  # JAAGO-018: access token only
         self.assertEqual(body["profile"]["role"], "ADMIN2")
         self.assertIn("username", body["user"])
 
@@ -23,8 +23,9 @@ class LoginContractTests(JaagoFixture):
         r = APIClient().post("/api/teachers/login/", {"user_id": "AUDA001", "password": PW}, format="json")
         self.assertEqual(r.status_code, 200)
         body = r.json()
-        for key in ("access", "refresh", "role", "user_id", "name"):
+        for key in ("access", "role", "user_id", "name"):
             self.assertIn(key, body)
+        self.assertNotIn("refresh", body)  # JAAGO-018: access token only
         self.assertEqual(body["role"], "TEACHER_VOLUNTEER")
 
     @override_settings(DEMO_MODE=True)
