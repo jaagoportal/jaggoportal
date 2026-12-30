@@ -4,14 +4,18 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-import os
+from django.conf import settings
+import logging
+
+logger = logging.getLogger(__name__)
 
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from config.throttling import FailClosedScopedRateThrottle
 from rest_framework.views import APIView
 
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import AccessToken
 
 from .serializers import (
     LoginSerializer,
@@ -23,11 +27,13 @@ from .utils import get_user_profile
 
 
 def get_tokens_for_user(user):
-    """Generate JWT access and refresh tokens for a user."""
-    refresh = RefreshToken.for_user(user)
+    """Generate a JWT access token for a user.
+
+    No refresh token is issued: the API has no refresh endpoint to redeem
+    one (JAAGO-018), so users sign in again when the access token expires.
+    """
     return {
-        "refresh": str(refresh),
-        "access": str(refresh.access_token),
+        "access": str(AccessToken.for_user(user)),
     }
 
 
@@ -35,6 +41,9 @@ class LoginView(APIView):
     """Common login endpoint for Admin 1, Admin 2 and Teacher/Volunteer."""
 
     permission_classes = [AllowAny]
+    # Rate limit for public auth endpoints (JAAGO-003).
+    throttle_classes = [FailClosedScopedRateThrottle]
+    throttle_scope = "login"
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -96,6 +105,9 @@ class PasswordResetRequestView(APIView):
     """
 
     permission_classes = [AllowAny]
+    # Rate limit for public auth endpoints (JAAGO-003).
+    throttle_classes = [FailClosedScopedRateThrottle]
+    throttle_scope = "password_reset"
 
     def post(self, request):
         serializer = PasswordResetRequestSerializer(data=request.data)
@@ -114,10 +126,10 @@ class PasswordResetRequestView(APIView):
             uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
 
-            reset_base_url = os.environ.get(
-                "JAAGO_FRONTEND_RESET_URL",
-                "http://localhost:5173/reset-password",
-            ).rstrip("/")
+            # Use the configured setting (it already reads the
+            # JAAGO_FRONTEND_RESET_URL env var) instead of a second,
+            # different hardcoded default (JAAGO-010).
+            reset_base_url = settings.JAAGO_FRONTEND_RESET_URL.rstrip("/")
 
             reset_url = f"{reset_base_url}/{uidb64}/{token}/"
 
@@ -134,13 +146,18 @@ class PasswordResetRequestView(APIView):
                 "Jaago Team"
             )
 
-            send_mail(
-                subject=subject,
-                message=message,
-                from_email=None,
-                recipient_list=[user.email],
-                fail_silently=False,
-            )
+            # A mail failure must not change the response, or the
+            # 500 would reveal that the account exists (JAAGO-010).
+            try:
+                send_mail(
+                    subject=subject,
+                    message=message,
+                    from_email=None,
+                    recipient_list=[user.email],
+                    fail_silently=False,
+                )
+            except Exception:
+                logger.exception("Password reset email could not be sent.")
 
         return Response(
             {
@@ -157,6 +174,9 @@ class PasswordResetConfirmView(APIView):
     """Validate the reset token and set the user's new password."""
 
     permission_classes = [AllowAny]
+    # Rate limit for public auth endpoints (JAAGO-003).
+    throttle_classes = [FailClosedScopedRateThrottle]
+    throttle_scope = "password_reset"
 
     def post(self, request, uidb64, token):
         serializer = PasswordResetConfirmSerializer(data=request.data)

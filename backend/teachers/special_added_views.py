@@ -1,4 +1,4 @@
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from rest_framework import status
@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsTeacherVolunteer
+from config.integrity import is_unique_violation_of
 from attendance.models import VolunteerAttendance
 from admin2.models import VolunteerAccountStatus, VolunteerAssignment
 
@@ -287,8 +288,89 @@ class SpecialAddedSelectWorkView(APIView):
         IsTeacherVolunteer,
     ]
 
-    @transaction.atomic
     def post(self, request):
+        """
+        JAAGO-020: the checks in ``_select_work`` and the insert are not one
+        atomic step, so two requests can both pass the checks. The database
+        rejects the second insert (one access per volunteer per day, one
+        access per assignment). That error is caught here, after the atomic
+        block has rolled back, and answered with the same responses the
+        checks give. Any other database error is raised unchanged.
+        """
+        try:
+            return self._select_work(request)
+        except IntegrityError as exc:
+            if not is_unique_violation_of(
+                exc,
+                "unique_special_added_work_per_volunteer_day",
+                "teachers_specialaddedworkaccess_special_volunteer_id",
+                "teachers_specialaddedworkaccess_assignment_id",
+                "teachers_specialaddedworkaccess_attendance_id",
+            ):
+                raise
+
+            response = self._conflict_response(request)
+
+            if response is None:
+                raise
+
+            return response
+
+    def _conflict_response(self, request):
+        """
+        Work out, from committed data, which rule the losing request broke.
+        Runs outside the rolled-back transaction, so it is safe to query.
+        """
+        volunteer = get_current_volunteer(request)
+
+        if volunteer is None:
+            return None
+
+        existing_access = (
+            SpecialAddedWorkAccess.objects
+            .filter(
+                special_volunteer=volunteer,
+                access_date=timezone.localdate(),
+            )
+            .first()
+        )
+
+        if existing_access:
+            return Response(
+                {
+                    "error": (
+                        "You have already selected one "
+                        "work assignment today."
+                    ),
+                    "code": "WORK_ALREADY_SELECTED",
+                    "access_id": existing_access.id,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        assignment_id = request.data.get("assignment")
+
+        if (
+            assignment_id
+            and SpecialAddedWorkAccess.objects.filter(
+                assignment_id=assignment_id
+            ).exists()
+        ):
+            return Response(
+                {
+                    "error": (
+                        "This work has already been selected "
+                        "by another Special Added volunteer."
+                    ),
+                    "code": "WORK_ALREADY_TAKEN",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return None
+
+    @transaction.atomic
+    def _select_work(self, request):
         volunteer = get_current_volunteer(request)
 
         if volunteer is None:

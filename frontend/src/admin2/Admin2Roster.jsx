@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { ClipboardCheck, UserPlus, UsersRound } from "lucide-react";
 import { PageHead, Badge } from "./Admin2Layout";
+import { DayChips, EmptyState, PersonCell, Segmented } from "./ui";
 import API from "../services/api";
+import { CLASS_GROUPS } from "../lib/classes";
 
-/* "Registered Volunteers" dashboard, now backed by the real Admin 2 API:
+/* "Roster and assign" page (Duty group), now backed by the real Admin 2 API:
      - Registered tab  -> GET /admin2/volunteers/
      - Assigned tab    -> GET /admin2/assignments/today/?scope=tomorrow
      - Assign Module    -> POST /admin2/assignments/send/ (multipart)
@@ -12,13 +15,7 @@ import API from "../services/api";
    duplicate-assignment rules against tomorrow's date itself, so this
    page just surfaces whatever error it returns. */
 
-const CLASS_CHOICES = [
-  { value: "ClassA", label: "Class A" },
-  { value: "ClassB", label: "Class B" },
-  { value: "ClassC", label: "Class C" },
-  { value: "ClassD", label: "Class D" },
-  { value: "ClassE", label: "Class E" },
-];
+const CLASS_CHOICES = CLASS_GROUPS;
 
 const TASK_CHOICES = [
   { value: "TEACHING", label: "Teaching" },
@@ -127,16 +124,24 @@ export default function Admin2Roster() {
 
   return (
     <>
-      <PageHead title="Registered Volunteers" subtitle="Full roster, plus who is assigned to duty tomorrow" />
+      <PageHead title="Roster and assign" subtitle="Full volunteer roster, plus who is assigned to duty tomorrow" />
 
-      <div className="a2-overview-stats a2-panel">
-        <div className="a2-stat"><strong>{volunteers.length}</strong><span>Registered</span></div>
-        <div className="a2-stat"><strong className="a2-green-num">{tomorrowAssignments.length}</strong><span>Assigned Tomorrow</span></div>
-      </div>
+      <section className="duty-stats" aria-label="Roster totals">
+        <article><span><UsersRound size={18} aria-hidden="true" /></span><div><strong>{volunteers.length}</strong><small>Registered volunteers</small></div></article>
+        <article><span className="green"><ClipboardCheck size={18} aria-hidden="true" /></span><div><strong>{tomorrowAssignments.length}</strong><small>Assigned for tomorrow</small></div></article>
+        <article><span className="gold"><UserPlus size={18} aria-hidden="true" /></span><div><strong>{free.length}</strong><small>Free tomorrow, not assigned</small></div></article>
+      </section>
 
-      <div className="a2-actions" style={{ margin: "16px 0" }}>
-        <button type="button" className={`a2-button small ${tab === "registered" ? "" : "secondary"}`} onClick={() => setTab("registered")}>Registered Volunteers</button>
-        <button type="button" className={`a2-button small ${tab === "assigned" ? "" : "secondary"}`} onClick={() => setTab("assigned")}>Assigned Volunteers</button>
+      <div className="duty-bar">
+        <Segmented
+          label="Roster view"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "registered", label: "Registered", count: volunteers.length },
+            { value: "assigned", label: "Assigned tomorrow", count: tomorrowAssignments.length },
+          ]}
+        />
       </div>
 
       {error && <p className="a2-note">{error}</p>}
@@ -144,16 +149,17 @@ export default function Admin2Roster() {
       {tab === "assigned" && (
         <section className="a2-panel" style={{ marginBottom: 16 }}>
           <button type="button" className="a2-button small" onClick={() => setPickerOpen((v) => !v)}>
-            {pickerOpen ? "− Close List" : "+ Assign Volunteer"}
+            {pickerOpen ? "Close list" : "Assign a volunteer"}
           </button>
           {pickerOpen && (
             <div style={{ marginTop: 12 }}>
               <p style={{ margin: "0 0 8px", color: "var(--a2-muted)" }}>Volunteers free tomorrow, not yet assigned</p>
               {free.length === 0 ? <p className="a2-empty">No unassigned volunteers available.</p> : (
-                <div className="a2-actions" style={{ flexWrap: "wrap" }}>
+                <div className="duty-pick">
                   {free.map((v) => (
-                    <button key={v.id} type="button" className="a2-button small secondary" onClick={() => openModal(v)}>
-                      {v.user_id} — {v.name} ({v.subject_name})
+                    <button key={v.id} type="button" className="duty-pick-card" onClick={() => openModal(v)}>
+                      <PersonCell name={v.name} sub={`${v.user_id} · ${v.subject_name}`} />
+                      <span className="duty-pick-cta">Assign</span>
                     </button>
                   ))}
                 </div>
@@ -168,9 +174,9 @@ export default function Admin2Roster() {
           <div className="a2-table-wrap">
             {tab === "registered" ? (
               <table className="a2-table">
-                <thead><tr><th>Sl</th><th>Jaago User ID</th><th>Name</th><th>Subject</th><th>Free Days</th><th>Status</th></tr></thead>
-                <tbody>{volunteers.map((v, i) => (
-                  <tr key={v.id}><td>{i + 1}</td><td>{v.user_id}</td><td>{v.name}</td><td>{v.subject_name}</td><td>{(v.free_days || []).join(", ")}</td><td><Badge tone={v.status === "REMOVED" ? "red" : v.status === "CAUTION" ? "gold" : ""}>{v.status}</Badge></td></tr>
+                <thead><tr><th>Volunteer</th><th>Subject</th><th>Free days</th><th>Status</th></tr></thead>
+                <tbody>{volunteers.map((v) => (
+                  <tr key={v.id}><td><PersonCell name={v.name} sub={v.user_id} /></td><td>{v.subject_name}</td><td><DayChips days={v.free_days || []} /></td><td><Badge tone={v.status === "REMOVED" ? "red" : v.status === "CAUTION" ? "gold" : ""}>{v.status}</Badge></td></tr>
                 ))}</tbody>
               </table>
             ) : (
@@ -178,7 +184,7 @@ export default function Admin2Roster() {
                 <thead><tr><th>Volunteer</th><th>Class</th><th>Task</th><th>Instruction</th><th>Email Status</th></tr></thead>
                 <tbody>{tomorrowAssignments.map((a) => (
                   <tr key={a.id}>
-                    <td>{a.volunteer_name} ({a.volunteer_user_id})</td>
+                    <td><PersonCell name={a.volunteer_name} sub={a.volunteer_user_id} /></td>
                     <td>{a.assigned_class_display}</td>
                     <td>{a.task_display}</td>
                     <td>{a.instruction}</td>
@@ -189,7 +195,7 @@ export default function Admin2Roster() {
             )}
           </div>
           {tab === "assigned" && tomorrowAssignments.length === 0 && (
-            <p className="a2-empty">No volunteers assigned for tomorrow yet — use “+ Assign Volunteer” above.</p>
+            <EmptyState icon={ClipboardCheck} title="Nobody is assigned for tomorrow yet" text="Use “Assign a volunteer” above to give someone a class." tone="gold" />
           )}
         </section>
       )}
@@ -198,7 +204,7 @@ export default function Admin2Roster() {
         <div className="a2-modal-overlay" role="dialog" aria-modal="true">
           <div className="a2-modal">
             <div className="a2-modal-head">
-              <h3>Assign Work — {modalVolunteer.name}</h3>
+              <h3>Assign a class to {modalVolunteer.name}</h3>
               <button type="button" className="a2-overview-close" onClick={() => setModalVolunteer(null)}>×</button>
             </div>
             <form className="a2-modal-body" onSubmit={submitAssignment}>
@@ -228,7 +234,7 @@ export default function Admin2Roster() {
               {msg && <p style={{ color: "#b3261e", margin: 0 }}>{msg}</p>}
               <div className="a2-modal-actions">
                 <button type="button" className="a2-button small secondary" onClick={() => setModalVolunteer(null)}>Cancel</button>
-                <button type="submit" className="a2-button small" disabled={submitting}>{submitting ? "Sending…" : "Send Email"}</button>
+                <button type="submit" className="a2-button small" disabled={submitting}>{submitting ? "Sending…" : "Assign and email"}</button>
               </div>
             </form>
           </div>

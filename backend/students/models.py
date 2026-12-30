@@ -1,5 +1,8 @@
 from django.db import models
 
+from .classes import GROUP_CHOICES as CLASS_GROUP_CHOICES
+from .classes import STUDENT_CLASS_CHOICES, group_for_class
+
 
 class StudentRegistrationSequence(models.Model):
     value = models.PositiveIntegerField(default=0)
@@ -13,28 +16,11 @@ class StudentRegistrationSequence(models.Model):
 
 
 class Student(models.Model):
-    CLASS_CHOICES = [
-        ("LKG", "LKG"),
-        ("UKG", "UKG"),
-        ("1", "Class 1"),
-        ("2", "Class 2"),
-        ("3", "Class 3"),
-        ("4", "Class 4"),
-        ("5", "Class 5"),
-        ("6", "Class 6"),
-        ("7", "Class 7"),
-        ("8", "Class 8"),
-        ("9", "Class 9"),
-        ("10", "Class 10"),
-    ]
+    # See students/classes.py: LKG is "Class A", Classes 1-10 keep
+    # their numbers, and every class is its own teaching group.
+    CLASS_CHOICES = STUDENT_CLASS_CHOICES
 
-    GROUP_CHOICES = [
-        ("ClassA", "Class A"),
-        ("ClassB", "Class B"),
-        ("ClassC", "Class C"),
-        ("ClassD", "Class D"),
-        ("ClassE", "Class E"),
-    ]
+    GROUP_CHOICES = CLASS_GROUP_CHOICES
 
     roll_no = models.CharField(
         max_length=20,
@@ -66,22 +52,7 @@ class Student(models.Model):
     )
 
     def get_group_for_class(self):
-        if self.student_class in ["LKG", "UKG"]:
-            return "ClassE"
-
-        if self.student_class in ["1", "2", "3"]:
-            return "ClassA"
-
-        if self.student_class in ["4", "5", "6"]:
-            return "ClassB"
-
-        if self.student_class in ["7", "8"]:
-            return "ClassC"
-
-        if self.student_class in ["9", "10"]:
-            return "ClassD"
-
-        return None
+        return group_for_class(self.student_class)
 
     def save(self, *args, **kwargs):
         self.group = self.get_group_for_class()

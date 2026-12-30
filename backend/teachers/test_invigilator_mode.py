@@ -102,7 +102,7 @@ class InvigilatorModeTests(TestCase):
         return VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=timezone.localdate(),
-            assigned_class="ClassA",
+            assigned_class="1",
             task="INVIGILATOR",
             instruction="Monitor the examination hall.",
             email_status=email_status,
@@ -144,7 +144,7 @@ class InvigilatorModeTests(TestCase):
 
         self.assertEqual(
             data["assignment"]["assigned_class"],
-            "ClassA",
+            "1",
         )
 
         self.assertEqual(

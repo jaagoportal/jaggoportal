@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { Badge, PageHead } from "./Admin2Layout";
 import API from "../services/api";
+import { classLabel } from "../lib/classes";
 
 export default function Admin2StudentDetail() {
   const { rollNo: id } = useParams({ strict: false });
@@ -59,8 +60,7 @@ export default function Admin2StudentDetail() {
           <div className="a2-meta">
             <span><strong>Name:</strong> {student.name}</span>
             <span><strong>Roll No:</strong> {student.roll_no}</span>
-            <span><strong>Class:</strong> {student.student_class}</span>
-            <span><strong>Group:</strong> {student.group}</span>
+            <span><strong>Class:</strong> {classLabel(student.student_class)}</span>
             <span><strong>School:</strong> {student.school_name}</span>
           </div>
         </div>

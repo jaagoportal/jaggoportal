@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from students.classes import GROUP_CHOICES
 from teachers.models import Teacher
 
 
@@ -64,13 +65,8 @@ class DailySchoolStatus(models.Model):
 
 
 class VolunteerAssignment(models.Model):
-    CLASS_CHOICES = [
-        ("ClassA", "Class A"),
-        ("ClassB", "Class B"),
-        ("ClassC", "Class C"),
-        ("ClassD", "Class D"),
-        ("ClassE", "Class E"),
-    ]
+    # Same codes as Student.group: "A" (LKG) and "1" ... "10".
+    CLASS_CHOICES = GROUP_CHOICES
 
     TASK_CHOICES = [
         ("TEACHING", "Teaching"),

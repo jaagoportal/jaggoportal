@@ -495,30 +495,29 @@ class VolunteerProgressSaveView(APIView):
                 id=student_id
             )
         except Student.DoesNotExist:
+            student = None
+
+        # -------------------------------------------------
+        # CLASS VALIDATION
+        # -------------------------------------------------
+        #
+        # A student outside the volunteer's working class must look
+        # exactly like a student that does not exist, otherwise a
+        # volunteer could scan ids (404 vs 403) to learn which
+        # students exist in other classes. Students of the working
+        # class are the ones this volunteer may already read, so they
+        # keep the more specific messages below.
+
+        if (
+            student is None
+            or student.group
+            != assignment.assigned_class
+        ):
             return Response(
                 {
                     "error": "Student not found."
                 },
                 status=status.HTTP_404_NOT_FOUND,
-            )
-
-        # -------------------------------------------------
-        # CLASS VALIDATION
-        # -------------------------------------------------
-
-        if (
-            student.group
-            != assignment.assigned_class
-        ):
-            return Response(
-                {
-                    "error": (
-                        "This student does not belong "
-                        "to your assigned class."
-                    ),
-                    "code": "STUDENT_CLASS_MISMATCH",
-                },
-                status=status.HTTP_403_FORBIDDEN,
             )
 
         # -------------------------------------------------

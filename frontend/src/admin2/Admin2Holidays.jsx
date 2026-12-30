@@ -1,6 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Badge, PageHead } from "./Admin2Layout";
+import MonthCalendar, { toISODate } from "./MonthCalendar";
+import { TreePalm } from "lucide-react";
+import { EmptyState } from "./ui";
 import API from "../services/api";
+
+const STATUS_MARK = {
+  HOLIDAY: { tone: "red", label: "Holiday" },
+  PLAYING_DAY: { tone: "gold", label: "Playing day" },
+  REGULAR_CLASS: { tone: "green", label: "Regular class" },
+};
 
 export default function Admin2Holidays() {
   const [holidays, setHolidays] = useState([]);
@@ -13,6 +22,43 @@ export default function Admin2Holidays() {
   const [formError, setFormError] = useState("");
 
   const [savingId, setSavingId] = useState(null);
+  const [statuses, setStatuses] = useState([]);
+
+  // Today's and tomorrow's day status, shown on the calendar next to holidays.
+  useEffect(() => {
+    let cancelled = false;
+    Promise.allSettled([
+      API.get("/admin2/daily-status/"),
+      API.get("/admin2/daily-status/", { params: { scope: "tomorrow" } }),
+    ]).then((results) => {
+      if (cancelled) return;
+      setStatuses(results.filter((r) => r.status === "fulfilled" && r.value.data?.status).map((r) => r.value.data));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const marks = useMemo(() => {
+    const result = {};
+    for (const entry of statuses) {
+      const mark = STATUS_MARK[entry.status];
+      if (mark) result[String(entry.date)] = mark;
+    }
+    for (const h of holidays) {
+      result[String(h.date)] = h.is_active
+        ? { tone: "red", label: `Holiday: ${h.name}` }
+        : { tone: "muted", label: `${h.name} (inactive)` };
+    }
+    return result;
+  }, [holidays, statuses]);
+
+  const selectedHoliday = holidays.find((h) => String(h.date) === date);
+
+  const todayStart = new Date(`${toISODate(new Date())}T00:00:00`);
+  const sorted = [...holidays].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const upcoming = sorted.filter((h) => new Date(`${h.date}T00:00:00`) >= todayStart);
+  const past = sorted.filter((h) => new Date(`${h.date}T00:00:00`) < todayStart).reverse();
 
   const load = async () => {
     setLoading(true);
@@ -64,57 +110,106 @@ export default function Admin2Holidays() {
 
   return (
     <>
-      <PageHead title="Holidays" subtitle="Manage the school holiday calendar" />
+      <PageHead title="Holidays" subtitle="Plan school holidays on the month calendar" />
 
-      <section className="a2-panel">
-        <h3 style={{ marginTop: 0 }}>Add a holiday</h3>
-        <form className="a2-form-grid" onSubmit={createHoliday}>
-          <div className="a2-field">
-            <label htmlFor="holiday-date">Date</label>
-            <input id="holiday-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          </div>
-          <div className="a2-field full">
-            <label htmlFor="holiday-name">Name</label>
-            <input id="holiday-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Durga Puja" />
-          </div>
-          {formError && <p className="a2-note">{formError}</p>}
-          <div>
+      <section className="hol-grid">
+        <div className="a2-panel hol-calendar">
+          <MonthCalendar
+            marks={marks}
+            selected={date}
+            onSelect={(iso) => setDate(iso)}
+            legend={[
+              { tone: "red", label: "Holiday" },
+              { tone: "gold", label: "Playing day" },
+              { tone: "green", label: "Regular class" },
+              { tone: "muted", label: "Inactive holiday" },
+            ]}
+          />
+        </div>
+
+        <div className="a2-panel hol-form">
+          <h3 style={{ marginTop: 0 }}>Add a holiday</h3>
+          <p className="hol-help">Pick a day on the calendar or type a date, then give the holiday a name.</p>
+          <form className="hol-fields" onSubmit={createHoliday}>
+            <div className="a2-field">
+              <label htmlFor="holiday-date">Date</label>
+              <input id="holiday-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
+            <div className="a2-field">
+              <label htmlFor="holiday-name">Name</label>
+              <input id="holiday-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Durga Puja" />
+            </div>
+            {selectedHoliday && (
+              <p className="a2-note">
+                {selectedHoliday.date} is already saved as {selectedHoliday.name}
+                {selectedHoliday.is_active ? "." : " (inactive). You can activate it from the list below."}
+              </p>
+            )}
+            {formError && <p className="a2-note">{formError}</p>}
             <button className="a2-button" type="submit" disabled={creating}>
-              {creating ? "Adding…" : "Add Holiday"}
+              {creating ? "Adding…" : "Add holiday"}
             </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </section>
 
-      <section className="a2-panel" style={{ marginTop: 16 }}>
+      <section className="a2-panel hol-lists" style={{ marginTop: 16 }}>
         {loading && <p>Loading…</p>}
         {error && <p className="a2-note">{error}</p>}
-        {!loading && !error && (
-          <div className="a2-table-wrap">
-            <table className="a2-table">
-              <thead><tr><th>Date</th><th>Name</th><th>Status</th><th>Added by</th><th></th></tr></thead>
-              <tbody>
-                {holidays.map((h) => (
-                  <tr key={h.id}>
-                    <td>{h.date}</td>
-                    <td>{h.name}</td>
-                    <td><Badge tone={h.is_active ? "green" : "red"}>{h.is_active ? "Active" : "Inactive"}</Badge></td>
-                    <td>{h.created_by_username || "—"}</td>
-                    <td>
-                      <button
-                        className="a2-button small secondary"
-                        type="button"
-                        disabled={savingId === h.id}
-                        onClick={() => toggleActive(h)}
-                      >
-                        {h.is_active ? "Deactivate" : "Activate"}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {holidays.length === 0 && <p className="a2-empty">No holidays added yet.</p>}
+        {!loading && !error && holidays.length === 0 && (
+          <EmptyState
+            icon={TreePalm}
+            title="No holidays planned yet"
+            text="Pick a day on the calendar above and give it a name to add one."
+          />
+        )}
+        {!loading && !error && holidays.length > 0 && (
+          <div className="hol-columns">
+            {[
+              ["Upcoming", upcoming],
+              ["Past", past],
+            ].map(([heading, list]) => (
+              <div key={heading}>
+                <h3>
+                  {heading} <span className="hol-count">{list.length}</span>
+                </h3>
+                {list.length === 0 ? (
+                  <p className="hol-none">Nothing here.</p>
+                ) : (
+                  <ul className="hol-list">
+                    {list.map((h) => {
+                      const d = new Date(`${h.date}T00:00:00`);
+                      const days = Math.round((d - todayStart) / 86400000);
+                      return (
+                        <li key={h.id} className={h.is_active ? "" : "is-inactive"}>
+                          <span className="hol-date" aria-hidden="true">
+                            <span>{d.toLocaleDateString("en-GB", { month: "short" })}</span>
+                            <strong>{d.getDate()}</strong>
+                          </span>
+                          <span className="hol-info">
+                            <strong>{h.name}</strong>
+                            <small>
+                              {d.toLocaleDateString("en-GB", { weekday: "long", year: "numeric" })}
+                              {days === 0 ? " · today" : days > 0 ? ` · in ${days} day${days === 1 ? "" : "s"}` : ""}
+                              {h.created_by_username ? ` · added by ${h.created_by_username}` : ""}
+                            </small>
+                          </span>
+                          <Badge tone={h.is_active ? "green" : "red"}>{h.is_active ? "Active" : "Inactive"}</Badge>
+                          <button
+                            className="a2-button small secondary"
+                            type="button"
+                            disabled={savingId === h.id}
+                            onClick={() => toggleActive(h)}
+                          >
+                            {h.is_active ? "Deactivate" : "Activate"}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            ))}
           </div>
         )}
       </section>

@@ -229,7 +229,7 @@ class TeacherLoginTests(APITestCase):
             response.data
         )
 
-        self.assertIn(
+        self.assertNotIn(
             "refresh",
             response.data
         )

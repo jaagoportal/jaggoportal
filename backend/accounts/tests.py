@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.core import mail
+from django.core.cache import cache
 from django.urls import reverse
 from rest_framework.test import APITestCase
 from rest_framework import status
@@ -62,7 +63,7 @@ class AuthenticationTests(APITestCase):
             response.data["tokens"]
         )
 
-        self.assertIn(
+        self.assertNotIn(
             "refresh",
             response.data["tokens"]
         )
@@ -185,6 +186,8 @@ class PermissionTests(APITestCase):
 class PasswordResetTests(APITestCase):
 
     def setUp(self):
+        # Reset endpoints are rate limited (JAAGO-003); start each test fresh.
+        cache.clear()
         self.user = User.objects.create_user(
             username="resetadmin",
             email="reset@example.com",

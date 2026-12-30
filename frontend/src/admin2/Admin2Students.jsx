@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { CalendarCheck2, GraduationCap, Search } from "lucide-react";
 import { PageHead } from "./Admin2Layout";
+import { EmptyState, PersonCell } from "./ui";
 import API from "../services/api";
+import { classLabel, compareClasses } from "../lib/classes";
 
 export default function Admin2Students() {
   const [search, setSearch] = useState("");
@@ -48,7 +51,7 @@ export default function Admin2Students() {
   };
 
   const classOptions = useMemo(
-    () => Array.from(new Set(students.map((s) => s.student_class))).sort(),
+    () => Array.from(new Set(students.map((s) => s.student_class))).sort(compareClasses),
     [students],
   );
 
@@ -59,53 +62,70 @@ export default function Admin2Students() {
 
   return (
     <>
-      <PageHead title="Students" subtitle="Search and review student records" />
-      <section className="a2-panel">
-        <div className="a2-filters">
-          <input
-            aria-label="Search students"
-            placeholder="Search name or roll number"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <select
-            aria-label="Filter by class"
-            value={className}
-            onChange={(e) => setClassName(e.target.value)}
-          >
-            <option value="All">All Classes</option>
-            {classOptions.map((option) => (
-              <option key={option} value={option}>{option}</option>
-            ))}
-          </select>
+      <PageHead title="Students" subtitle="Everyone registered, from Class A (LKG) to Class 10">
+        <span className="ppl-stat">
+          <strong>{students.length}</strong> registered
+        </span>
+      </PageHead>
+      <section className="a2-panel ppl-panel">
+        <div className="ppl-toolbar">
+          <label className="ppl-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              aria-label="Search students"
+              placeholder="Search name or roll number"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </label>
           <button
             type="button"
-            className={`a2-button small ${presentOnly ? "" : "secondary"}`}
+            className={`ppl-toggle ${presentOnly ? "is-on" : ""}`}
             onClick={togglePresentOnly}
             disabled={presentLoading}
+            aria-pressed={presentOnly}
           >
-            {presentLoading ? "Loading…" : presentOnly ? "Present Today ✓" : "Present Today"}
+            <CalendarCheck2 size={16} aria-hidden="true" />
+            {presentLoading ? "Loading…" : "Present today"}
           </button>
         </div>
+        <div className="ppl-chips" role="group" aria-label="Filter by class">
+          {["All", ...classOptions].map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={className === option ? "is-active" : ""}
+              onClick={() => setClassName(option)}
+            >
+              {option === "All" ? "All classes" : classLabel(option).replace(" (LKG)", "")}
+            </button>
+          ))}
+        </div>
         {presentOnly && presentDate ? (
-          <p className="a2-note" style={{ marginTop: 0 }}>Showing students marked present on {String(presentDate)}.</p>
+          <p className="ppl-hint">Showing students marked present on {String(presentDate)}.</p>
         ) : null}
         {loading && <p>Loading…</p>}
         {error && <p className="a2-note">{error}</p>}
-        {!loading && !error && (
+        {!loading && !error && shown.length === 0 && (
+          <EmptyState icon={GraduationCap} title="No students match" text="Try another class or clear the search." />
+        )}
+        {!loading && !error && shown.length > 0 && (
           <div className="a2-table-wrap">
             <table className="a2-table">
               <thead>
                 <tr>
-                  <th>Roll No</th><th>Name</th><th>Class</th><th>School</th><th>Registered</th>
+                  <th>Student</th><th>Class</th><th>School</th><th>Registered</th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((s) => (
                   <tr className="clickable" key={s.id}>
-                    <td><Link className="a2-link" to={`/admin2/students/${s.id}`}>{s.roll_no}</Link></td>
-                    <td><Link className="a2-link" to={`/admin2/students/${s.id}`}>{s.name}</Link></td>
-                    <td>{s.student_class}</td>
+                    <td>
+                      <Link className="ppl-person-link" to={`/admin2/students/${s.id}`}>
+                        <PersonCell name={s.name} sub={s.roll_no} />
+                      </Link>
+                    </td>
+                    <td><span className="ppl-class">{classLabel(s.student_class)}</span></td>
                     <td>{s.school_name}</td>
                     <td>{s.created_at ? String(s.created_at).slice(0, 10) : "—"}</td>
                   </tr>
@@ -114,7 +134,6 @@ export default function Admin2Students() {
             </table>
           </div>
         )}
-        {!loading && !error && !shown.length && <div className="a2-empty">No students match these filters.</div>}
       </section>
     </>
   );

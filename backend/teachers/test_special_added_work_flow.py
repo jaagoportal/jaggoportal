@@ -147,7 +147,7 @@ class SpecialAddedWorkFlowTests(TestCase):
         self.assignment = VolunteerAssignment.objects.create(
             volunteer=self.original,
             assignment_date=self.today,
-            assigned_class="ClassA",
+            assigned_class="1",
             task="TEACHING",
             instruction="Teach mathematics.",
             email_status="SENT",
@@ -378,7 +378,7 @@ class SpecialAddedWorkFlowTests(TestCase):
 
         self.assertEqual(
             data["assignment"]["class"],
-            "ClassA",
+            "1",
         )
 
         self.assertEqual(
@@ -552,14 +552,16 @@ class SpecialAddedWorkFlowTests(TestCase):
             format="json",
         )
 
+        # Another class's student looks exactly like an unknown student
+        # (student-id enumeration fix), so this is a 404, not a 403.
         self.assertEqual(
             response.status_code,
-            status.HTTP_403_FORBIDDEN,
+            status.HTTP_404_NOT_FOUND,
         )
 
         self.assertEqual(
-            response.json()["code"],
-            "STUDENT_CLASS_MISMATCH",
+            response.json(),
+            {"error": "Student not found."},
         )
 
         self.assertFalse(

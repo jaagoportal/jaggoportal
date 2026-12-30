@@ -1,0 +1,740 @@
+/* Sign-in, sign-up and password pages. Colour themes follow the portal. */
+
+.ab-page {
+  --ab-accent: #0284c7;
+  --ab-accent-2: #0ea5e9;
+  --ab-soft: #e0f2fe;
+  --ab-tint: rgb(14 165 233 / 0.14);
+  --ab-bg-1: #eaf6ff;
+  --ab-bg-2: #f6fbff;
+  --ab-bg-3: #e9efff;
+  --ab-ink: #0f1b2d;
+  --ab-muted: #5b6b80;
+  --ab-line: #dce7f2;
+
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: clip;
+  padding: 1.25rem 1.25rem 3rem;
+  background:
+    radial-gradient(42rem 32rem at 8% 12%, var(--ab-bg-1) 0%, transparent 70%),
+    radial-gradient(40rem 30rem at 95% 90%, var(--ab-bg-3) 0%, transparent 70%),
+    var(--ab-bg-2);
+  color: var(--ab-ink);
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+.ab-page.ab-orange {
+  --ab-accent: #c2560c;
+  --ab-accent-2: #f08a24;
+  --ab-soft: #ffedd5;
+  --ab-tint: rgb(240 138 36 / 0.15);
+  --ab-bg-1: #ffefdc;
+  --ab-bg-2: #fffaf4;
+  --ab-bg-3: #fff1e4;
+  --ab-ink: #2a1a0c;
+  --ab-muted: #7a604a;
+  --ab-line: #f2e1cf;
+}
+
+.ab-page.ab-green {
+  --ab-accent: #1f7a45;
+  --ab-accent-2: #34a565;
+  --ab-soft: #dcfce7;
+  --ab-tint: rgb(52 165 101 / 0.15);
+  --ab-bg-1: #e3f6e8;
+  --ab-bg-2: #f7fcf7;
+  --ab-bg-3: #eaf7ec;
+  --ab-ink: #11261a;
+  --ab-muted: #557063;
+  --ab-line: #d9ebdf;
+}
+
+/* ---- decorative layer ---- */
+.ab-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+
+
+
+
+
+/* ---- top pill navigation ---- */
+.ab-nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border: 1px solid rgb(255 255 255 / 0.95);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.8);
+  box-shadow: 0 16px 40px -24px rgb(15 27 45 / 0.35);
+  backdrop-filter: blur(12px);
+}
+
+.ab-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 0.4rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.4rem;
+  border-right: 1px solid var(--ab-line);
+  color: var(--ab-ink);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.ab-nav-brand img {
+  width: 34px;
+  height: auto;
+}
+
+.ab-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  color: var(--ab-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.ab-nav-link:hover {
+  color: var(--ab-ink);
+  background: var(--ab-tint);
+}
+
+.ab-nav-link.is-active {
+  background: var(--ab-soft);
+  color: var(--ab-accent);
+}
+
+/* ---- card ---- */
+.ab-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding-top: 2rem;
+}
+
+.ab-page .signup-card,
+.ab-page .student-signup-card {
+  position: relative;
+  max-width: 640px;
+  padding: 2.4rem 2.6rem 2.2rem;
+  border: 1px solid rgb(255 255 255 / 0.95);
+  border-radius: 28px;
+  background: rgb(255 255 255 / 0.88);
+  box-shadow: 0 40px 80px -48px color-mix(in srgb, var(--ab-accent) 55%, transparent),
+    0 1px 0 rgb(255 255 255) inset;
+  backdrop-filter: blur(14px);
+}
+
+.ab-page .auth-card {
+  max-width: 470px;
+}
+
+.ab-badge {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 1.1rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fff 0%, var(--ab-soft) 100%);
+  box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--ab-accent) 60%, transparent);
+  color: var(--ab-accent);
+}
+
+.ab-page .signup-header,
+.ab-page .student-signup-header {
+  margin-bottom: 1.8rem;
+  text-align: center;
+}
+
+.ab-page .signup-header h1,
+.ab-page .student-signup-header h1 {
+  margin: 0 0 0.45rem;
+  color: var(--ab-ink);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ab-page .signup-header p,
+.ab-page .student-signup-header p {
+  margin: 0;
+  color: var(--ab-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.ab-page .signup-form,
+.ab-page .student-signup-form {
+  gap: 1.1rem;
+}
+
+.ab-page .form-group,
+.ab-page .auth-field {
+  gap: 0.45rem;
+  margin-bottom: 0;
+}
+
+.ab-page .form-group > label,
+.ab-page .auth-field label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ab-ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.ab-page .form-group input,
+.ab-page .form-group select,
+.ab-page .auth-field input {
+  height: 48px;
+  padding: 0 0.95rem;
+  border: 1px solid var(--ab-line);
+  border-radius: 12px;
+  background: #fbfdff;
+  color: var(--ab-ink);
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.ab-page .form-group input::placeholder,
+.ab-page .auth-field input::placeholder {
+  color: color-mix(in srgb, var(--ab-muted) 70%, white);
+}
+
+.ab-page .form-group input:focus,
+.ab-page .form-group select:focus,
+.ab-page .auth-field input:focus {
+  border-color: var(--ab-accent-2);
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--ab-tint);
+  outline: none;
+}
+
+.ab-page .form-group small,
+.ab-page .field-help {
+  color: var(--ab-muted);
+  font-size: 0.8rem;
+}
+
+.ab-page .form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+/* free days as toggle chips */
+.ab-page .days-container {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.ab-page .day-option {
+  justify-content: center;
+  height: 44px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--ab-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ab-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.ab-page .day-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ab-page .day-option:has(input:checked) {
+  border-color: var(--ab-accent-2);
+  background: var(--ab-soft);
+  color: var(--ab-accent);
+}
+
+.ab-page .day-option:has(input:focus-visible) {
+  box-shadow: 0 0 0 4px var(--ab-tint);
+}
+
+/* buttons */
+.ab-page .signup-button,
+.ab-page .student-register-button,
+.ab-page .auth-card .signup-button,
+.ab-page .success-message button,
+.ab-page .student-success button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 50px;
+  margin-top: 0.4rem;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--ab-accent) 0%, var(--ab-accent-2) 100%);
+  box-shadow: 0 14px 28px -16px var(--ab-accent);
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: filter 0.2s, transform 0.2s;
+}
+
+.ab-page .signup-button:hover:not(:disabled),
+.ab-page .student-register-button:hover:not(:disabled),
+.ab-page .auth-card .signup-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--ab-accent) 0%, var(--ab-accent-2) 100%);
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.ab-page .auth-card .signup-button.ab-secondary-button {
+  margin-top: 0;
+  border: 1.5px dashed color-mix(in srgb, var(--ab-accent) 55%, white);
+  background: #fff;
+  box-shadow: none;
+  color: var(--ab-accent);
+}
+
+.ab-page .auth-card .signup-button.ab-secondary-button:hover:not(:disabled) {
+  background: var(--ab-soft);
+  filter: none;
+  transform: none;
+}
+
+/* messages and info boxes */
+.ab-page .auth-message,
+.ab-page .error-message {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+
+.ab-page .auth-error,
+.ab-page .error-message {
+  border: 1px solid #fbd5d0;
+  background: #fff2f0;
+  color: #a3271f;
+}
+
+.ab-page .error-message {
+  margin-bottom: 1.1rem;
+}
+
+.ab-page .auth-success {
+  border: 1px solid #cdeed8;
+  background: #effaf3;
+  color: #1d6b39;
+}
+
+.ab-page .auto-roll-info {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  column-gap: 0.85rem;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid var(--ab-line);
+  border-radius: 14px;
+  background: linear-gradient(160deg, #fff 0%, var(--ab-soft) 160%);
+}
+
+.ab-page .auto-roll-info .ab-roll-icon {
+  display: grid;
+  grid-row: span 3;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 14px -8px var(--ab-accent);
+  color: var(--ab-accent);
+}
+
+.ab-page .auto-roll-info span:not(.ab-roll-icon) {
+  margin: 0;
+  color: var(--ab-accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ab-page .auto-roll-info strong {
+  color: var(--ab-ink);
+  font-size: 0.98rem;
+}
+
+.ab-page .auto-roll-info small {
+  margin: 0.1rem 0 0;
+  color: var(--ab-muted);
+}
+
+.ab-page .roll-number-box,
+.ab-page .user-id-box {
+  border: 1px dashed color-mix(in srgb, var(--ab-accent) 45%, white);
+  background: var(--ab-soft);
+}
+
+.ab-page .roll-number-box strong,
+.ab-page .user-id-box strong {
+  color: var(--ab-accent);
+}
+
+.ab-page .auth-links {
+  margin-top: 1.4rem;
+}
+
+.ab-page .auth-links a {
+  color: var(--ab-accent);
+  font-weight: 700;
+}
+
+/* ---- motion ---- */
+
+
+/* ---- responsive ---- */
+
+
+@media (max-width: 640px) {
+  .ab-page { padding: 0.9rem 0.9rem 2rem; }
+  .ab-nav-brand span { display: none; }
+  .ab-nav-link { padding: 0.5rem 0.65rem; font-size: 0.84rem; }
+  .ab-page .signup-card,
+  .ab-page .student-signup-card { padding: 1.8rem 1.3rem; border-radius: 22px; }
+  .ab-page .form-grid-2 { grid-template-columns: 1fr; }
+  .ab-page .days-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ab-page .ab-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ab-page .ab-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+  padding: 0;
+  color: var(--ab-ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+/* =====================================================================
+   One centred card, calm solid buttons, three wavy emoji tags
+   ===================================================================== */
+
+.ab-page .signup-button,
+.ab-page .student-register-button,
+.ab-page .auth-card .signup-button,
+.ab-page .success-message button,
+.ab-page .student-success button {
+  background: var(--ab-accent);
+  box-shadow: none;
+}
+
+.ab-page .signup-button:hover:not(:disabled),
+.ab-page .student-register-button:hover:not(:disabled),
+.ab-page .auth-card .signup-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ab-accent) 88%, black);
+  filter: none;
+  transform: none;
+}
+
+.ab-page .auth-card .signup-button.ab-secondary-button,
+.ab-page .auth-card .signup-button.ab-secondary-button:hover:not(:disabled) {
+  border: 1.5px solid var(--ab-line);
+  background: #fff;
+  color: var(--ab-accent);
+}
+
+.ab-page .ab-single {
+  max-width: 600px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 40px 80px -52px color-mix(in srgb, var(--ab-accent) 60%, transparent), 0 0 0 1px var(--ab-line);
+  backdrop-filter: none;
+}
+
+.ab-page .signup-card.ab-single { max-width: 760px; }
+
+/* thin theme-coloured line along the top of the card */
+.ab-page .ab-single::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ab-accent), var(--ab-accent-2));
+}
+
+.ab-page .ab-form-side { padding: 2.2rem 2.4rem 2.2rem; }
+
+.ab-page .ab-single .signup-header,
+.ab-page .ab-single .student-signup-header {
+  margin-bottom: 1.6rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--ab-line);
+  text-align: left;
+}
+
+.ab-page .ab-single h1 { font-size: 1.7rem; }
+.ab-page .ab-single .signup-header a { color: var(--ab-accent); font-weight: 700; }
+
+.ab-form-kicker {
+  margin: 0 0 0.4rem !important;
+  color: var(--ab-accent) !important;
+  font-size: 0.74rem !important;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* three tags beside the card */
+.ab-wave {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1.1rem 0.65rem 0.65rem;
+  border: 1px solid rgb(255 255 255 / 0.95);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.82);
+  box-shadow: 0 16px 34px -20px color-mix(in srgb, var(--ab-accent) 55%, transparent);
+  color: var(--ab-accent);
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  animation: ab-wave-drift 9s ease-in-out infinite;
+}
+
+.ab-w1 { top: 22%; left: 5%; }
+.ab-w2 { top: 46%; right: 5%; animation-delay: -3s; animation-duration: 10s; }
+.ab-w3 { bottom: 16%; left: 7%; animation-delay: -6s; animation-duration: 11s; }
+
+/* emoji tinted to the theme colour, bobbing on its own beat */
+.ab-wave-emoji {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ab-soft);
+  font-size: 1.25rem;
+  line-height: 1;
+  filter: grayscale(1) sepia(1) hue-rotate(var(--ab-emoji-hue, 165deg)) saturate(3.2) brightness(1.02);
+  animation: ab-emoji-bob 2.8s ease-in-out infinite;
+}
+
+.ab-page.ab-orange { --ab-emoji-hue: -12deg; }
+.ab-page.ab-green { --ab-emoji-hue: 70deg; }
+
+
+@keyframes ab-wave-drift {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(6px, -10px); }
+  50% { transform: translate(0, -16px); }
+  75% { transform: translate(-6px, -8px); }
+}
+
+@keyframes ab-emoji-bob {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-4px) rotate(6deg); }
+}
+
+@keyframes ab-letter {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-3px); }
+}
+
+@media (max-width: 1150px) {
+  .ab-wave { display: none; }
+}
+
+@media (max-width: 640px) {
+  .ab-page .ab-form-side { padding: 1.6rem 1.25rem; }
+}
+
+.ab-page .ab-single { position: relative; }
+.ab-page .ab-single::before { position: absolute; inset: 0 0 auto; }
+.ab-page .auth-card.ab-single { max-width: 470px; padding: 2.4rem 2.4rem 2rem; }
+.ab-page .auth-card.ab-single .signup-header { padding-bottom: 0; border-bottom: 0; text-align: center; }
+
+/* the volunteer form card is wider, so its tags sit closer to the edges */
+.ab-page:has(.signup-card.ab-single:not(.auth-card)) .ab-w1,
+.ab-page:has(.signup-card.ab-single:not(.auth-card)) .ab-w3 { left: 1.5%; }
+.ab-page:has(.signup-card.ab-single:not(.auth-card)) .ab-w2 { right: 1.5%; }
+@media (max-width: 1360px) {
+  .ab-page:has(.signup-card.ab-single:not(.auth-card)) .ab-wave { display: none; }
+}
+
+/* =====================================================================
+   Dreamy pastel backgrounds: a soft gradient base with blurred colour
+   patches that drift very slowly. No hard edges or patterns.
+   ===================================================================== */
+
+.ab-page {
+  --pg-base: linear-gradient(160deg, #e8f4ff 0%, #eef6ff 32%, #f2efff 68%, #fdfdff 100%);
+  --pg-1: #cde8ff;
+  --pg-2: #dbeafe;
+  --pg-3: #e4dbff;
+  --pg-4: #ffffff;
+  background: var(--pg-base);
+}
+
+.ab-page[data-portal="volunteer"] {
+  --pg-base: linear-gradient(160deg, #fff0e3 0%, #fff5ec 34%, #fdedf2 70%, #fffdfa 100%);
+  --pg-1: #ffd8b5;
+  --pg-2: #ffe6c8;
+  --pg-3: #f9d9e6;
+  --pg-4: #fff8ea;
+}
+
+.ab-page[data-portal="admin1"] {
+  --pg-base: linear-gradient(160deg, #e6f7ee 0%, #ecf9f4 34%, #e8f5f8 70%, #fbfffd 100%);
+  --pg-1: #c6efd9;
+  --pg-2: #d0f0ec;
+  --pg-3: #dff0fb;
+  --pg-4: #fffbe4;
+}
+
+.ab-page[data-portal="admin2"] {
+  --pg-base: linear-gradient(160deg, #eaf7ea 0%, #f0f8ea 34%, #f0edfb 70%, #fdfefc 100%);
+  --pg-1: #d0eed2;
+  --pg-2: #e4f5cc;
+  --pg-3: #e3dbf7;
+  --pg-4: #ffffff;
+}
+
+.ab-layer { z-index: 0; }
+
+.ab-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.85;
+  will-change: transform;
+  animation: ab-glow-drift 34s ease-in-out infinite alternate;
+}
+
+.ab-g1 { top: -12vh; left: -10vw; width: 55vw; height: 55vw; background: var(--pg-1); }
+.ab-g2 { top: 30vh; right: -14vw; width: 50vw; height: 50vw; background: var(--pg-2); animation-duration: 40s; animation-delay: -12s; }
+.ab-g3 { bottom: -22vh; left: 18vw; width: 48vw; height: 48vw; background: var(--pg-3); animation-duration: 46s; animation-delay: -20s; }
+.ab-g4 { top: 18vh; left: 34vw; width: 30vw; height: 30vw; background: var(--pg-4); opacity: 0.9; animation-duration: 30s; animation-delay: -6s; }
+
+@keyframes ab-glow-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(3vw, -2vh) scale(1.06); }
+  100% { transform: translate(-2vw, 3vh) scale(0.97); }
+}
+
+/* frosted cards sit nicely on the glow */
+.ab-page .ab-single,
+.ab-page .ab-nav {
+  background: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* =====================================================================
+   Tags: emoji floats above (or below) a wavy text pill
+   ===================================================================== */
+.ab-wave {
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.ab-wave.ab-emoji-below { flex-direction: column-reverse; }
+
+.ab-wave-emoji {
+  width: auto;
+  height: auto;
+  background: none;
+  font-size: 2rem;
+  animation: ab-emoji-wave 3.2s ease-in-out infinite;
+}
+
+.ab-wave-pill {
+  display: inline-flex;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid rgb(255 255 255 / 0.95);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: 0 16px 34px -20px color-mix(in srgb, var(--ab-accent) 55%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.ab-wave-pill span {
+  display: inline-block;
+  animation: ab-letter 2.6s ease-in-out infinite;
+}
+
+@keyframes ab-emoji-wave {
+  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+  25% { transform: translate(4px, -5px) rotate(0deg); }
+  50% { transform: translate(0, -8px) rotate(8deg); }
+  75% { transform: translate(-4px, -4px) rotate(0deg); }
+}
+
+/* =====================================================================
+   Solid colour shapes that slowly fade in and out over the pastel base
+   ===================================================================== */
+.ab-page {
+  --sc-1: #7cc4f5;
+  --sc-2: #a5b4fc;
+  --sc-3: #c4b5fd;
+}
+.ab-page[data-portal="volunteer"] { --sc-1: #fdba74; --sc-2: #f9a8d4; --sc-3: #fcd34d; }
+.ab-page[data-portal="admin1"] { --sc-1: #86efac; --sc-2: #5eead4; --sc-3: #bae6fd; }
+.ab-page[data-portal="admin2"] { --sc-1: #86efac; --sc-2: #bef264; --sc-3: #c4b5fd; }
+
+.ab-solid {
+  position: absolute;
+  border-radius: 42% 58% 55% 45% / 50% 44% 56% 50%;
+  opacity: 0;
+  animation: ab-solid-fade 14s ease-in-out infinite;
+}
+
+.ab-s1 { top: 8%; right: 12%; width: 220px; height: 200px; background: var(--sc-1); }
+.ab-s2 { bottom: 10%; left: 10%; width: 260px; height: 230px; background: var(--sc-2); animation-delay: -5s; animation-duration: 16s; }
+.ab-s3 { top: 52%; right: 26%; width: 150px; height: 140px; background: var(--sc-3); animation-delay: -10s; animation-duration: 12s; }
+
+@keyframes ab-solid-fade {
+  0%, 100% { opacity: 0; transform: scale(0.92) rotate(0deg); }
+  50% { opacity: 0.32; transform: scale(1.04) rotate(8deg); }
+}

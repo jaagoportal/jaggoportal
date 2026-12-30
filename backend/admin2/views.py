@@ -1,20 +1,24 @@
 import io
+import logging
 import os
 import textwrap
 from datetime import timedelta
 from django.shortcuts import get_object_or_404
 from django.core.mail import EmailMessage
-from django.db import transaction
+from django.core.exceptions import (
+    NON_FIELD_ERRORS,
+    ValidationError as DjangoValidationError,
+)
+from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.utils import timezone
 from django.http import HttpResponse
 from django.conf import settings
-import resend
-import base64
 
 from PIL import Image, ImageDraw, ImageFont
 
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import (
     FormParser,
     JSONParser,
@@ -25,6 +29,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdmin2
+from config.integrity import is_unique_violation_of
 from attendance.models import (
     StudentAttendance,
     VolunteerAttendance,
@@ -58,6 +63,53 @@ from .services import (
     get_volunteer_xp,
     send_playing_day_emails,
 )
+
+
+logger = logging.getLogger(__name__)
+
+
+def send_assignment_email(assignment, subject, body):
+    """Send the assignment and its stored attachments using Django mail."""
+    recipient = assignment.volunteer.email
+    if not recipient:
+        raise ValueError("Volunteer does not have a registered email address.")
+
+    from_email = settings.DEFAULT_FROM_EMAIL
+    if not from_email:
+        raise RuntimeError("The default email sender is not configured.")
+
+    email = EmailMessage(
+        subject=subject,
+        body=body,
+        from_email=from_email,
+        to=[recipient],
+    )
+
+    for attachment in (
+        assignment.attachment,
+        assignment.homework_attachment,
+    ):
+        if attachment:
+            with attachment.open("rb") as file:
+                email.attach(
+                    os.path.basename(attachment.name),
+                    file.read(),
+                )
+
+    if email.send(fail_silently=False) != 1:
+        raise RuntimeError("Brevo did not accept the assignment email.")
+
+    return from_email
+
+
+def assignment_email_error(assignment, exc):
+    """Keep internal exception details out of API responses and stored errors."""
+    logger.error(
+        "Assignment email failed (assignment_id=%s, exception=%s).",
+        assignment.id,
+        type(exc).__name__,
+    )
+    return "Assignment email could not be sent. Check the server email configuration and logs."
 
 
 class Admin2BaseView(APIView):
@@ -383,6 +435,32 @@ class AssignmentHistoryView(Admin2BaseView):
             }
         )
 
+DUPLICATE_ASSIGNMENT_MESSAGE = (
+    "This volunteer already has an assignment for tomorrow."
+)
+
+
+def is_duplicate_assignment_error(exc):
+    """
+    True only for the model-validation error "this volunteer already has an
+    assignment on this date" (the unique volunteer + assignment_date check
+    that full_clean() runs). Any other validation error returns False.
+    """
+    errors = getattr(exc, "error_dict", None)
+
+    if not errors or set(errors) != {NON_FIELD_ERRORS}:
+        return False
+
+    items = errors[NON_FIELD_ERRORS]
+
+    return bool(items) and all(
+        item.code == "unique_together"
+        and tuple((item.params or {}).get("unique_check", ()))
+        == ("volunteer", "assignment_date")
+        for item in items
+    )
+
+
 class SendAssignmentView(Admin2BaseView):
     parser_classes = [
         MultiPartParser,
@@ -390,8 +468,43 @@ class SendAssignmentView(Admin2BaseView):
         JSONParser,
     ]
 
-    @transaction.atomic
     def post(self, request):
+        """
+        JAAGO-020: the serializer's "no assignment for this volunteer and day"
+        check and the insert are not one atomic step, so two requests can both
+        pass it. The database rejects the second insert; that error is caught
+        here, after the atomic block has rolled back (so no e-mail was sent
+        for it), and answered with the same 400 the check gives. Any other
+        database error is raised unchanged.
+
+        The same duplicate can also show up earlier, as the validation error
+        full_clean() raises when the other request has already committed by
+        then; that one specific error gets the same 400. Other validation
+        errors are raised unchanged.
+        """
+        try:
+            return self._send_assignment(request)
+        except DjangoValidationError as exc:
+            if is_duplicate_assignment_error(exc):
+                raise ValidationError({
+                    "volunteer": [DUPLICATE_ASSIGNMENT_MESSAGE]
+                })
+
+            raise
+        except IntegrityError as exc:
+            if is_unique_violation_of(
+                exc,
+                "unique_volunteer_assignment_per_day",
+                "admin2_volunteerassignment_volunteer_id",
+            ):
+                raise ValidationError({
+                    "volunteer": [DUPLICATE_ASSIGNMENT_MESSAGE]
+                })
+
+            raise
+
+    @transaction.atomic
+    def _send_assignment(self, request):
         serializer = SendAssignmentSerializer(
             data=request.data
         )
@@ -458,69 +571,7 @@ class SendAssignmentView(Admin2BaseView):
         )
 
         try:
-            # ---------------------------------------------------------
-            # RESEND API KEY
-            # ---------------------------------------------------------
-
-            resend.api_key = os.getenv("RESEND_API_KEY")
-
-            if not resend.api_key:
-                raise Exception(
-                    "RESEND_API_KEY is not configured on the server."
-                )
-
-            # ---------------------------------------------------------
-            # PREPARE ATTACHMENTS
-            # ---------------------------------------------------------
-
-            attachments = []
-
-            # Teaching / Checking module
-            if assignment.attachment:
-                with assignment.attachment.open("rb") as file:
-                    attachments.append(
-                        {
-                            "filename": os.path.basename(
-                                assignment.attachment.name
-                            ),
-                            "content": base64.b64encode(file.read()).decode("utf-8"),
-                        }
-                    )
-
-            # Homework
-            if assignment.homework_attachment:
-                with assignment.homework_attachment.open("rb") as file:
-                    attachments.append(
-                        {
-                            "filename": os.path.basename(
-                                assignment.homework_attachment.name
-                            ),
-                            "content": base64.b64encode(file.read()).decode("utf-8"),
-                        }
-                    )
-
-            # ---------------------------------------------------------
-            # RESEND SENDER
-            # ---------------------------------------------------------
-
-            from_email = os.getenv(
-                "RESEND_FROM_EMAIL",
-                "onboarding@resend.dev",
-            )
-
-            # ---------------------------------------------------------
-            # SEND EMAIL THROUGH RESEND
-            # ---------------------------------------------------------
-
-            email_result = resend.Emails.send(
-                {
-                    "from": from_email,
-                    "to": [volunteer.email],
-                    "subject": subject,
-                    "text": body,
-                    "attachments": attachments,
-                }
-            )
+            from_email = send_assignment_email(assignment, subject, body)
 
             # ---------------------------------------------------------
             # MARK ASSIGNMENT AS SENT
@@ -551,11 +602,7 @@ class SendAssignmentView(Admin2BaseView):
                         "email sent successfully."
                     ),
                     "email_status": "SENT",
-                    "resend_id": (
-                        email_result.get("id")
-                        if isinstance(email_result, dict)
-                        else None
-                    ),
+                    "resend_id": None,  # Legacy response field; Brevo has no Resend ID.
                     "assignment": (
                         VolunteerAssignmentSerializer(
                             assignment,
@@ -573,7 +620,7 @@ class SendAssignmentView(Admin2BaseView):
             # ---------------------------------------------------------
 
             assignment.email_status = "FAILED"
-            assignment.email_error = str(exc)
+            assignment.email_error = assignment_email_error(assignment, exc)
 
             assignment.save(
                 update_fields=[
@@ -589,7 +636,7 @@ class SendAssignmentView(Admin2BaseView):
                         "email could not be sent."
                     ),
                     "email_status": "FAILED",
-                    "error": str(exc),
+                    "error": assignment.email_error,
                     "assignment": (
                         VolunteerAssignmentSerializer(
                             assignment,
@@ -1013,6 +1060,30 @@ class DailyReportPNGView(Admin2BaseView):
         return response
 
 
+def excel_safe(value):
+    """Return ``value`` unchanged.
+
+    Kept only so existing imports keep working. Formula protection no longer
+    rewrites the text (that left a visible leading apostrophe, JAAGO-027);
+    string cells are stored as text cells instead, see ``append_text_row``.
+    """
+    return value
+
+
+def append_text_row(worksheet, values):
+    """Append a row, storing every string explicitly as a text cell.
+
+    openpyxl turns a string starting with ``=`` into a formula cell. Forcing
+    the cell's data type to ``"s"`` keeps the exact original text (including
+    values starting with =, +, -, @, tab or CR) as plain text that Excel never
+    evaluates. Non-string values are left as they are.
+    """
+    worksheet.append(list(values))
+    for cell in worksheet[worksheet.max_row]:
+        if isinstance(cell.value, str):
+            cell.data_type = "s"
+
+
 class AssignmentExcelExportView(Admin2BaseView):
     """Export volunteer assignment timetable data as an Excel workbook.
 
@@ -1132,7 +1203,7 @@ class AssignmentExcelExportView(Admin2BaseView):
             cell.alignment = Alignment(horizontal="center")
 
         for assignment in assignments:
-            worksheet.append([
+            append_text_row(worksheet, [
                 assignment.assignment_date.isoformat(),
                 assignment.get_assigned_class_display(),
                 assignment.volunteer.name,
@@ -1266,65 +1337,7 @@ class RetryAssignmentEmailView(APIView):
         )
 
         try:
-            # -----------------------------------------------------
-            # Resend API key
-            # -----------------------------------------------------
-            resend.api_key = os.getenv("RESEND_API_KEY")
-
-            if not resend.api_key:
-                raise Exception(
-                    "RESEND_API_KEY is not configured on the server."
-                )
-
-            # -----------------------------------------------------
-            # Prepare attachments
-            # -----------------------------------------------------
-            attachments = []
-
-            # Teaching / checking module
-            if assignment.attachment:
-                with assignment.attachment.open("rb") as file:
-                    attachments.append(
-                        {
-                            "filename": os.path.basename(
-                                assignment.attachment.name
-                            ),
-                            "content": base64.b64encode(file.read()).decode("utf-8"),
-                        }
-                    )
-
-            # Homework
-            if assignment.homework_attachment:
-                with assignment.homework_attachment.open("rb") as file:
-                    attachments.append(
-                        {
-                            "filename": os.path.basename(
-                                assignment.homework_attachment.name
-                            ),
-                            "content": base64.b64encode(file.read()).decode("utf-8"),
-                        }
-                    )
-
-            # -----------------------------------------------------
-            # Sender email
-            # -----------------------------------------------------
-            from_email = os.getenv(
-                "RESEND_FROM_EMAIL",
-                "onboarding@resend.dev",
-            )
-
-            # -----------------------------------------------------
-            # Send email through Resend
-            # -----------------------------------------------------
-            email_result = resend.Emails.send(
-                {
-                    "from": from_email,
-                    "to": [volunteer.email],
-                    "subject": subject,
-                    "text": body,
-                    "attachments": attachments,
-                }
-            )
+            from_email = send_assignment_email(assignment, subject, body)
 
             # -----------------------------------------------------
             # Mark assignment as SENT
@@ -1353,11 +1366,7 @@ class RetryAssignmentEmailView(APIView):
                         "Assignment email sent successfully."
                     ),
                     "email_status": "SENT",
-                    "resend_id": (
-                        email_result.get("id")
-                        if isinstance(email_result, dict)
-                        else None
-                    ),
+                    "resend_id": None,  # Legacy response field; Brevo has no Resend ID.
                     "assignment": VolunteerAssignmentSerializer(
                         assignment,
                         context={"request": request},
@@ -1371,7 +1380,7 @@ class RetryAssignmentEmailView(APIView):
             # Mark email as FAILED
             # -----------------------------------------------------
             assignment.email_status = "FAILED"
-            assignment.email_error = str(exc)
+            assignment.email_error = assignment_email_error(assignment, exc)
 
             assignment.save(
                 update_fields=[
@@ -1391,7 +1400,7 @@ class RetryAssignmentEmailView(APIView):
                         "could not be sent."
                     ),
                     "email_status": "FAILED",
-                    "error": str(exc),
+                    "error": assignment.email_error,
                     "assignment_id": assignment.id,
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,

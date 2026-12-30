@@ -10,6 +10,7 @@ from attendance.models import (
     Holiday,
     StudentAttendance,
 )
+from accounts.models import UserProfile
 from admin2.models import VolunteerAssignment
 from courses.models import Course, Subject
 from teachers.models import Teacher, VolunteerWorkSession
@@ -22,13 +23,15 @@ class Student14DayHistoryTests(APITestCase):
             username="history@example.com",
             password="HistoryPassword123",
         )
+        # The 14-day history is an Admin 2 page (JAAGO-001).
+        UserProfile.objects.create(user=self.user, role="ADMIN2", is_active=True)
         self.client.force_authenticate(user=self.user)
 
         self.student = Student.objects.create(
             roll_no="JAA0914",
             name="History Student",
             student_class="9",
-            group="ClassD",
+            group="9",
             school_name="Jaago School",
         )
 
@@ -79,7 +82,7 @@ class Student14DayHistoryTests(APITestCase):
         assignment = VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=date_value,
-            assigned_class="ClassD",
+            assigned_class="9",
             task="TEACHING",
             instruction="History homework",
             email_status="SENT",

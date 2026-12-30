@@ -376,7 +376,7 @@ class Admin2BackendTests(TestCase):
         VolunteerAssignment.objects.create(
             volunteer=self.volunteer,
             assignment_date=assignment_date,
-            assigned_class="ClassA",
+            assigned_class="1",
             task=task,
             instruction="Test assignment",
             email_status="SENT",
@@ -514,7 +514,7 @@ class Admin2BackendTests(TestCase):
             "/api/admin2/assignments/send/",
             {
                 "volunteer": self.volunteer.id,
-                "assigned_class": "ClassA",
+                "assigned_class": "1",
                 "task": "TEACHING",
                 "instruction": "Teach mathematics.",
             },
@@ -530,7 +530,7 @@ class Admin2BackendTests(TestCase):
             "/api/admin2/assignments/send/",
             {
                 "volunteer": self.volunteer.id,
-                "assigned_class": "ClassB",
+                "assigned_class": "4",
                 "task": "CHECKING",
                 "instruction": "Check answer sheets.",
             },
@@ -716,9 +716,10 @@ class Admin2BackendTests(TestCase):
             format="json",
         )
 
+        # JAAGO-023: the public endpoint answers every request the same way.
         self.assertEqual(
             response.status_code,
-            201,
+            202,
         )
 
         self.assertTrue(
@@ -753,9 +754,19 @@ class Admin2BackendTests(TestCase):
             format="json",
         )
 
+        # JAAGO-023: same generic answer as a first request, but no second
+        # pending request is created.
         self.assertEqual(
             response.status_code,
-            400,
+            202,
+        )
+
+        self.assertEqual(
+            VolunteerAccessRequest.objects.filter(
+                volunteer=self.volunteer,
+                status="PENDING",
+            ).count(),
+            1,
         )
 
     # =========================================================
@@ -791,7 +802,7 @@ class Admin2BackendTests(TestCase):
             "/api/admin2/assignments/send/",
             {
                 "volunteer": self.volunteer.id,
-                "assigned_class": "ClassA",
+                "assigned_class": "1",
                 "task": "TEACHING",
             },
             format="json",
@@ -813,7 +824,7 @@ class Admin2BackendTests(TestCase):
             "/api/admin2/assignments/send/",
             {
                 "volunteer": self.volunteer.id,
-                "assigned_class": "ClassA",
+                "assigned_class": "1",
                 "task": "INVIGILATOR",
                 "instruction": "Take the test.",
             },

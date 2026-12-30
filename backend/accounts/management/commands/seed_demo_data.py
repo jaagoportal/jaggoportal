@@ -1,5 +1,6 @@
 import os
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth.models import User
 from accounts.models import UserProfile
 from courses.models import Course, Subject
@@ -7,9 +8,26 @@ from accounts.demo import _demo_volunteer
 
 
 class Command(BaseCommand):
-    help = "Seeds initial demo data (Courses, Subjects, Admin accounts, and Demo Volunteer)."
+    help = (
+        "Seeds initial demo data (Courses, Subjects, Admin accounts, and Demo "
+        "Volunteer). Development only: refuses to run unless DEBUG=true."
+    )
 
     def handle(self, *args, **options):
+        # Development only (JAAGO-007). This must be the first thing that runs:
+        # nothing below may read or write the database when DEBUG is off, not
+        # even when ADMIN1_PASSWORD / ADMIN2_PASSWORD are set, because the
+        # command inserts demo courses, subjects, admin accounts and a demo
+        # volunteer that must never end up in a real database.
+        if not settings.DEBUG:
+            raise CommandError(
+                "seed_demo_data is development-only: demo data seeding is "
+                "allowed only when DEBUG=true. It never runs against a "
+                "deployment with DEBUG=false, even if admin passwords are "
+                "configured. Use 'python manage.py bootstrap_admins' to create "
+                "real administrator accounts."
+            )
+
         # 1. Seed Courses
         courses = ["Primary School", "Middle School", "High School"]
         for c in courses:
@@ -23,6 +41,9 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Ensured Subjects"))
 
         # 3. Seed Admins
+        # The admin123 defaults are for this development-only command; the
+        # DEBUG guard at the top of handle() keeps them out of real deployments.
+
         accounts = [
             (
                 os.getenv("ADMIN1_USERNAME", "admin1"),

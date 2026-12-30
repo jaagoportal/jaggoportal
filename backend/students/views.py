@@ -1,5 +1,5 @@
 from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import BasePermission
 
 from .models import Student
 from .serializers import StudentRegistrationSerializer
@@ -24,12 +24,38 @@ from .serializers import (
 )
 
 from teachers.models import SpecialAddedWorkAccess
+from django.shortcuts import get_object_or_404
+from django.http import Http404
+
+from accounts.permissions import IsAdmin2
+from .permissions import CanViewStudentRecords, can_view_student
+from rest_framework.exceptions import PermissionDenied
+
+
+class CanRegisterStudents(BasePermission):
+    """Students do not sign in; a volunteer, Admin 1 or Admin 2 registers them."""
+
+    message = "Sign in as a volunteer or admin to register students."
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if user.is_superuser:
+            return True
+        profile = getattr(user, "profile", None)
+        return bool(
+            profile
+            and profile.is_active
+            and profile.role in ("TEACHER_VOLUNTEER", "ADMIN1", "ADMIN2")
+        )
 
 
 class StudentRegistrationView(generics.CreateAPIView):
     queryset = Student.objects.all()
     serializer_class = StudentRegistrationSerializer
-    permission_classes = [AllowAny]
+    # Was AllowAny: anyone could create student records (JAAGO-002).
+    permission_classes = [CanRegisterStudents]
 
 
 class StudentHomeworkCompleteView(APIView):
@@ -187,10 +213,14 @@ class StudentHomeworkCompleteView(APIView):
 class StudentXPView(RetrieveAPIView):
     """
     Return a student's current XP and complete XP transaction history.
+
+    Admin 2 sees every student; a volunteer only students in the class
+    group of today's assignment (JAAGO-001).
     """
 
     permission_classes = [
         IsAuthenticated,
+        CanViewStudentRecords,
     ]
 
     serializer_class = StudentXPSerializer
@@ -198,7 +228,14 @@ class StudentXPView(RetrieveAPIView):
     def get_object(self):
         student_id = self.kwargs["student_id"]
 
-        return Student.objects.get(id=student_id)
+        student = Student.objects.filter(id=student_id).first()
+
+        # JAAGO-026: an unknown id and a student this caller may not see get
+        # the same 404, so ids cannot be enumerated (previously 404 vs 403).
+        if student is None or not can_view_student(self.request, student):
+            raise Http404("No Student matches the given query.")
+
+        return student
 
     def retrieve(self, request, *args, **kwargs):
         student = self.get_object()
@@ -235,10 +272,13 @@ class StudentXPLeaderboardView(APIView):
 
     Ranking is based only on StudentXPTransaction points.
     Attendance has no effect on student XP.
+
+    Admin 2 only: it lists every student (JAAGO-001).
     """
 
     permission_classes = [
         IsAuthenticated,
+        IsAdmin2,
     ]
 
     def get(self, request):

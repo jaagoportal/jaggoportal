@@ -7,10 +7,14 @@ import {
 
 import { Link, useNavigate } from "@tanstack/react-router";
 
-import API from "../services/api";
+import API, { logout } from "../services/api";
+import { Check, ClipboardCheck, GraduationCap, House, LogOut, Search, UserPlus, UsersRound, X } from "lucide-react";
+import SegmentRing from "../admin2/SegmentRing";
+import AdminHero from "../admin2/AdminHero";
 
 import "./Admin1Attendance.css";
-import JaagoBg from "../admin2/JaagoBg";
+import AdminBackdrop from "../admin2/AdminBackdrop";
+import { classLabel, compareClasses } from "../lib/classes";
 
 /* ============================================================
    This page talks to the real attendance API (attendance.urls):
@@ -60,8 +64,19 @@ function secondsUntil(isoTime) {
     return Math.max(diff, 0);
 }
 
+const AVATAR_TINTS = ["#e7f5e9", "#ede3fb", "#fdf3d6", "#e0f0fb", "#fde8e4", "#e6f4f1"];
+
+function avatarTint(name = "") {
+    let hash = 0;
+    for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    return AVATAR_TINTS[hash % AVATAR_TINTS.length];
+}
+
 function Admin1Attendance() {
     const navigate = useNavigate();
+    const [studentQuery, setStudentQuery] = useState("");
+    const [studentClass, setStudentClass] = useState("All");
+    const [volunteerTask, setVolunteerTask] = useState("All");
 
     const [session, setSession] = useState(null);
     const [holiday, setHoliday] = useState(null);
@@ -272,6 +287,25 @@ function Admin1Attendance() {
         }
     };
 
+    // Counts and filters for the attendance lists.
+    const studentsPresent = students.filter((s) => s.status === "PRESENT").length;
+    const studentsAbsent = students.filter((s) => s.status === "ABSENT").length;
+    const volunteersPresent = volunteers.filter((v) => v.status === "PRESENT").length;
+    const volunteersAbsent = volunteers.filter((v) => v.status === "ABSENT").length;
+    const studentClasses = Array.from(new Set(students.map((s) => (s.class === "UKG" ? "LKG" : s.class)))).sort(compareClasses);
+    const query = studentQuery.trim().toLowerCase();
+    const shownStudents = students.filter(
+        (s) =>
+            (studentClass === "All" || s.class === studentClass || (studentClass === "LKG" && s.class === "UKG")) &&
+            (!query || `${s.name} ${s.roll_no}`.toLowerCase().includes(query)),
+    );
+    const shownVolunteers = volunteers.filter((v) => volunteerTask === "All" || v.task === volunteerTask);
+
+    const signOut = () => {
+        logout();
+        navigate({ to: "/admin1/signin" });
+    };
+
     /* ========================================================
        RENDER
        ======================================================== */
@@ -279,7 +313,7 @@ function Admin1Attendance() {
     if (loading) {
         return (
             <div className="admin-attendance-page">
-                <JaagoBg />
+                <AdminBackdrop />
                 <p className="toolkit-loading">Loading…</p>
             </div>
         );
@@ -288,7 +322,7 @@ function Admin1Attendance() {
     if (holiday) {
         return (
             <div className="admin-attendance-page">
-                <JaagoBg />
+                <AdminBackdrop />
                 <div className="holiday-wrap">
                     <div className="holiday-card">
                         <h2>🏖 Today is a holiday</h2>
@@ -306,14 +340,11 @@ function Admin1Attendance() {
     if (!session) {
         return (
             <div className="admin-attendance-page">
-                <JaagoBg />
-                <div className="toolkit-header">
-                    <img className="toolkit-logo" src="/jaago-attendance-logo.jpeg" alt="Jaago" />
-                    <div>
-                        <p className="toolkit-eyebrow">Admin 1</p>
-                        <h1 className="toolkit-title">Attendance</h1>
-                    </div>
-                </div>
+                <AdminBackdrop />
+                <AdminHero role="Admin 1" title="Attendance desk" subtitle="Start today's session to mark students and volunteers present.">
+                    <Link to="/" className="a2-header-btn"><House size={15} aria-hidden="true" /> Home</Link>
+                    <button type="button" className="a2-header-btn" onClick={signOut}><LogOut size={15} aria-hidden="true" /> Sign out</button>
+                </AdminHero>
                 {message && <p className="toolkit-message">{message}</p>}
                 <div className="toolkit-panel">
                     <p>No attendance session is active right now. Starting one opens a 10-minute window for marking today's student and volunteer attendance.</p>
@@ -328,58 +359,106 @@ function Admin1Attendance() {
 
     return (
         <div className="admin-attendance-page">
-            <JaagoBg />
+            <AdminBackdrop />
 
-            <div className="toolkit-header">
-                <img className="toolkit-logo" src="/jaago-attendance-logo.jpeg" alt="Jaago" />
-                <div className="toolkit-brand">
-                    <p className="toolkit-eyebrow">Admin 1</p>
-                    <h1 className="toolkit-title">Today's Attendance</h1>
-                </div>
+            <AdminHero role="Admin 1" title="Today's attendance" subtitle="Mark each student and volunteer before the session closes.">
                 <div className="toolkit-session">
                     <span className="session-label">Session ends in</span>
                     <span className="session-timer">{formatTime(secondsRemaining)}</span>
-                    <span className="session-date">{String(session.session_date)}</span>
                     <Link to="/admin1/history" className="end-session-btn" style={{ textDecoration: "none", display: "inline-block" }}>
                         History
                     </Link>
                     <button className="end-session-btn" type="button" onClick={endSession}>
-                        End Session
+                        End session
                     </button>
                 </div>
-            </div>
+            </AdminHero>
 
             {message && <p className="toolkit-message">{message}</p>}
 
+            <section className="a1-summary" aria-label="Attendance so far">
+                <div className="a1-summary-item">
+                    <SegmentRing value={studentsPresent} total={students.length} label="students" size={112} tone="green" />
+                    <div>
+                        <strong>{studentsPresent} of {students.length}</strong>
+                        <span>students marked present</span>
+                        <small>{students.length - studentsPresent - studentsAbsent} still to mark</small>
+                    </div>
+                </div>
+                <div className="a1-summary-item">
+                    <SegmentRing value={volunteersPresent} total={volunteers.length} label="volunteers" size={112} />
+                    <div>
+                        <strong>{volunteersPresent} of {volunteers.length}</strong>
+                        <span>volunteers marked present</span>
+                        <small>{volunteers.length - volunteersPresent - volunteersAbsent} still to mark</small>
+                    </div>
+                </div>
+                <div className="a1-summary-tip">
+                    <ClipboardCheck size={20} aria-hidden="true" />
+                    <p>Tap <b>Present</b> or <b>Absent</b> for each person. Changes save straight away.</p>
+                </div>
+            </section>
+
             <div className="attendance-toolkit-grid">
-                <section className="toolkit-panel">
-                    <div className="panel-header">
-                        <span className="panel-kicker">Students</span>
-                        <span className="panel-count">{students.filter((s) => s.status === "PRESENT").length} / {students.length} present</span>
+                <section className="toolkit-panel a1-panel">
+                    <div className="a1-panel-head">
+                        <div>
+                            <h2><GraduationCap size={18} aria-hidden="true" /> Students</h2>
+                            <span>{studentsPresent} present · {studentsAbsent} absent</span>
+                        </div>
+                        <label className="a1-search">
+                            <Search size={15} aria-hidden="true" />
+                            <input
+                                value={studentQuery}
+                                onChange={(e) => setStudentQuery(e.target.value)}
+                                placeholder="Search name or roll no."
+                                aria-label="Search students"
+                            />
+                        </label>
+                    </div>
+                    <div className="a1-chips" role="group" aria-label="Filter by class">
+                        {["All", ...studentClasses].map((code) => (
+                            <button
+                                key={code}
+                                type="button"
+                                className={studentClass === code ? "is-active" : ""}
+                                onClick={() => setStudentClass(code)}
+                            >
+                                {code === "All" ? "All classes" : classLabel(code).replace(" (LKG)", "")}
+                            </button>
+                        ))}
                     </div>
                     <div className="attendance-list">
                         {students.length === 0 && <div className="list-empty">No students registered yet.</div>}
-                        {students.map((student) => (
-                            <div className="attendance-row" key={student.student_id}>
-                                <div className="person-avatar">{getInitials(student.name)}</div>
+                        {students.length > 0 && shownStudents.length === 0 && (
+                            <div className="list-empty">No students match this search.</div>
+                        )}
+                        {shownStudents.map((student) => (
+                            <div className={`attendance-row a1-row is-${(student.status || "unmarked").toLowerCase()}`} key={student.student_id}>
+                                <div className="person-avatar" style={{ background: avatarTint(student.name) }}>{getInitials(student.name)}</div>
                                 <div className="person-info">
                                     <strong>{student.name}</strong>
-                                    <span>{student.roll_no} · {student.class}</span>
+                                    <span>
+                                        {student.roll_no}
+                                        <em className="a1-class-chip">{classLabel(student.class)}</em>
+                                    </span>
                                 </div>
-                                <div className="status-buttons">
+                                <div className="status-buttons a1-toggle" role="group" aria-label={`Attendance for ${student.name}`}>
                                     <button
                                         type="button"
                                         className={`status-btn present ${student.status === "PRESENT" ? "active" : ""}`}
+                                        aria-pressed={student.status === "PRESENT"}
                                         onClick={() => setStudentStatus(student.student_id, "PRESENT")}
                                     >
-                                        Present
+                                        <Check size={14} aria-hidden="true" /> Present
                                     </button>
                                     <button
                                         type="button"
                                         className={`status-btn absent ${student.status === "ABSENT" ? "active" : ""}`}
+                                        aria-pressed={student.status === "ABSENT"}
                                         onClick={() => setStudentStatus(student.student_id, "ABSENT")}
                                     >
-                                        Absent
+                                        <X size={14} aria-hidden="true" /> Absent
                                     </button>
                                 </div>
                             </div>
@@ -387,39 +466,60 @@ function Admin1Attendance() {
                     </div>
                 </section>
 
-                <section className="toolkit-panel">
-                    <div className="panel-header">
-                        <span className="panel-kicker">Volunteers</span>
-                        <span className="panel-count">{volunteers.filter((v) => v.status === "PRESENT").length} / {volunteers.length} present</span>
+                <section className="toolkit-panel a1-panel">
+                    <div className="a1-panel-head">
+                        <div>
+                            <h2><UsersRound size={18} aria-hidden="true" /> Volunteers</h2>
+                            <span>{volunteersPresent} present · {volunteersAbsent} absent</span>
+                        </div>
+                    </div>
+                    <div className="a1-chips" role="group" aria-label="Filter by task">
+                        {["All", "TEACHING", "CHECKING", "INVIGILATOR"].map((task) => (
+                            <button
+                                key={task}
+                                type="button"
+                                className={volunteerTask === task ? "is-active" : ""}
+                                onClick={() => setVolunteerTask(task)}
+                            >
+                                {task === "All" ? "All tasks" : task.charAt(0) + task.slice(1).toLowerCase()}
+                            </button>
+                        ))}
                     </div>
                     <div className="attendance-list">
                         {volunteers.length === 0 && (
-                            <div className="list-empty">No volunteers to mark yet — assignments are set by Admin 2.</div>
+                            <div className="list-empty">No volunteers to mark yet. Admin 2 sets assignments a day ahead.</div>
                         )}
-                        {volunteers.map((volunteer) => (
-                            <div className="attendance-row" key={volunteer.id}>
-                                <div className="person-avatar">{getInitials(volunteer.volunteer_name)}</div>
+                        {volunteers.length > 0 && shownVolunteers.length === 0 && (
+                            <div className="list-empty">No volunteers with this task today.</div>
+                        )}
+                        {shownVolunteers.map((volunteer) => (
+                            <div className={`attendance-row a1-row is-${(volunteer.status || "unmarked").toLowerCase()}`} key={volunteer.id}>
+                                <div className="person-avatar" style={{ background: avatarTint(volunteer.volunteer_name) }}>{getInitials(volunteer.volunteer_name)}</div>
                                 <div className="person-info">
                                     <strong>{volunteer.volunteer_name}</strong>
-                                    <span>{volunteer.user_id} · {volunteer.subject}</span>
-                                    <span className={`source-pill ${volunteer.attendance_source === "SPECIAL_ADDED" ? "source-special" : "source-assigned"}`}>
-                                        {volunteer.attendance_source} · {volunteer.task}
+                                    <span>
+                                        {volunteer.user_id} · {volunteer.subject}
+                                        <em className={`a1-class-chip ${volunteer.attendance_source === "SPECIAL_ADDED" ? "special" : ""}`}>
+                                            {volunteer.attendance_source === "SPECIAL_ADDED" ? "Special added" : "Assigned"} · {String(volunteer.task || "").toLowerCase()}
+                                        </em>
                                     </span>
                                 </div>
-                                <div className="status-buttons">
+                                <div className="status-buttons a1-toggle" role="group" aria-label={`Attendance for ${volunteer.volunteer_name}`}>
                                     <button
                                         type="button"
                                         className={`status-btn present ${volunteer.status === "PRESENT" ? "active" : ""}`}
+                                        aria-pressed={volunteer.status === "PRESENT"}
                                         onClick={() => setVolunteerStatus(volunteer.id, "PRESENT", volunteer.task)}
                                     >
-                                        Present
+                                        <Check size={14} aria-hidden="true" /> Present
                                     </button>
                                     <button
                                         type="button"
                                         className={`status-btn absent ${volunteer.status === "ABSENT" ? "active" : ""}`}
+                                        aria-pressed={volunteer.status === "ABSENT"}
                                         onClick={() => setVolunteerStatus(volunteer.id, "ABSENT", volunteer.task)}
                                     >
-                                        Absent
+                                        <X size={14} aria-hidden="true" /> Absent
                                     </button>
                                 </div>
                             </div>
@@ -427,7 +527,7 @@ function Admin1Attendance() {
                     </div>
                     <div className="panel-footer">
                         <button className="add-volunteer-btn" type="button" onClick={openVolunteerModal}>
-                            + Add Volunteer (Special Added)
+                            <UserPlus size={16} aria-hidden="true" /> Add a special-added volunteer
                         </button>
                     </div>
                 </section>

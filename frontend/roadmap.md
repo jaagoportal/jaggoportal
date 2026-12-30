@@ -4,5 +4,4 @@
 - [x] Rebuild downloadable zip from uploaded original + added pages only (originals byte-identical)
 - [x] Admin 2 students: groups A=1-3, B=4-6, C=7-8, D=9-10, E=LKG/UKG
 - Keep /admin2/dashboard live and unchanged in preview; user will specify next additions.
-- Toolkit with + Add Volunteer lives at /toolkit/index.html (from frontend-split_1.zip).
 - [x] Added toolkit Admin 2 volunteer dashboard (Registered/Assigned tabs + Assign Module) at /admin2/roster; assignments feed Assignment History

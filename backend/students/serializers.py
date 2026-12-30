@@ -3,6 +3,7 @@ from rest_framework import serializers
 from .models import StudentHomework,StudentXPTransaction
 
 
+from .classes import REGISTRATION_CLASS_CHOICES
 from .models import Student
 from .utils import generate_student_roll_no
 
@@ -32,6 +33,16 @@ class StudentRegistrationSerializer(serializers.ModelSerializer):
         if not value:
             raise serializers.ValidationError(
                 "Student name is required."
+            )
+
+        return value
+
+    def validate_student_class(self, value):
+        allowed = {code for code, _label in REGISTRATION_CLASS_CHOICES}
+
+        if value not in allowed:
+            raise serializers.ValidationError(
+                "Choose Class A (LKG) or Class 1 to 10."
             )
 
         return value

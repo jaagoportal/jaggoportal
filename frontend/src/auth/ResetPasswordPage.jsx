@@ -27,7 +27,7 @@ export default function ResetPasswordPage({
           ? "This reset link is invalid or incomplete. Please request a new one."
           : "Choose a new password for your account."
       }
-      submitLabel="CHANGE PASSWORD"
+      submitLabel="Change password"
       successMessage="Password changed successfully. You can sign in now."
       disabled={missingToken}
       onSubmit={(values) =>

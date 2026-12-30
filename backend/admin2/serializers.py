@@ -15,6 +15,7 @@ from .models import (
     VolunteerXPTransaction,
 )
 from .services import get_volunteer_xp
+from .upload_validation import content_matches_extension
 
 
 class DailySchoolStatusSerializer(serializers.ModelSerializer):
@@ -350,6 +351,11 @@ class SendAssignmentSerializer(serializers.Serializer):
                 "Unsupported attachment type."
             )
 
+        if not content_matches_extension(file, extension):
+            raise serializers.ValidationError(
+                "File content does not match its extension."
+            )
+
         return file
 
     def validate_homework_attachment(self, file):
@@ -385,6 +391,11 @@ class SendAssignmentSerializer(serializers.Serializer):
                 "Unsupported homework attachment type."
             )
 
+        if not content_matches_extension(file, extension):
+            raise serializers.ValidationError(
+                "Homework file content does not match its extension."
+            )
+
         return file
 
 
@@ -417,6 +428,12 @@ class XPTransactionSerializer(serializers.ModelSerializer):
         ]
 
 
+# Largest XP change a single manual adjustment may make, in either direction
+# (JAAGO-017). Chosen by the project owner; applies to each adjustment, not to
+# a volunteer's total.
+MAX_MANUAL_XP_ADJUSTMENT = 1000
+
+
 class ManualXPSerializer(serializers.Serializer):
     volunteer = serializers.PrimaryKeyRelatedField(
         queryset=Teacher.objects.all()
@@ -433,6 +450,12 @@ class ManualXPSerializer(serializers.Serializer):
         if value == 0:
             raise serializers.ValidationError(
                 "XP adjustment cannot be zero."
+            )
+
+        if abs(value) > MAX_MANUAL_XP_ADJUSTMENT:
+            raise serializers.ValidationError(
+                "XP adjustment must be between "
+                f"-{MAX_MANUAL_XP_ADJUSTMENT} and {MAX_MANUAL_XP_ADJUSTMENT}."
             )
 
         return value

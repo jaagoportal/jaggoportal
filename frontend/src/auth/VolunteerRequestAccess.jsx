@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import "../signup/signup.css";
 import "./auth.css";
 import API from "../services/api";
+import AuthShell, { AuthBadge } from "./AuthShell";
 
 /**
  * Public page for a REMOVED volunteer to ask Admin 2 for their
@@ -41,14 +42,11 @@ export default function VolunteerRequestAccess() {
   };
 
   return (
-    <div className="signup-page jaago-page auth-page">
-      <img className="jaago-ornament jaago-ornament-gold" src="/jaago-bg-gold-motif.png" alt="" />
-      <img className="jaago-ornament jaago-ornament-violet" src="/jaago-bg-violet-motif.png" alt="" />
-      <img className="jaago-watermark" src="/jaago-bg-watermark.png" alt="" />
-
-      <div className="signup-card auth-card">
+    <AuthShell>
+      <div className="signup-card auth-card ab-single">
         <div className="signup-header">
-          <h1>Request Access</h1>
+          <AuthBadge />
+          <h1>Request access</h1>
           <p>If your volunteer account was removed by Admin 2, request access again here.</p>
         </div>
 
@@ -78,7 +76,7 @@ export default function VolunteerRequestAccess() {
           {status ? <p className="auth-message auth-success">{status}</p> : null}
 
           <button className="signup-button" type="submit" disabled={submitting}>
-            {submitting ? "Submitting…" : "Submit Request"}
+            {submitting ? "Submitting…" : "Submit request"}
           </button>
         </form>
 
@@ -87,6 +85,6 @@ export default function VolunteerRequestAccess() {
           <Link to="/">Back to home</Link>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }

@@ -1,3 +1,6 @@
+# NOT USED: npm is the official package manager for this project (see package.json "packageManager"
+# and package-lock.json). This file and bun.lock are leftovers from the Lovable template.
+
 [install]
 saveTextLockfile = true
 # 24h supply-chain guard: skip package versions published less than a day ago.

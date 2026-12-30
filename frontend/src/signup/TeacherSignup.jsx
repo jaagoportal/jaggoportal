@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
-import JaagoBg from "../admin2/JaagoBg";
 import "./signup.css";
+import { ArrowRight, BookOpen, CalendarCheck, CalendarDays, GraduationCap, Lock, Mail, Phone, User } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import AuthShell from "../auth/AuthShell";
 
 
 function TeacherSignup() {
@@ -243,324 +245,208 @@ function TeacherSignup() {
 
 
     return (
-        <div className="signup-page">
-            <JaagoBg />
-
-            <div className="signup-card">
-
+        <AuthShell>
+            <div className="signup-card ab-single">
+                <div className="ab-form-side">
                 <div className="signup-header">
-                    <h1>Volunter Registration</h1>
-
+                    <p className="ab-form-kicker">Volunteer registration</p>
+                    <h1>Create your volunteer account</h1>
                     <p>
-                        Create your volunter account
+                        Already registered? <Link to="/teacher/signin">Sign in instead</Link>
                     </p>
                 </div>
 
-
-                {error && (
-                    <div className="error-message">
-                        {error}
-                    </div>
-                )}
-
+                {error && <div className="error-message">{error}</div>}
 
                 {success && (
                     <div className="success-message">
-
-                        <h2>
-                            Registration Successful!
-                        </h2>
-
-                        <p>
-                            Welcome, {success.name}
-                        </p>
+                        <h2>Registration complete</h2>
+                        <p>Welcome, {success.name}</p>
 
                         <div className="user-id-box">
-
-                            <span>
-                                Your Teacher User ID
-                            </span>
-
-                            <strong>
-                                {success.user_id}
-                            </strong>
-
+                            <span>Your volunteer user ID</span>
+                            <strong>{success.user_id}</strong>
                         </div>
 
-                        <p>
-                            Please save this User ID.
-                            You will use it to sign in.
-                        </p>
+                        <p>Save this user ID. You will use it to sign in.</p>
 
-                        <button
-                            type="button"
-                            onClick={() => setSuccess(null)}
-                        >
-                            Register Another Teacher
+                        <button type="button" onClick={() => setSuccess(null)}>
+                            Register another volunteer
                         </button>
-
                     </div>
                 )}
 
-
                 {!success && (
-                    <form
-                        onSubmit={handleSubmit}
-                        className="signup-form"
-                    >
-
-                        {/* Full Name */}
-                        <div className="form-group">
-
-                            <label>
-                                Full Name
-                            </label>
-
-                            <input
-                                type="text"
-                                name="name"
-                                value={formData.name}
-                                onChange={handleChange}
-                                placeholder="Enter full name"
-                                required
-                            />
-
-                        </div>
-
-
-                        {/* Course */}
-                        <div className="form-group">
-
-                            <label>
-                                Course
-                            </label>
-
-                            <select
-                                name="course"
-                                value={formData.course}
-                                onChange={handleChange}
-                                required
-                            >
-
-                                <option value="">
-                                    Select Course
-                                </option>
-
-                                {courses.map((course) => (
-                                    <option
-                                        key={course.id}
-                                        value={course.id}
-                                    >
-                                        {course.name}
-                                    </option>
-                                ))}
-
-                            </select>
-
-                        </div>
-
-
-                        {/* Joining Year */}
-                        <div className="form-group">
-
-                            <label>
-                                Joining Year
-                            </label>
-
-                            <input
-                                type="number"
-                                name="joining_year"
-                                value={formData.joining_year}
-                                onChange={handleChange}
-                                min="1900"
-                                max="2100"
-                                required
-                            />
-
-                            <small>
-                                Enter the year you joined
-                                the institution.
-                            </small>
-
-                        </div>
-
-
-                        {/* Subject */}
-                        <div className="form-group">
-
-                            <label>
-                                Subject
-                            </label>
-
-                            <select
-                                name="subject"
-                                value={formData.subject}
-                                onChange={handleChange}
-                                required
-                            >
-
-                                <option value="">
-                                    Select Subject
-                                </option>
-
-                                {subjects.map((subject) => (
-                                    <option
-                                        key={subject.id}
-                                        value={subject.id}
-                                    >
-                                        {subject.name}
-                                    </option>
-                                ))}
-
-                            </select>
-
-                        </div>
-
-
-                        {/* Email */}
-                        <div className="form-group">
-
-                            <label>
-                                Email
-                            </label>
-
-                            <input
-                                type="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                placeholder="teacher@example.com"
-                                required
-                            />
-
-                        </div>
-
-
-                        {/* WhatsApp */}
-                        <div className="form-group">
-
-                            <label>
-                                WhatsApp Number
-                            </label>
-
-                            <input
-                                type="tel"
-                                name="whatsapp_number"
-                                value={
-                                    formData.whatsapp_number
-                                }
-                                onChange={handleChange}
-                                placeholder="10 digit number"
-                                maxLength="10"
-                                required
-                            />
-
-                        </div>
-
-
-                        {/* Free Days */}
-                        <div className="form-group">
-
-                            <label>
-                                Free Days
-                            </label>
-
-                            <p className="field-help">
-                                Select at least one day.
-                            </p>
-
-                            <div className="days-container">
-
-                                {days.map((day) => (
-                                    <label
-                                        key={day}
-                                        className="day-option"
-                                    >
-
-                                        <input
-                                            type="checkbox"
-                                            checked={formData.free_days.includes(
-                                                day
-                                            )}
-                                            onChange={() =>
-                                                handleFreeDayChange(
-                                                    day
-                                                )
-                                            }
-                                        />
-
-                                        <span>
-                                            {day}
-                                        </span>
-
-                                    </label>
-                                ))}
-
+                    <form onSubmit={handleSubmit} className="signup-form">
+                        <div className="form-grid-2">
+                            <div className="form-group">
+                                <label htmlFor="vol-name">
+                                    <User size={16} aria-hidden="true" /> Full name
+                                </label>
+                                <input
+                                    id="vol-name"
+                                    type="text"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    placeholder="e.g. Priya Sen"
+                                    autoComplete="name"
+                                    required
+                                />
                             </div>
 
+                            <div className="form-group">
+                                <label htmlFor="vol-email">
+                                    <Mail size={16} aria-hidden="true" /> Email address
+                                </label>
+                                <input
+                                    id="vol-email"
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    placeholder="name@example.com"
+                                    autoComplete="email"
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="vol-phone">
+                                    <Phone size={16} aria-hidden="true" /> WhatsApp number
+                                </label>
+                                <input
+                                    id="vol-phone"
+                                    type="tel"
+                                    name="whatsapp_number"
+                                    value={formData.whatsapp_number}
+                                    onChange={handleChange}
+                                    placeholder="10 digit phone number"
+                                    maxLength="10"
+                                    autoComplete="tel"
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="vol-year">
+                                    <CalendarDays size={16} aria-hidden="true" /> Joining year
+                                </label>
+                                <input
+                                    id="vol-year"
+                                    type="number"
+                                    name="joining_year"
+                                    value={formData.joining_year}
+                                    onChange={handleChange}
+                                    min="1900"
+                                    max="2100"
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="vol-course">
+                                    <GraduationCap size={16} aria-hidden="true" /> Course
+                                </label>
+                                <select
+                                    id="vol-course"
+                                    name="course"
+                                    value={formData.course}
+                                    onChange={handleChange}
+                                    required
+                                >
+                                    <option value="">Select course</option>
+                                    {courses.map((course) => (
+                                        <option key={course.id} value={course.id}>
+                                            {course.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="vol-subject">
+                                    <BookOpen size={16} aria-hidden="true" /> Teaching subject
+                                </label>
+                                <select
+                                    id="vol-subject"
+                                    name="subject"
+                                    value={formData.subject}
+                                    onChange={handleChange}
+                                    required
+                                >
+                                    <option value="">Select subject</option>
+                                    {subjects.map((subject) => (
+                                        <option key={subject.id} value={subject.id}>
+                                            {subject.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
 
+                        <fieldset className="form-group ab-fieldset">
+                            <legend className="ab-legend">
+                                <CalendarCheck size={16} aria-hidden="true" /> Free days (choose at least one)
+                            </legend>
+                            <div className="days-container">
+                                {days.map((day) => (
+                                    <label key={day} className="day-option">
+                                        <input
+                                            type="checkbox"
+                                            checked={formData.free_days.includes(day)}
+                                            onChange={() => handleFreeDayChange(day)}
+                                        />
+                                        <span>{day}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
 
-                        {/* Password */}
-                        <div className="form-group">
+                        <div className="form-grid-2">
+                            <div className="form-group">
+                                <label htmlFor="vol-password">
+                                    <Lock size={16} aria-hidden="true" /> Password
+                                </label>
+                                <input
+                                    id="vol-password"
+                                    type="password"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    placeholder="At least 8 characters"
+                                    minLength="8"
+                                    autoComplete="new-password"
+                                    required
+                                />
+                            </div>
 
-                            <label>
-                                Password
-                            </label>
-
-                            <input
-                                type="password"
-                                name="password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                placeholder="Minimum 8 characters"
-                                minLength="8"
-                                required
-                            />
-
+                            <div className="form-group">
+                                <label htmlFor="vol-confirm">
+                                    <Lock size={16} aria-hidden="true" /> Confirm password
+                                </label>
+                                <input
+                                    id="vol-confirm"
+                                    type="password"
+                                    name="confirm_password"
+                                    value={formData.confirm_password}
+                                    onChange={handleChange}
+                                    placeholder="Repeat the password"
+                                    autoComplete="new-password"
+                                    required
+                                />
+                            </div>
                         </div>
 
-
-                        {/* Confirm Password */}
-                        <div className="form-group">
-
-                            <label>
-                                Confirm Password
-                            </label>
-
-                            <input
-                                type="password"
-                                name="confirm_password"
-                                value={
-                                    formData.confirm_password
-                                }
-                                onChange={handleChange}
-                                placeholder="Re-enter password"
-                                required
-                            />
-
-                        </div>
-
-
-                        {/* Submit */}
-                        <button
-                            type="submit"
-                            className="signup-button"
-                            disabled={loading}
-                        >
-
-                            {loading
-                                ? "Creating Account..."
-                                : "Create Account"}
-
+                        <button type="submit" className="signup-button" disabled={loading}>
+                            {loading ? "Creating account…" : "Create volunteer account"}
+                            <ArrowRight size={18} aria-hidden="true" />
                         </button>
-
                     </form>
                 )}
-
+                </div>
             </div>
-
-        </div>
+        </AuthShell>
     );
 }
 

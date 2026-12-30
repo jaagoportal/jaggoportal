@@ -1,0 +1,73 @@
+/* Volunteer dashboard ("member dashboard"): facts as small cards. The hover,
+   focus and tap follow-through comes from .fx-card in styles.css. */
+
+.vd-card {
+  max-width: 620px;
+}
+
+.vd-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+}
+
+.vd-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.7rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid #ece3d3;
+  border-radius: 14px;
+  background: #fffdf8;
+}
+
+.vd-stat:hover,
+.vd-stat.fx-touched {
+  border-color: #d9c6a3;
+  box-shadow: 0 14px 30px -20px rgb(60 40 20 / 0.35);
+}
+
+.vd-stat-icon {
+  display: grid;
+  grid-row: 1 / span 2;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  background: #f3e6ef;
+  color: #5e2350;
+}
+
+.vd-stat:nth-child(3n + 2) .vd-stat-icon { background: #e5f2d9; color: #3f8a26; }
+.vd-stat:nth-child(3n + 3) .vd-stat-icon { background: #e1f0f8; color: #2f7fae; }
+
+.vd-stat-label {
+  margin: 0;
+  color: #6b5c48;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.vd-stat-value {
+  margin: 0.1rem 0 0;
+  overflow-wrap: anywhere;
+  color: #2b2118;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.vd-instruction {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid #f2a23a;
+  border-radius: 0 10px 10px 0;
+  background: #fdf6ea;
+  line-height: 1.6;
+}

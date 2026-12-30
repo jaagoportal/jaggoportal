@@ -178,12 +178,8 @@ def get_present_students(assigned_class):
     Return today's PRESENT students belonging to the
     assignment's group.
 
-    assigned_class is expected to be:
-        ClassA
-        ClassB
-        ClassC
-        ClassD
-        ClassE
+    assigned_class is a teaching group code: "A" (LKG) or
+    "1" ... "10" (see students/classes.py).
     """
 
     session = get_today_attendance_session()

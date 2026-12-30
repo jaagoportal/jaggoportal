@@ -22,7 +22,7 @@ function Flower({ color, petals, ring, size, className }) {
 export default function JaagoBg() {
   return (
     <>
-      <img className="jb-watermark" src="/jaago-bg-watermark.png" alt="" aria-hidden="true" />
+      <img className="jb-watermark" src="/jaago-bg-watermark.webp" alt="" aria-hidden="true" />
       <Flower className="jb-corner-tr" color="#b5822f" size={260} petals={[0, 45, 90, 135, 180, 225, 270, 315]} ring />
       <Flower className="jb-corner-bl" color="#7c3aed" size={220} petals={[0, 90, 180, 270]} />
     </>
